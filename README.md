@@ -16,6 +16,19 @@ shifts it has never seen.
 
 **Minimum viable paper:** RQ1–3 on the ImageNet family alone.
 
+## Status
+
+- [x] Full pipeline written; unit tests pass on CPU (19 tests, incl. a synthetic end-to-end run)
+- [x] Kaggle datasets chosen and checked (see [Data you need on Kaggle](#data-you-need-on-kaggle))
+- [ ] Smoke test on Kaggle (dataset check, corruption check, 512-image extraction)
+- [ ] Full feature extraction → download `cache/`
+- [ ] Steps 2–5 on real features
+- [ ] RQ4 (optional), figures, paper
+
+## Results
+
+*No results yet.* Every number will come from a script's output.
+
 ## Pipeline
 
 ```
@@ -94,3 +107,16 @@ use `--datasets` to split the work across sessions. The cache is about 3–4 GB.
 - **Camelyon17-WILDS:** optional; needs a trained model. Add a `wilds` dataset type and a
   checkpoint loader if you include it.
 - **Figures:** plot from the CSVs in a notebook of your own. The analysis and its interpretation are yours to write.
+
+## Problems & fixes log
+
+Every problem we hit, what caused it and how it was fixed. Newest first.
+
+| Date | Problem | Cause | Fix | Status |
+|---|---|---|---|---|
+| 26 Nov 2026 | Some ImageNet-C-style corruptions (e.g. `glass_blur`, `gaussian_blur`) crash | `imagecorruptions` 1.1.2 (its latest release, Dec 2020) calls scikit-image's `gaussian(..., multichannel=True)`, which newer scikit-image removed ([issue #30](https://github.com/bethgelab/imagecorruptions/issues/30)) | `scripts/check_corruptions.py` tests every corruption on Kaggle first; drop the failing ones from the config and list the ones used in the paper | Workaround; check on Kaggle |
+| 26 Nov 2026 | CLIP ViT-B/32 with OpenAI weights would silently use the wrong activation function | The plain `ViT-B-32` config in open_clip uses GELU, but the OpenAI weights were trained with QuickGELU | Use `ViT-B-32-quickgelu` | Fixed before first commit |
+
+## License
+
+MIT, see [LICENSE](LICENSE).
