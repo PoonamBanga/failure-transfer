@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "failure-transfer"
+version = "0.1.0"
+description = "Does failure detection transfer? Unfamiliar inputs vs wrong predictions under natural distribution shifts"
+requires-python = ">=3.9"
+dependencies = ["numpy", "scipy", "scikit-learn"]
+
+[tool.setuptools]
+packages = ["ftransfer"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = [
+    # numpy 2.0 + Apple Accelerate raises spurious floating-point warnings in matmul (results are correct)
+    "ignore:.*encountered in matmul:RuntimeWarning",
+]

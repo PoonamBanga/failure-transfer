@@ -1,0 +1,60 @@
+{
+  "_readme": "Copy to configs/experiment.json and replace every FILL_ME path with where the data is on Kaggle (/kaggle/input/...). Keys starting with _ are ignored.",
+
+  "imagenet_wnids_from": "imagenet_val",
+
+  "models": {
+    "resnet50": {"type": "timm", "name": "resnet50.tv2_in1k"},
+    "vit_b16":  {"type": "timm", "name": "vit_base_patch16_224.augreg2_in21k_ft_in1k"},
+    "clip_b32": {"type": "open_clip", "arch": "ViT-B-32-quickgelu", "pretrained": "openai"},
+    "resnet18_sn_seed0":   {"type": "ddu_checkpoint", "path": "FILL_ME/ddu-runs/sn_seed0/final.pt"},
+    "resnet18_nosn_seed0": {"type": "ddu_checkpoint", "path": "FILL_ME/ddu-runs/nosn_seed0/final.pt"}
+  },
+
+  "families": {
+    "imagenet": {
+      "models": ["resnet50", "vit_b16", "clip_b32"],
+      "id": "imagenet_val",
+      "split_sizes": {"fit": 20000, "calib": 5000, "test": 25000},
+      "split_seed": 0,
+      "gda_covariance": "tied",
+      "knn_k": 50
+    },
+    "cifar10": {
+      "models": ["resnet18_sn_seed0", "resnet18_nosn_seed0"],
+      "id": "cifar10_test",
+      "fit": "cifar10_train",
+      "split_sizes": {"calib": 5000, "test": 5000},
+      "split_seed": 0,
+      "gda_covariance": "full",
+      "knn_k": 50
+    }
+  },
+
+  "datasets": {
+    "imagenet_val":    {"type": "imagenet_folder", "root": "FILL_ME/imagenet/val", "family": "imagenet", "role": "id"},
+    "imagenet_v2":     {"type": "imagenet_v2", "root": "FILL_ME/imagenetv2-matched-frequency-format-val", "family": "imagenet", "role": "shift", "kind": "natural"},
+    "imagenet_r":      {"type": "imagenet_folder", "root": "FILL_ME/imagenet-r", "family": "imagenet", "role": "shift", "kind": "natural"},
+    "imagenet_sketch": {"type": "imagenet_folder", "root": "FILL_ME/imagenet-sketch/sketch", "family": "imagenet", "role": "shift", "kind": "natural"},
+    "imagenet_c": {
+      "type": "imagenet_val_corrupted_grid",
+      "base": "imagenet_val",
+      "corruptions": ["gaussian_noise", "shot_noise", "defocus_blur", "motion_blur", "snow", "fog",
+                      "brightness", "contrast", "pixelate", "jpeg_compression"],
+      "severities": [3, 5],
+      "n": 2000,
+      "family": "imagenet", "role": "shift", "kind": "synthetic"
+    },
+
+    "cifar10_train": {"type": "cifar10", "root": "data", "train": true,  "family": "cifar10", "role": "id_fit"},
+    "cifar10_test":  {"type": "cifar10", "root": "data", "train": false, "family": "cifar10", "role": "id"},
+    "cifar10c": {
+      "type": "cifar10c_grid", "root": "FILL_ME/CIFAR-10-C",
+      "corruptions": ["gaussian_noise", "shot_noise", "impulse_noise", "defocus_blur", "glass_blur", "motion_blur",
+                      "zoom_blur", "snow", "frost", "fog", "brightness", "contrast", "elastic_transform",
+                      "pixelate", "jpeg_compression", "speckle_noise", "gaussian_blur", "spatter", "saturate"],
+      "severities": [1, 2, 3, 4, 5],
+      "family": "cifar10", "role": "shift", "kind": "synthetic"
+    }
+  }
+}

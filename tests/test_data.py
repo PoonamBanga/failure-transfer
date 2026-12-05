@@ -1,0 +1,54 @@
+"""Checks the image loaders on a fake ImageNet folder tree (1000 WordNet-ID folders, tiny images)."""
+import numpy as np
+import pytest
+
+pytest.importorskip("torchvision")
+from PIL import Image  # noqa: E402
+
+from ftransfer.config import expand_datasets  # noqa: E402
+from ftransfer.data import build_dataset  # noqa: E402
+
+WNIDS = [f"n{i:08d}" for i in range(1000)]
+
+
+def _img(path, value):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    Image.fromarray(np.full((300, 400, 3), value, dtype=np.uint8)).save(path)
+
+
+@pytest.fixture(scope="module")
+def fake_cfg(tmp_path_factory):
+    root = tmp_path_factory.mktemp("imagenet")
+    for i, w in enumerate(WNIDS):
+        for j in range(2):
+            _img(root / "val" / w / f"{j}.JPEG", i % 255)
+    for w in WNIDS[::5]:  # an ImageNet-R-like set with 200 classes
+        _img(root / "r" / w / "a.jpg", 7)
+    for k in range(3):
+        _img(root / "v2" / str(k * 100) / "x.jpeg", 9)
+    datasets = {
+        "imagenet_val": {"type": "imagenet_folder", "root": str(root / "val"), "family": "imagenet", "role": "id"},
+        "imagenet_r": {"type": "imagenet_folder", "root": str(root / "r"), "family": "imagenet", "role": "shift"},
+        "imagenet_v2": {"type": "imagenet_v2", "root": str(root / "v2"), "family": "imagenet", "role": "shift"},
+    }
+    return {"imagenet_wnids_from": "imagenet_val", "datasets": expand_datasets(datasets),
+            "families": {"imagenet": {"split_sizes": {"fit": 800, "calib": 400, "test": 800}}}}
+
+
+def test_val_labels_follow_sorted_wnids(fake_cfg):
+    ds, info = build_dataset("imagenet_val", fake_cfg)
+    assert len(ds) == 2000 and info["class_subset"] is None
+    x, label, idx = ds[5]
+    assert x.shape == (3, 224, 224) and x.dtype.__str__() == "torch.uint8"
+    assert label == 2 and ds.paths[5].startswith(WNIDS[2])
+
+
+def test_imagenet_r_gets_class_subset(fake_cfg):
+    ds, info = build_dataset("imagenet_r", fake_cfg)
+    assert info["class_subset"] == list(range(0, 1000, 5))
+    assert set(ds.labels.tolist()) == set(info["class_subset"])
+
+
+def test_imagenet_v2_numeric_folders(fake_cfg):
+    ds, _ = build_dataset("imagenet_v2", fake_cfg)
+    assert sorted(ds.labels.tolist()) == [0, 100, 200]

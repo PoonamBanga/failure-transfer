@@ -1,0 +1,10 @@
+cache/
+cache_smoke/
+scores/
+configs/experiment.json
+data/
+__pycache__/
+.ipynb_checkpoints/
+.pytest_cache/
+*.egg-info/
+.DS_Store

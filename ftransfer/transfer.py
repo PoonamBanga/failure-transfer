@@ -1,0 +1,88 @@
+"""RQ3/RQ4: learned failure detectors and leave-one-shift-out transfer.
+
+Raw detector scores are not comparable across models or datasets: a 10-class and
+a 1000-class softmax produce different entropy ranges. So each score is first
+standardised against the in-distribution *calibration* split of the same model,
+which needs no labels from the target shift:
+
+    z = (score - median_calib) / IQR_calib       ("robust_z", default)
+
+The learned detector maps these standardised scores to P(prediction is wrong).
+"""
+from __future__ import annotations
+
+from typing import Dict, List, Sequence
+
+import numpy as np
+from sklearn.ensemble import HistGradientBoostingClassifier
+from sklearn.linear_model import LogisticRegression
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+from .cache import Scores
+from .metrics import failure_auroc
+
+
+def robust_z(scores: np.ndarray, reference: np.ndarray) -> np.ndarray:
+    q25, med, q75 = np.quantile(reference, [0.25, 0.5, 0.75])
+    return (scores - med) / max(q75 - q25, 1e-12)
+
+
+def percentile_rank(scores: np.ndarray, reference: np.ndarray) -> np.ndarray:
+    """Fraction of calibration scores below each score. Saturates at 1 for strongly
+    shifted data, which loses ranking information; robust_z does not."""
+    ref = np.sort(reference)
+    return np.searchsorted(ref, scores, side="right") / len(ref)
+
+
+NORMALISERS = {"robust_z": robust_z, "percentile": percentile_rank}
+
+
+def feature_matrix(s: Scores, calib: Scores, detectors: Sequence[str], norm: str = "robust_z") -> np.ndarray:
+    f = NORMALISERS[norm]
+    return np.column_stack([f(s.scores[d], calib.scores[d]) for d in detectors])
+
+
+def make_learner(kind: str = "logreg", seed: int = 0):
+    if kind == "logreg":
+        return make_pipeline(StandardScaler(), LogisticRegression(max_iter=5000))
+    if kind == "gbm":
+        return HistGradientBoostingClassifier(max_depth=3, learning_rate=0.05, max_iter=300, random_state=seed)
+    raise ValueError(kind)
+
+
+def pooled_training_set(blocks: List[np.ndarray], errors: List[np.ndarray], max_per_block: int, seed: int = 0):
+    """Stack training shifts, subsampling each to at most max_per_block rows so no single
+    large shift dominates the learned detector."""
+    rng = np.random.RandomState(seed)
+    xs, ys = [], []
+    for x, y in zip(blocks, errors):
+        idx = rng.choice(len(x), size=min(len(x), max_per_block), replace=False)
+        xs.append(x[idx])
+        ys.append(y[idx])
+    return np.vstack(xs), np.concatenate(ys)
+
+
+def best_single_detector(train_sets: List[Scores], detectors: Sequence[str]) -> str:
+    """Pick the single score with the highest mean failure AUROC over the *training* shifts.
+    Never choose it using the held-out shift, or the baseline gets to cheat."""
+    means = {d: np.nanmean([failure_auroc(s.scores[d], s.correct) for s in train_sets]) for d in detectors}
+    return max(means, key=means.get)
+
+
+def fit_and_predict(train_sets: List[Scores], train_calibs: List[Scores], test_set: Scores, test_calib: Scores,
+                    detectors: Sequence[str], learner: str = "logreg", norm: str = "robust_z",
+                    max_per_block: int = 5000, seed: int = 0) -> Dict[str, np.ndarray]:
+    """Train on labelled shifts, predict P(wrong) on the held-out shift. Returns uncertainty
+    scores for the held-out shift: the learned detector plus the comparison baselines."""
+    blocks = [feature_matrix(s, c, detectors, norm) for s, c in zip(train_sets, train_calibs)]
+    errors = [~s.correct for s in train_sets]
+    x, y = pooled_training_set(blocks, errors, max_per_block, seed)
+    model = make_learner(learner, seed).fit(x, y.astype(int))
+    x_test = feature_matrix(test_set, test_calib, detectors, norm)
+    best = best_single_detector(train_sets, detectors)
+    return {
+        f"learned_{learner}": model.predict_proba(x_test)[:, 1],
+        f"best_single_on_train[{best}]": test_set.scores[best],
+        "msp": test_set.scores["msp"],
+    }

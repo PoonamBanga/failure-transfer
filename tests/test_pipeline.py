@@ -1,0 +1,88 @@
+"""End-to-end check of the CPU pipeline on synthetic caches (no images or GPU needed)."""
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+import numpy as np
+
+from ftransfer.cache import load_scores, save_cache
+from ftransfer.config import expand_datasets
+from ftransfer.data import stratified_splits
+from ftransfer.transfer import percentile_rank, robust_z
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def test_stratified_splits_partition():
+    labels = np.repeat(np.arange(10), 50)
+    s = stratified_splits(labels, {"fit": 200, "calib": 50, "test": 250}, seed=0)
+    assert sum(len(v) for v in s.values()) == 500
+    assert len(np.unique(np.concatenate(list(s.values())))) == 500
+    for v in s.values():
+        assert len(np.unique(labels[v])) == 10  # every class in every part
+
+
+def test_grid_expansion():
+    d = expand_datasets({"c": {"type": "cifar10c_grid", "root": "r", "corruptions": ["fog", "snow"],
+                               "severities": [1, 5], "family": "cifar10", "role": "shift", "kind": "synthetic"},
+                         "v2": {"type": "imagenet_v2", "root": "r", "family": "imagenet", "role": "shift"}})
+    assert set(d) == {"c-fog-s1", "c-fog-s5", "c-snow-s1", "c-snow-s5", "v2"}
+    assert d["c-fog-s5"]["group"] == "c-fog" and d["v2"]["group"] == "v2"
+
+
+def test_normalisers():
+    ref = np.arange(100.0)
+    assert robust_z(np.array([49.5]), ref)[0] == 0.0
+    assert percentile_rank(np.array([1000.0]), ref)[0] == 1.0
+
+
+def _fake_cache(path, n, n_classes, shift, seed, subset=None):
+    """Synthetic model outputs whose features drift and logits flatten with `shift`."""
+    rng = np.random.RandomState(seed)
+    labels = rng.randint(0, n_classes, n)
+    logits = rng.randn(n, n_classes) * (1 + shift)
+    logits[np.arange(n), labels] += 4.0 / (1 + shift)
+    feats = rng.randn(n, 16) + shift
+    feats[np.arange(n), labels] += 3.0  # class-informative feature, plus a drift that grows with the shift
+    save_cache(path, logits, feats, labels, [f"img{i}" for i in range(n)], subset, {})
+
+
+def test_cpu_pipeline_end_to_end(tmp_path):
+    n_classes = 10
+    cfg = {
+        "imagenet_wnids_from": "idset",
+        "models": {"toy": {"type": "timm", "name": "unused"}},
+        "families": {"toy": {"models": ["toy"], "id": "idset",
+                             "split_sizes": {"fit": 600, "calib": 200, "test": 200},
+                             "gda_covariance": "tied", "knn_k": 10}},
+        "datasets": {
+            "idset": {"type": "x", "family": "toy", "role": "id"},
+            "nat_a": {"type": "x", "family": "toy", "role": "shift", "kind": "natural"},
+            "nat_b": {"type": "x", "family": "toy", "role": "shift", "kind": "natural"},
+            "syn_a": {"type": "x", "family": "toy", "role": "shift", "kind": "synthetic"},
+            "syn_b": {"type": "x", "family": "toy", "role": "shift", "kind": "synthetic"},
+        },
+    }
+    cfg_path = tmp_path / "cfg.json"
+    cfg_path.write_text(json.dumps(cfg))
+    cache = tmp_path / "cache" / "toy"
+    _fake_cache(cache / "idset.npz", 1000, n_classes, 0.0, 0)
+    for i, (name, shift) in enumerate([("nat_a", 0.5), ("nat_b", 1.0), ("syn_a", 0.7), ("syn_b", 1.5)]):
+        _fake_cache(cache / f"{name}.npz", 500, n_classes, shift, i + 1)
+
+    def run(script, *args):
+        r = subprocess.run([sys.executable, str(ROOT / "scripts" / script), *args], cwd=tmp_path,
+                           capture_output=True, text=True)
+        assert r.returncode == 0, r.stderr
+        return r.stdout
+
+    run("02_score.py", "--config", str(cfg_path), "--family", "toy")
+    s = load_scores(tmp_path / "scores" / "toy" / "nat_a.npz")
+    assert {"msp", "mahalanobis", "knn", "gda", "doctor"} <= set(s.scores)
+    run("03_benchmark.py")
+    run("04_quadrants.py")
+    run("05_transfer.py", "--protocol", "loso")
+    run("05_transfer.py", "--protocol", "synth2nat", "--learner", "gbm")
+    assert (tmp_path / "results" / "benchmark.csv").exists()
+    assert (tmp_path / "results" / "transfer_synth2nat_gbm.csv").exists()
