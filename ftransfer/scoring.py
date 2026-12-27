@@ -4,7 +4,7 @@ from __future__ import annotations
 import numpy as np
 
 from .cache import Cache, Scores
-from .detectors import LOGIT_DETECTORS
+from .detectors import LOGIT_DETECTORS, SIRC_PAIRS, sirc, sirc_params
 
 
 def score_cache(c: Cache, feature_detectors: dict, meta: dict) -> Scores:
@@ -22,3 +22,26 @@ def score_cache(c: Cache, feature_detectors: dict, meta: dict) -> Scores:
     for name, det in feature_detectors.items():
         scores[name] = det.score(feats, class_subset=subset)
     return Scores(scores, correct, pred, c.labels, c.paths, meta)
+
+
+def add_sirc(s: Scores, calib: Scores) -> dict:
+    """Add the SIRC scores to `s`, with a and b set on the matching in-distribution calib scores.
+    Returns the parameters used."""
+    params = {}
+    for name, (s1, s2) in SIRC_PAIRS.items():
+        if s1 in s.scores and s2 in s.scores:
+            a, b = sirc_params(calib.scores[s2])
+            s.scores[name] = sirc(s.scores[s1], s.scores[s2], a, b)
+            params[name] = {"a": a, "b": b}
+    s.meta["sirc_params"] = params
+    return params
+
+
+def restrict_to_classes(c: Cache, class_subset) -> Cache:
+    """In-distribution reference for a shift that covers only some classes (ImageNet-R: 200):
+    keep the images of those classes and let the model choose among them only, exactly as it
+    does on the shift. Scores of the shift and of its reference are then on the same scale."""
+    subset = np.asarray(class_subset)
+    r = c.subset(np.nonzero(np.isin(c.labels, subset))[0])
+    r.class_subset = subset
+    return r

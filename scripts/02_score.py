@@ -8,7 +8,11 @@ In-distribution data is split three ways (stratified by class):
     calib  sets thresholds and score normalisation (no shift labels needed)
     test   the in-distribution evaluation set
 For CIFAR-10, `fit` is the CIFAR-10 training set and the test set is split into calib/test.
-Writes scores/<model>/{id_calib,id_test,<shift>}.npz
+Writes scores/<model>/{id_calib,id_test,<shift>}.npz, plus scores/<model>/ref/<shift>__{calib,test}.npz
+for a shift that covers only some classes (ImageNet-R: 200). That reference holds the ID images of
+those classes, scored with the model choosing among the same classes, so the shift's scores can be
+compared with in-distribution scores on the same scale (normalisation, thresholds, OOD AUROC).
+Every score file also gets the SIRC scores, with SIRC's a and b set on the matching calib scores.
 
 kNN's k: "knn_k": "auto" picks k from "knn_k_candidates" by failure AUROC on the in-distribution
 *calib* split (no shift data involved). A fixed k larger than the number of fitting images per
@@ -25,12 +29,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import numpy as np  # noqa: E402
 
-from ftransfer.cache import load_cache, save_scores  # noqa: E402
+from ftransfer.cache import REF_DIR, load_cache, save_scores  # noqa: E402
 from ftransfer.config import family_datasets, load_config  # noqa: E402
 from ftransfer.data import stratified_splits  # noqa: E402
 from ftransfer.detectors import KNNDetector, build_feature_detectors  # noqa: E402
 from ftransfer.metrics import failure_auroc  # noqa: E402
-from ftransfer.scoring import score_cache  # noqa: E402
+from ftransfer.scoring import add_sirc, restrict_to_classes, score_cache  # noqa: E402
 
 
 def choose_knn_k(fit, calib, candidates):
@@ -74,7 +78,8 @@ def main():
             print(f"[{m}] fitted {name} on {len(fit.labels)} images")
         gda_jitter = detectors["gda"].g.jitter_
 
-        targets = {"id_calib": calib_cache, "id_test": id_cache.subset(splits["test"])}
+        test_cache = id_cache.subset(splits["test"])
+        targets = {"id_calib": calib_cache, "id_test": test_cache}
         for s in shifts:
             path = cdir / f"{s}.npz"
             if path.exists():
@@ -82,12 +87,28 @@ def main():
             else:
                 print(f"[{m}] skipping {s}: no cache file")
 
-        for name, c in targets.items():
+        def meta_for(name):
             entry = cfg["datasets"].get(name, {"kind": "id", "group": name})
-            meta = {"model": m, "dataset": name, "family": args.family, "kind": entry.get("kind", "id"),
+            return {"model": m, "dataset": name, "family": args.family, "kind": entry.get("kind", "id"),
                     "group": entry.get("group", name), "role": "shift" if name in shifts else name,
                     "gda_jitter": gda_jitter, "n_fit": int(len(fit.labels)), "knn_k": int(knn_k)}
-            s = score_cache(c, detectors, meta)
+
+        calib_scores = score_cache(calib_cache, detectors, meta_for("id_calib"))
+        for name, c in targets.items():
+            s = calib_scores if name == "id_calib" else score_cache(c, detectors, meta_for(name))
+            ref = calib_scores
+            if name in shifts and c.class_subset is not None:
+                ref = score_cache(restrict_to_classes(calib_cache, c.class_subset), detectors,
+                                  {**meta_for("id_calib"), "reference_for": name})
+                ref_test = score_cache(restrict_to_classes(test_cache, c.class_subset), detectors,
+                                       {**meta_for("id_test"), "reference_for": name})
+                add_sirc(ref, ref)
+                add_sirc(ref_test, ref)
+                save_scores(Path(args.out) / m / REF_DIR / f"{name}__calib.npz", ref)
+                save_scores(Path(args.out) / m / REF_DIR / f"{name}__test.npz", ref_test)
+                print(f"[{m}] {name}: matched ID reference with {len(c.class_subset)} classes "
+                      f"(calib n={len(ref)}, test n={len(ref_test)})")
+            add_sirc(s, ref)
             save_scores(Path(args.out) / m / f"{name}.npz", s)
             print(f"[{m}] {name}: n={len(s)}, accuracy={s.correct.mean():.4f}")
 

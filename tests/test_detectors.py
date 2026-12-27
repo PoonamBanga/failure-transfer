@@ -43,3 +43,26 @@ def test_class_subset_restricts_classes():
     det = MahalanobisDetector().fit(x, y)
     point = np.full((1, 8), 5.0)  # sits on class 1
     assert det.score(point, class_subset=np.array([0]))[0] > det.score(point)[0]
+
+
+def test_sirc_reduces_to_msp_order_in_distribution_and_flags_far_features():
+    from ftransfer.detectors import sirc, sirc_params
+    rng = np.random.RandomState(0)
+    feat_id = rng.randn(1000)            # feature uncertainty (e.g. Mahalanobis) on ID data
+    a, b = sirc_params(feat_id)
+    msp_u = -np.array([0.9, 0.6, 0.9])   # -MSP
+    feat = np.array([0.0, 0.0, 8.0])     # third input sits far in the tail of the ID features
+    s = sirc(msp_u, feat, a, b)
+    assert s[1] > s[0]                    # same features: ordered by MSP
+    assert s[2] > s[0] * 10               # same MSP: far features raise the uncertainty a lot
+    assert np.isfinite(sirc(msp_u, np.array([0.0, 0.0, 1e6]), a, b)).all()
+
+
+def test_restrict_to_classes_keeps_matching_images_and_outputs():
+    from ftransfer.cache import Cache
+    from ftransfer.scoring import restrict_to_classes
+    labels = np.array([0, 1, 2, 3, 1])
+    c = Cache(np.zeros((5, 4)), np.zeros((5, 2)), labels, np.array(list("abcde")))
+    r = restrict_to_classes(c, [1, 3])
+    assert r.labels.tolist() == [1, 3, 1] and r.class_subset.tolist() == [1, 3]
+    assert c.class_subset is None  # the original is untouched

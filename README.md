@@ -23,7 +23,8 @@ shifts it has never seen.
 - [x] Step 1 runs on an Apple-silicon Mac (MPS) as well as CUDA; Mac is now the main route
 - [ ] Smoke test on the Mac (dataset check, corruption check, fp16 vs fp32 check, 512-image extraction)
 - [ ] Full feature extraction on the Mac → `cache/`
-- [ ] Steps 2–5 on real features
+- [x] Steps 2–5 on real features (first full run 27 Dec 2026; kNN k and ImageNet-R references fixed)
+- [x] SIRC baseline, confidence/OOD/both groups, paired bootstrap intervals
 - [ ] RQ4 (optional), figures, paper
 
 ## Results
@@ -49,8 +50,8 @@ cd ~/research/failure-transfer
 ../.venv/bin/python scripts/02_score.py --config configs/experiment.json --family imagenet
 ../.venv/bin/python scripts/03_benchmark.py --bootstrap 1000
 ../.venv/bin/python scripts/04_quadrants.py
-../.venv/bin/python scripts/05_transfer.py --protocol loso
-../.venv/bin/python scripts/05_transfer.py --protocol synth2nat
+../.venv/bin/python scripts/05_transfer.py --protocol loso --bootstrap 1000 --out results/transfer_loso.csv
+../.venv/bin/python scripts/05_transfer.py --protocol synth2nat --bootstrap 1000 --out results/transfer_synth2nat.csv
 ```
 
 ## Running step 1 on a Mac
@@ -106,18 +107,27 @@ saved in each cache file's `meta`).
    from the *test* split. This makes "synthetic → natural" a clean experiment, because the label
    space and models stay the same. CIFAR-10-C → ImageNet is the harder, cross-model version (`--protocol cross`).
 5. **ImageNet-R** has 200 classes, so the model's outputs, Mahalanobis and GDA are restricted to
-   those classes.
+   those classes. Its in-distribution reference is matched: the ImageNet val images of the same 200
+   classes, scored with the same restriction (`scores/<model>/ref/imagenet_r__{calib,test}.npz`).
+   Normalisation, quadrant thresholds, SIRC's constants and OOD AUROC for ImageNet-R all use it.
 6. **Score normalisation for transfer:** each score is standardised with the median and IQR of the
-   same model's *calib* scores, so no labels from the target shift are used.
+   same model's matching *calib* scores, so no labels from the target shift are used.
 7. **Fair baseline:** the "best single score" is chosen on the *training* shifts, never on the
    held-out one.
 8. **Detectors:** MSP, max logit, energy, entropy, DOCTOR (no input perturbation), Mahalanobis
-   (penultimate layer, tied covariance, no input preprocessing), kNN (k=50, scaled down from the
-   paper's k=1000 because the fitting set is smaller), and DDU-style GDA (tied covariance on
+   (penultimate layer, tied covariance, no input preprocessing), kNN (k chosen on the ID calib
+   split from 1–50, because the fitting set has 20 images per class; the paper used k=1000 on all
+   of ImageNet train), and DDU-style GDA (tied covariance on
    ImageNet, full on CIFAR; no spectral norm, so not full DDU). The top-2 margin is included as an
-   extra cheap feature.
-9. **Metrics:** failure AUROC (errors = positive class), AURC, E-AURC, AUGRC, FPR@95%TPR,
-   plus OOD AUROC (shift vs ID test) for contrast. Use `--bootstrap` for confidence intervals.
+   extra cheap feature. **SIRC** (Xia & Bouganis, 2022) is a fixed-rule baseline combining MSP with
+   Mahalanobis or kNN, its constants set on the matching ID calib scores.
+9. **Score groups for the main question:** `05_transfer.py --groups default` trains three detectors
+   on the same data: confidence only (6 logit scores), OOD only (Mahalanobis, kNN, GDA) and both.
+   Max logit and energy count as confidence scores because they come from the logits.
+10. **Metrics:** failure AUROC (errors = positive class), AURC, E-AURC, AUGRC, FPR@95%TPR,
+   plus OOD AUROC (shift vs ID test) for contrast. `--bootstrap N` gives 95% intervals on failure
+   AUROC and *paired* intervals on differences (each score vs MSP; between transfer groups), all
+   scores sharing the same resamples.
 
 ## Data you need on Kaggle
 
@@ -150,6 +160,7 @@ Every problem we hit, what caused it and how it was fixed. Newest first.
 
 | Date | Problem | Cause | Fix | Status |
 |---|---|---|---|---|
+| 27 Dec 2026 | On ImageNet-R, the learned confidence-only detector fell far below MSP (ResNet-50 0.795 vs 0.865) | ImageNet-R scores use 200-class outputs, but were standardised against 1,000-class calib scores, so entropy, energy and the rest sat on a different scale from training | Matched references: ID images of the same 200 classes, scored the same way, used for normalisation, thresholds, SIRC and OOD AUROC | Fixed |
 | 27 Dec 2026 | kNN ranked errors *below* correct answers on ImageNet val (failure AUROC 0.32–0.35) | `knn_k` was 50 but the fit split has only 20 images per class, so the 50th neighbour is always another class and the score measured how crowded a class region is | `"knn_k": "auto"`: `02_score.py` picks k from [1, 2, 5, 10, 20, 50] by failure AUROC on the ID *calib* split (no shift data). Chosen: ResNet-50 1, ViT 2, CLIP 1; failure AUROC on ID test now 0.69 / 0.74 / 0.59 | Fixed |
 | 27 Dec 2026 | Scoring run took 1 h 43 min instead of 2 min | The Mac went to sleep: only the extraction was wrapped in `caffeinate` | Run long CPU steps with `caffeinate -i` too | Fixed |
 | 27 Dec 2026 | On the Mac, 512 images took 395 s instead of ~13 s | macOS starts DataLoader workers with `spawn`; spawned workers loaded images ~50x slower than the main process (cause inside macOS not pinned down) | `--worker-start auto` uses `fork` on macOS: 512 images in 13.4 s, outputs bit-identical to the spawn run (checked with `compare_caches.py`) | Fixed |

@@ -92,6 +92,52 @@ def bootstrap_ci(metric: Callable, uncertainty, correct, n_boot: int = 1000, see
     return float(np.quantile(vals, alpha / 2)), float(np.quantile(vals, 1 - alpha / 2))
 
 
+def _tie_groups(u):
+    """Group id of each score in ascending order of value (equal scores share a group)."""
+    u = np.asarray(u, dtype=np.float64)
+    order = np.argsort(u, kind="stable")
+    us = u[order]
+    g_sorted = np.r_[0, np.cumsum(us[1:] != us[:-1])]
+    gid = np.empty(len(u), dtype=np.int64)
+    gid[order] = g_sorted
+    return gid, int(g_sorted[-1]) + 1 if len(u) else 0
+
+
+def _weighted_auroc(gid, n_groups, w_pos, w_neg) -> float:
+    """AUROC (ties count one half) with per-sample weights, in O(n) given tie groups."""
+    wp_tot, wn_tot = w_pos.sum(), w_neg.sum()
+    if wp_tot == 0 or wn_tot == 0:
+        return float("nan")
+    gp = np.bincount(gid, w_pos, n_groups)
+    gn = np.bincount(gid, w_neg, n_groups)
+    below = np.cumsum(gn) - gn
+    return float((gp * (below + 0.5 * gn)).sum() / (wp_tot * wn_tot))
+
+
+def bootstrap_failure_auroc(scores: dict, correct, n_boot: int = 1000, seed: int = 0) -> dict:
+    """Failure AUROC of every score in `scores` on the *same* bootstrap resamples, so differences
+    between scores get paired intervals. A resample is a multinomial weight per image, so each one
+    costs O(n). The resamples depend only on (len(correct), seed): separate calls with the same
+    images and seed are paired too. Returns {name: array of n_boot AUROCs}."""
+    err = ~np.asarray(correct, dtype=bool)
+    n = len(err)
+    prep = {k: _tie_groups(v) for k, v in scores.items()}
+    rng = np.random.RandomState(seed)
+    out = {k: np.empty(n_boot) for k in scores}
+    for b in range(n_boot):
+        w = np.bincount(rng.randint(0, n, n), minlength=n).astype(np.float64)
+        wp, wn = w * err, w * ~err
+        for k, (gid, ng) in prep.items():
+            out[k][b] = _weighted_auroc(gid, ng, wp, wn)
+    return out
+
+
+def percentile_ci(values, alpha: float = 0.05):
+    v = np.asarray(values)
+    v = v[np.isfinite(v)]
+    return float(np.quantile(v, alpha / 2)), float(np.quantile(v, 1 - alpha / 2))
+
+
 FAILURE_METRICS = {
     "failure_auroc": failure_auroc,
     "aurc": aurc,

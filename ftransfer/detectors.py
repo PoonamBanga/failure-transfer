@@ -122,6 +122,32 @@ class KNNDetector:
         return out
 
 
+# SIRC (Xia & Bouganis, ACCV 2022): combine a softmax confidence S1 with a feature score S2
+# ("higher = more in-distribution") by a fixed rule, no learning:
+#     confidence = -(S1_max - S1) * (1 + exp(-b (S2 - a))),  a = mean(S2_id) - 3 std(S2_id),  b = 1 / std(S2_id)
+# The feature score only matters when S2 falls into the tail of the in-distribution scores.
+# Formula written from the paper's description; check it against the paper before citing.
+SIRC_PAIRS = {
+    "sirc_msp_maha": ("msp", "mahalanobis"),
+    "sirc_msp_knn": ("msp", "knn"),
+}
+
+
+def sirc_params(feature_uncertainty_id) -> tuple:
+    """a, b of SIRC from in-distribution feature scores (given as uncertainties, so S2 = -u)."""
+    s2 = -np.asarray(feature_uncertainty_id, dtype=np.float64)
+    sd = max(float(s2.std()), 1e-12)
+    return float(s2.mean() - 3.0 * sd), 1.0 / sd
+
+
+def sirc(msp_uncertainty, feature_uncertainty, a: float, b: float) -> np.ndarray:
+    """SIRC as an uncertainty (higher = more likely wrong). Inputs follow this module's convention:
+    msp_uncertainty = -MSP (so S1_max - S1 = 1 + u), feature_uncertainty = -S2."""
+    s1_gap = 1.0 + np.asarray(msp_uncertainty, dtype=np.float64)
+    s2 = -np.asarray(feature_uncertainty, dtype=np.float64)
+    return s1_gap * (1.0 + np.exp(np.minimum(-b * (s2 - a), 700.0)))
+
+
 def build_feature_detectors(gda_covariance: str = "tied", knn_k: int = 50) -> dict:
     return {
         "mahalanobis": MahalanobisDetector(),

@@ -9,42 +9,98 @@ Protocols:
                     ResNet-18 -> natural ImageNet shifts on ResNet-50. Use --train-* / --test-* flags.
 
     python scripts/05_transfer.py --protocol loso
-    python scripts/05_transfer.py --protocol synth2nat
+    python scripts/05_transfer.py --protocol synth2nat --groups default --bootstrap 1000
     python scripts/05_transfer.py --protocol cross --train-model resnet18_sn_seed0 --train-kind synthetic \
         --test-model resnet50 --test-kind natural
 
-Every row compares the learned detector with (a) the single score that was best on the
-*training* shifts and (b) MSP. The held-out shift's labels are used only for evaluation.
+--groups trains one learned detector per group of scores, on the same data, in one run:
+  default           conf (6 logit scores), ood (Mahalanobis, kNN, GDA) and both
+  all               one detector on all 9 scores (the original setup)
+  name=a,b,c ...    your own groups
+Every row also reports the single score that was best on the *training* shifts (per group), MSP,
+and SIRC where it was scored. The held-out shift's labels are used only for evaluation. Each shift
+is standardised against its matching in-distribution calib scores (ImageNet-R: the same 200 classes).
+
+With --bootstrap N, every method gets a 95% CI on failure AUROC and a paired CI on its difference
+from MSP, and each pair of groups gets a paired difference row (method "delta[a-b]").
 """
 from __future__ import annotations
 
 import argparse
 import csv
 import sys
+from itertools import combinations
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from ftransfer.cache import load_scores  # noqa: E402
-from ftransfer.metrics import aurc, augrc, failure_auroc  # noqa: E402
+import numpy as np  # noqa: E402
+
+from ftransfer.cache import load_scores, reference_path  # noqa: E402
+from ftransfer.metrics import aurc, augrc, bootstrap_failure_auroc, failure_auroc, percentile_ci  # noqa: E402
 from ftransfer.transfer import fit_and_predict  # noqa: E402
 
-DEFAULT_DETECTORS = ["msp", "max_logit", "energy", "entropy", "doctor", "margin", "mahalanobis", "knn", "gda"]
+CONF = ["msp", "max_logit", "energy", "entropy", "doctor", "margin"]
+OOD = ["mahalanobis", "knn", "gda"]
+DEFAULT_DETECTORS = CONF + OOD
+GROUP_PRESETS = {"default": {"conf": CONF, "ood": OOD, "both": CONF + OOD}, "all": {"all": DEFAULT_DETECTORS}}
+BASELINES = ["msp", "sirc_msp_maha", "sirc_msp_knn"]
+
+
+def parse_groups(specs):
+    if len(specs) == 1 and specs[0] in GROUP_PRESETS:
+        return GROUP_PRESETS[specs[0]]
+    groups = {}
+    for spec in specs:
+        name, _, dets = spec.partition("=")
+        if not dets:
+            raise SystemExit(f"--groups: expected name=det1,det2 or a preset {list(GROUP_PRESETS)}, got {spec!r}")
+        groups[name] = dets.split(",")
+    return groups
 
 
 def load_model_scores(scores_dir: Path, model: str):
+    """Shift scores and, for each shift, its matching in-distribution calib scores."""
     mdir = scores_dir / model
-    calib = load_scores(mdir / "id_calib.npz")
     shifts = {f.stem: load_scores(f) for f in sorted(mdir.glob("*.npz")) if f.stem not in ("id_calib", "id_test")}
-    return calib, shifts
+    calib_paths = {name: reference_path(mdir, name, "calib") for name in shifts}
+    loaded = {p: load_scores(p) for p in set(calib_paths.values())}
+    return shifts, {name: loaded[p] for name, p in calib_paths.items()}
 
 
-def evaluate(rows, protocol, model_desc, test_name, test_set, preds):
+def run_all_groups(train_names, test_name, shifts, calibs, groups, kw):
+    train = [shifts[n] for n in train_names]
+    tcal = [calibs[n] for n in train_names]
+    preds = {}
+    for tag, dets in groups.items():
+        preds.update(fit_and_predict(train, tcal, shifts[test_name], calibs[test_name], dets, tag=tag,
+                                     baselines=[b for b in BASELINES if b in shifts[test_name].scores], **kw))
+    return preds
+
+
+def evaluate(rows, protocol, model_desc, test_name, test_set, preds, n_boot):
+    base = {"protocol": protocol, "model": model_desc, "heldout": test_name, "kind": test_set.meta.get("kind"),
+            "accuracy": test_set.correct.mean()}
+    boot = bootstrap_failure_auroc(preds, test_set.correct, n_boot) if n_boot else None
     for method, u in preds.items():
-        rows.append({"protocol": protocol, "model": model_desc, "heldout": test_name,
-                     "kind": test_set.meta.get("kind"), "accuracy": test_set.correct.mean(), "method": method,
-                     "failure_auroc": failure_auroc(u, test_set.correct),
-                     "aurc": aurc(u, test_set.correct), "augrc": augrc(u, test_set.correct)})
+        row = {**base, "method": method, "failure_auroc": failure_auroc(u, test_set.correct),
+               "aurc": aurc(u, test_set.correct), "augrc": augrc(u, test_set.correct)}
+        if boot is not None:
+            row["failure_auroc_lo"], row["failure_auroc_hi"] = percentile_ci(boot[method])
+            d = boot[method] - boot["msp"]
+            row["delta_vs_msp"] = row["failure_auroc"] - failure_auroc(preds["msp"], test_set.correct)
+            row["delta_vs_msp_lo"], row["delta_vs_msp_hi"] = percentile_ci(d)
+        rows.append(row)
+    if boot is not None:
+        learned = [m for m in preds if m.startswith("learned_")]
+        for a, b in combinations(learned, 2):
+            tag_a, tag_b = a[a.index("[") + 1:-1], b[b.index("[") + 1:-1]
+            d = boot[a] - boot[b]
+            lo, hi = percentile_ci(d)
+            rows.append({**base, "method": f"delta[{tag_a}-{tag_b}]",
+                         "failure_auroc": failure_auroc(preds[a], test_set.correct)
+                         - failure_auroc(preds[b], test_set.correct),
+                         "aurc": "", "augrc": "", "failure_auroc_lo": lo, "failure_auroc_hi": hi})
 
 
 def main():
@@ -56,59 +112,70 @@ def main():
     p.add_argument("--train-kind", default="synthetic")
     p.add_argument("--test-model")
     p.add_argument("--test-kind", default="natural")
-    p.add_argument("--detectors", nargs="+", default=DEFAULT_DETECTORS)
+    p.add_argument("--groups", nargs="+", default=["default"])
+    p.add_argument("--detectors", nargs="+", help="shorthand for one group: --groups custom=<these>")
     p.add_argument("--learner", choices=["logreg", "gbm"], default="logreg")
     p.add_argument("--norm", choices=["robust_z", "percentile"], default="robust_z")
     p.add_argument("--max-per-shift", type=int, default=5000)
+    p.add_argument("--bootstrap", type=int, default=0)
     p.add_argument("--out", default=None)
     args = p.parse_args()
 
+    groups = {"custom": args.detectors} if args.detectors else parse_groups(args.groups)
     scores_dir = Path(args.scores)
     rows = []
-    kw = dict(detectors=args.detectors, learner=args.learner, norm=args.norm, max_per_block=args.max_per_shift)
+    kw = dict(learner=args.learner, norm=args.norm, max_per_block=args.max_per_shift)
 
     if args.protocol == "cross":
-        tr_calib, tr_shifts = load_model_scores(scores_dir, args.train_model)
-        te_calib, te_shifts = load_model_scores(scores_dir, args.test_model)
-        train = [s for s in tr_shifts.values() if s.meta.get("kind") == args.train_kind]
+        tr_shifts, tr_calibs = load_model_scores(scores_dir, args.train_model)
+        te_shifts, te_calibs = load_model_scores(scores_dir, args.test_model)
+        train_names = [n for n, s in tr_shifts.items() if s.meta.get("kind") == args.train_kind]
         for name, s in te_shifts.items():
             if s.meta.get("kind") != args.test_kind:
                 continue
-            preds = fit_and_predict(train, [tr_calib] * len(train), s, te_calib, **kw)
-            evaluate(rows, "cross", f"{args.train_model}->{args.test_model}", name, s, preds)
+            train = [tr_shifts[n] for n in train_names]
+            tcal = [tr_calibs[n] for n in train_names]
+            preds = {}
+            for tag, dets in groups.items():
+                preds.update(fit_and_predict(train, tcal, s, te_calibs[name], dets, tag=tag,
+                                             baselines=[b for b in BASELINES if b in s.scores], **kw))
+            evaluate(rows, "cross", f"{args.train_model}->{args.test_model}", name, s, preds, args.bootstrap)
     else:
         models = args.models or sorted(d.name for d in scores_dir.iterdir() if (d / "id_calib.npz").exists())
         for m in models:
-            calib, shifts = load_model_scores(scores_dir, m)
+            shifts, calibs = load_model_scores(scores_dir, m)
             if args.protocol == "loso":
                 for group in sorted({s.meta["group"] for s in shifts.values()}):
-                    train = [s for s in shifts.values() if s.meta["group"] != group]
+                    train_names = [n for n, s in shifts.items() if s.meta["group"] != group]
                     for name, s in shifts.items():
                         if s.meta["group"] == group:
-                            preds = fit_and_predict(train, [calib] * len(train), s, calib, **kw)
-                            evaluate(rows, "loso", m, name, s, preds)
+                            preds = run_all_groups(train_names, name, shifts, calibs, groups, kw)
+                            evaluate(rows, "loso", m, name, s, preds, args.bootstrap)
             else:
-                train = [s for s in shifts.values() if s.meta.get("kind") == "synthetic"]
-                if not train:
+                train_names = [n for n, s in shifts.items() if s.meta.get("kind") == "synthetic"]
+                if not train_names:
                     print(f"[{m}] no synthetic shifts; skipping")
                     continue
                 for name, s in shifts.items():
                     if s.meta.get("kind") == "natural":
-                        preds = fit_and_predict(train, [calib] * len(train), s, calib, **kw)
-                        evaluate(rows, "synth2nat", m, name, s, preds)
+                        preds = run_all_groups(train_names, name, shifts, calibs, groups, kw)
+                        evaluate(rows, "synth2nat", m, name, s, preds, args.bootstrap)
 
     if not rows:
         sys.exit("nothing to evaluate: check --scores and that 02_score.py has run")
     out = Path(args.out or f"results/transfer_{args.protocol}_{args.learner}.csv")
     out.parent.mkdir(parents=True, exist_ok=True)
+    fields = list(dict.fromkeys(k for r in rows for k in r))
     with open(out, "w", newline="") as fh:
-        w = csv.DictWriter(fh, fieldnames=list(rows[0]))
+        w = csv.DictWriter(fh, fieldnames=fields)
         w.writeheader()
         w.writerows(rows)
     print(f"wrote {len(rows)} rows to {out}")
     for r in rows:
-        print(f"  {r['model']:28s} {r['heldout']:40s} {r['method']:36s} AUROC={r['failure_auroc']:.3f}")
+        ci = f"  [{r['failure_auroc_lo']:.3f}, {r['failure_auroc_hi']:.3f}]" if "failure_auroc_lo" in r else ""
+        print(f"  {r['model']:28s} {r['heldout']:40s} {r['method']:40s} {r['failure_auroc']:+.3f}{ci}")
 
 
 if __name__ == "__main__":
+    np.seterr(over="ignore")
     main()

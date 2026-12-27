@@ -72,17 +72,21 @@ def best_single_detector(train_sets: List[Scores], detectors: Sequence[str]) -> 
 
 def fit_and_predict(train_sets: List[Scores], train_calibs: List[Scores], test_set: Scores, test_calib: Scores,
                     detectors: Sequence[str], learner: str = "logreg", norm: str = "robust_z",
-                    max_per_block: int = 5000, seed: int = 0) -> Dict[str, np.ndarray]:
+                    max_per_block: int = 5000, seed: int = 0, tag: str = None,
+                    baselines: Sequence[str] = ("msp",)) -> Dict[str, np.ndarray]:
     """Train on labelled shifts, predict P(wrong) on the held-out shift. Returns uncertainty
-    scores for the held-out shift: the learned detector plus the comparison baselines."""
+    scores for the held-out shift: the learned detector, the single score that was best on the
+    training shifts, and fixed baselines (MSP, SIRC) read straight from the test scores.
+    `tag` names the score group in the method names, e.g. learned_logreg[conf]."""
     blocks = [feature_matrix(s, c, detectors, norm) for s, c in zip(train_sets, train_calibs)]
     errors = [~s.correct for s in train_sets]
     x, y = pooled_training_set(blocks, errors, max_per_block, seed)
     model = make_learner(learner, seed).fit(x, y.astype(int))
     x_test = feature_matrix(test_set, test_calib, detectors, norm)
     best = best_single_detector(train_sets, detectors)
-    return {
-        f"learned_{learner}": model.predict_proba(x_test)[:, 1],
-        f"best_single_on_train[{best}]": test_set.scores[best],
-        "msp": test_set.scores["msp"],
-    }
+    sfx = f"[{tag}]" if tag else ""
+    out = {f"learned_{learner}{sfx}": model.predict_proba(x_test)[:, 1],
+           f"best_single_on_train{sfx}[{best}]": test_set.scores[best]}
+    for b in baselines:
+        out[b] = test_set.scores[b]
+    return out

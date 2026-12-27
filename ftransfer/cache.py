@@ -68,6 +68,17 @@ def save_scores(path, s: Scores) -> None:
              meta=np.array(json.dumps(s.meta)), **arrays)
 
 
+REF_DIR = "ref"
+
+
+def reference_path(model_dir, dataset: str, split: str) -> Path:
+    """In-distribution reference for `dataset`: scores/<model>/ref/<dataset>__<split>.npz when the
+    shift needed its own (a class subset, e.g. ImageNet-R), else scores/<model>/id_<split>.npz."""
+    model_dir = Path(model_dir)
+    p = model_dir / REF_DIR / f"{dataset}__{split}.npz"
+    return p if p.exists() else model_dir / f"id_{split}.npz"
+
+
 def load_scores(path) -> Scores:
     z = np.load(path)
     scores = {k[len("score__"):]: z[k] for k in z.files if k.startswith("score__")}

@@ -62,6 +62,7 @@ def test_cpu_pipeline_end_to_end(tmp_path):
             "nat_b": {"type": "x", "family": "toy", "role": "shift", "kind": "natural"},
             "syn_a": {"type": "x", "family": "toy", "role": "shift", "kind": "synthetic"},
             "syn_b": {"type": "x", "family": "toy", "role": "shift", "kind": "synthetic"},
+            "nat_sub": {"type": "x", "family": "toy", "role": "shift", "kind": "natural"},
         },
     }
     cfg_path = tmp_path / "cfg.json"
@@ -70,6 +71,7 @@ def test_cpu_pipeline_end_to_end(tmp_path):
     _fake_cache(cache / "idset.npz", 1000, n_classes, 0.0, 0)
     for i, (name, shift) in enumerate([("nat_a", 0.5), ("nat_b", 1.0), ("syn_a", 0.7), ("syn_b", 1.5)]):
         _fake_cache(cache / f"{name}.npz", 500, n_classes, shift, i + 1)
+    _fake_cache(cache / "nat_sub.npz", 500, n_classes, 0.8, 9, subset=[0, 2, 4, 6, 8])  # like ImageNet-R
 
     def run(script, *args):
         r = subprocess.run([sys.executable, str(ROOT / "scripts" / script), *args], cwd=tmp_path,
@@ -80,9 +82,14 @@ def test_cpu_pipeline_end_to_end(tmp_path):
     run("02_score.py", "--config", str(cfg_path), "--family", "toy")
     s = load_scores(tmp_path / "scores" / "toy" / "nat_a.npz")
     assert {"msp", "mahalanobis", "knn", "gda", "doctor"} <= set(s.scores)
-    run("03_benchmark.py")
+    run("03_benchmark.py", "--bootstrap", "50")
     run("04_quadrants.py")
+    assert (tmp_path / "scores" / "toy" / "ref" / "nat_sub__calib.npz").exists()
+    ref = load_scores(tmp_path / "scores" / "toy" / "ref" / "nat_sub__calib.npz")
+    assert set(np.unique(ref.labels)) <= {0, 2, 4, 6, 8} and "sirc_msp_maha" in ref.scores
     run("05_transfer.py", "--protocol", "loso")
-    run("05_transfer.py", "--protocol", "synth2nat", "--learner", "gbm")
+    run("05_transfer.py", "--protocol", "synth2nat", "--learner", "gbm", "--bootstrap", "50")
+    out = (tmp_path / "results" / "transfer_synth2nat_gbm.csv").read_text()
+    assert "learned_gbm[both]" in out and "delta[conf-ood]" in out and "sirc_msp_maha" in out
     assert (tmp_path / "results" / "benchmark.csv").exists()
     assert (tmp_path / "results" / "transfer_synth2nat_gbm.csv").exists()

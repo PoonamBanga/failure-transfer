@@ -50,3 +50,23 @@ def test_optimal_aurc_below_any_ordering():
 
 def test_ood_auroc_direction():
     assert ood_auroc(np.zeros(10), np.ones(10)) == 1.0
+
+
+def test_weighted_auroc_matches_sklearn_with_unit_weights():
+    from sklearn.metrics import roc_auc_score
+    from ftransfer.metrics import _tie_groups, _weighted_auroc
+    rng = np.random.RandomState(3)
+    u = np.round(rng.randn(500), 1)  # rounding creates ties
+    err = rng.rand(500) < 0.3
+    gid, ng = _tie_groups(u)
+    w = np.ones(500)
+    assert abs(_weighted_auroc(gid, ng, w * err, w * ~err) - roc_auc_score(err, u)) < 1e-12
+
+
+def test_bootstrap_is_paired_and_centred():
+    from ftransfer.metrics import bootstrap_failure_auroc
+    correct = _data(n=2000)
+    u = np.random.RandomState(1).randn(2000) + 1.0 * ~correct
+    boot = bootstrap_failure_auroc({"a": u, "same": u.copy()}, correct, n_boot=200)
+    assert np.allclose(boot["a"], boot["same"])  # same resamples for every score
+    assert abs(np.median(boot["a"]) - failure_auroc(u, correct)) < 0.01

@@ -23,7 +23,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import numpy as np  # noqa: E402
 
-from ftransfer.cache import load_scores  # noqa: E402
+from ftransfer.cache import load_scores, reference_path  # noqa: E402
 from ftransfer.quadrants import QUADRANTS, familiarity_threshold, jaccard, quadrant_masks  # noqa: E402
 
 PROBLEM = ("unfamiliar_correct", "familiar_wrong")
@@ -43,11 +43,11 @@ def main():
     paths = {}
     counts, examples = [], {}
     for mdir in sorted(d for d in Path(args.scores).iterdir() if d.is_dir()):
-        calib = load_scores(mdir / "id_calib.npz")
         for f in sorted(mdir.glob("*.npz")):
             if f.stem == "id_calib":
                 continue
             s = load_scores(f)
+            calib = load_scores(reference_path(mdir, f.stem, "calib"))  # matched classes for ImageNet-R
             paths[(mdir.name, f.stem)] = s.paths
             for det, u in s.scores.items():
                 tau = familiarity_threshold(calib.scores[det], args.id_flag_rate)

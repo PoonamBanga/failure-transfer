@@ -16,26 +16,28 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from ftransfer.cache import load_scores  # noqa: E402
-from ftransfer.metrics import FAILURE_METRICS, bootstrap_ci, failure_auroc, ood_auroc  # noqa: E402
+from ftransfer.cache import load_scores, reference_path  # noqa: E402
+from ftransfer.metrics import FAILURE_METRICS, bootstrap_failure_auroc, ood_auroc, percentile_ci  # noqa: E402
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--scores", default="scores")
     p.add_argument("--out", default="results/benchmark.csv")
-    p.add_argument("--bootstrap", type=int, default=0, help="bootstrap resamples for a 95%% CI on failure AUROC")
+    p.add_argument("--bootstrap", type=int, default=0,
+                   help="bootstrap resamples: 95%% CI on failure AUROC and on its difference from MSP (paired)")
     args = p.parse_args()
 
     rows = []
     for mdir in sorted(Path(args.scores).iterdir()):
         if not mdir.is_dir() or not (mdir / "id_test.npz").exists():
             continue
-        id_test = load_scores(mdir / "id_test.npz")
         for f in sorted(mdir.glob("*.npz")):
             if f.stem == "id_calib":
                 continue
             s = load_scores(f)
+            id_test = load_scores(reference_path(mdir, f.stem, "test"))  # matched classes for ImageNet-R
+            boot = bootstrap_failure_auroc(s.scores, s.correct, args.bootstrap) if args.bootstrap else None
             for det, u in s.scores.items():
                 row = {"model": mdir.name, "dataset": f.stem, "kind": s.meta.get("kind"),
                        "group": s.meta.get("group"), "detector": det,
@@ -43,9 +45,9 @@ def main():
                 for name, fn in FAILURE_METRICS.items():
                     row[name] = fn(u, s.correct)
                 row["ood_auroc"] = "" if f.stem == "id_test" else ood_auroc(id_test.scores[det], u)
-                if args.bootstrap:
-                    lo, hi = bootstrap_ci(failure_auroc, u, s.correct, args.bootstrap)
-                    row["failure_auroc_lo"], row["failure_auroc_hi"] = lo, hi
+                if boot is not None:
+                    row["failure_auroc_lo"], row["failure_auroc_hi"] = percentile_ci(boot[det])
+                    row["delta_vs_msp_lo"], row["delta_vs_msp_hi"] = percentile_ci(boot[det] - boot["msp"])
                 rows.append(row)
 
     if not rows:
