@@ -19,7 +19,7 @@
       "split_seed": 0,
       "gda_covariance": "tied",
       "knn_k": "auto",
-      "knn_k_candidates": [1, 2, 5, 10, 20, 50]
+      "knn_k_candidates": [1, 2, 5, 10, 20, 50, 100, 200]
     },
     "cifar10": {
       "models": ["resnet18_sn_seed0", "resnet18_nosn_seed0"],
@@ -37,6 +37,8 @@
     "imagenet_v2":     {"type": "imagenet_v2", "root": "FILL_ME/imagenetv2-matched-frequency-format-val", "family": "imagenet", "role": "shift", "kind": "natural"},
     "imagenet_r":      {"type": "imagenet_folder", "root": "FILL_ME/imagenet-r", "family": "imagenet", "role": "shift", "kind": "natural"},
     "imagenet_sketch": {"type": "imagenet_folder", "root": "FILL_ME/imagenet-sketch/sketch", "family": "imagenet", "role": "shift", "kind": "natural"},
+    "imagenet_train100": {"type": "imagenet_folder", "root": "FILL_ME/imagenet-train-subset", "family": "imagenet", "role": "id_fit",
+                          "note": "optional: 100 training images per class from scripts/fetch_train_subset.py; used only with 02_score.py --fit-dataset"},
     "imagenet_c": {
       "type": "imagenet_val_corrupted_grid",
       "base": "imagenet_val",

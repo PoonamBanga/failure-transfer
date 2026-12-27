@@ -8,6 +8,7 @@ Expected downloads, run from inside data/ (see ftransfer/kaggle_paths.py for the
     kaggle datasets download -p imagenet-v2-test --unzip derrickdaniel/imagenet-v2-test
     kaggle datasets download -p imagenet-r --unzip mauricioalvarezj/imagenet-r
     kaggle datasets download -p imagenetsketch --unzip wanghaohan/imagenetsketch
+Optional, from the repo root: python scripts/fetch_train_subset.py  (-> data/imagenet-train-subset)
 """
 from __future__ import annotations
 
@@ -42,6 +43,11 @@ def main():
         cfg["datasets"][key]["root"] = roots[key]
     if roots["cifar10c"]:
         cfg["datasets"]["cifar10c"]["root"] = roots["cifar10c"]
+    train = Path(args.base).expanduser().resolve() / "imagenet-train-subset"
+    if (train / "manifest.json").exists():  # optional fitting set, see scripts/fetch_train_subset.py
+        cfg["datasets"]["imagenet_train100"]["root"] = str(train)
+    else:
+        cfg["datasets"].pop("imagenet_train100", None)
     Path(args.out).write_text(json.dumps(cfg, indent=1) + "\n")
     print(f"wrote {args.out}")
 

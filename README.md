@@ -46,7 +46,7 @@ Steps 2–5 run on the CPU:
 
 ```bash
 cd ~/research/failure-transfer
-../.venv/bin/pytest -q                       # 19 tests, including a synthetic end-to-end run
+../.venv/bin/pytest -q                       # 29 tests, including a synthetic end-to-end run
 ../.venv/bin/python scripts/02_score.py --config configs/experiment.json --family imagenet
 ../.venv/bin/python scripts/03_benchmark.py --bootstrap 1000
 ../.venv/bin/python scripts/04_quadrants.py
@@ -100,7 +100,10 @@ saved in each cache file's `meta`).
 3. **No ImageNet training set needed.** The 50k ImageNet val images are split per class into
    *fit* (20k; fits Mahalanobis/kNN/GDA), *calib* (5k; thresholds and score normalisation) and
    *test* (25k). The feature detectors therefore see 20 images per class, not 1,281 as in their
-   papers. State this, and expect it to handicap them somewhat.
+   papers. To check whether this holds them back, `scripts/fetch_train_subset.py` downloads 100
+   ImageNet *training* images per class (about 11 GB, from TFRecord shards on Kaggle) and
+   `02_score.py --fit-dataset imagenet_train100` refits the feature detectors on them. Calib and
+   test stay the same, so the two runs can be compared directly.
 4. **Synthetic shifts in the same label space:** ImageNet-C-style corruptions (10 types ×
    severities 3 and 5, via the `imagecorruptions` package; run `scripts/check_corruptions.py`
    first, because some corruptions break with recent scikit-image) applied on the fly to 2,000 images
@@ -119,8 +122,13 @@ saved in each cache file's `meta`).
    split from 1–50, because the fitting set has 20 images per class; the paper used k=1000 on all
    of ImageNet train), and DDU-style GDA (tied covariance on
    ImageNet, full on CIFAR; no spectral norm, so not full DDU). The top-2 margin is included as an
-   extra cheap feature. **SIRC** (Xia & Bouganis, 2022) is a fixed-rule baseline combining MSP with
-   Mahalanobis or kNN, its constants set on the matching ID calib scores.
+   extra cheap feature. **SIRC** (Xia & Bouganis, 2022) is a fixed-rule baseline that mixes a softmax
+   score with a feature score. Formula and constants checked against the paper (Eq. 8; a = mean − 3·std,
+   b = 1/std of the feature score on ID data) and the authors' code. We run the paper's four versions
+   (MSP or entropy, combined with the feature L1 norm or a ViM-style residual), the authors' MSP + kNN,
+   and our MSP + Mahalanobis. The constants come from the matching ID calib scores; the paper allows
+   training or validation data. Our residual centres features at their mean instead of ViM's
+   −pinv(W)b, because CLIP's zero-shot head has no bias.
 9. **Score groups for the main question:** `05_transfer.py --groups default` trains three detectors
    on the same data: confidence only (6 logit scores), OOD only (Mahalanobis, kNN, GDA) and both.
    Max logit and energy count as confidence scores because they come from the logits.

@@ -53,6 +53,8 @@ def main():
     p.add_argument("--models", nargs="*")
     p.add_argument("--cache", default="cache")
     p.add_argument("--out", default="scores")
+    p.add_argument("--fit-dataset", help="fit the feature detectors on this cached dataset (e.g. imagenet_train100) "
+                   "instead of the family's default; calib and test splits stay the same")
     args = p.parse_args()
 
     cfg = load_config(args.config)
@@ -63,7 +65,8 @@ def main():
         cdir = Path(args.cache) / m
         id_cache = load_cache(cdir / f"{fam['id']}.npz")
         splits = stratified_splits(id_cache.labels, fam["split_sizes"], fam.get("split_seed", 0))
-        fit = load_cache(cdir / f"{fam['fit']}.npz") if fam.get("fit") else id_cache.subset(splits["fit"])
+        fit_name = args.fit_dataset or fam.get("fit")
+        fit = load_cache(cdir / f"{fit_name}.npz") if fit_name else id_cache.subset(splits["fit"])
         num_classes = id_cache.logits.shape[1]
 
         calib_cache = id_cache.subset(splits["calib"])
@@ -91,7 +94,9 @@ def main():
             entry = cfg["datasets"].get(name, {"kind": "id", "group": name})
             return {"model": m, "dataset": name, "family": args.family, "kind": entry.get("kind", "id"),
                     "group": entry.get("group", name), "role": "shift" if name in shifts else name,
-                    "gda_jitter": gda_jitter, "n_fit": int(len(fit.labels)), "knn_k": int(knn_k)}
+                    "gda_jitter": gda_jitter, "n_fit": int(len(fit.labels)), "knn_k": int(knn_k),
+                    "residual_dim": int(detectors["residual"].dim_),
+                    "fit_source": fit_name or "id_split_fit"}
 
         calib_scores = score_cache(calib_cache, detectors, meta_for("id_calib"))
         for name, c in targets.items():

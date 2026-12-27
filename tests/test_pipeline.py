@@ -81,7 +81,8 @@ def test_cpu_pipeline_end_to_end(tmp_path):
 
     run("02_score.py", "--config", str(cfg_path), "--family", "toy")
     s = load_scores(tmp_path / "scores" / "toy" / "nat_a.npz")
-    assert {"msp", "mahalanobis", "knn", "gda", "doctor"} <= set(s.scores)
+    assert {"msp", "mahalanobis", "knn", "gda", "doctor", "residual", "feature_l1"} <= set(s.scores)
+    assert {"sirc_msp_l1", "sirc_msp_res", "sirc_ent_l1", "sirc_ent_res", "sirc_msp_knn"} <= set(s.scores)
     run("03_benchmark.py", "--bootstrap", "50")
     run("04_quadrants.py")
     assert (tmp_path / "scores" / "toy" / "ref" / "nat_sub__calib.npz").exists()
@@ -93,3 +94,10 @@ def test_cpu_pipeline_end_to_end(tmp_path):
     assert "learned_gbm[both]" in out and "delta[conf-ood]" in out and "sirc_msp_maha" in out
     assert (tmp_path / "results" / "benchmark.csv").exists()
     assert (tmp_path / "results" / "transfer_synth2nat_gbm.csv").exists()
+
+    # a separate fitting set (like 100 ImageNet training images per class): calib/test unchanged
+    _fake_cache(cache / "extra_fit.npz", 1500, n_classes, 0.0, 42)
+    run("02_score.py", "--config", str(cfg_path), "--family", "toy", "--fit-dataset", "extra_fit", "--out", "scores_fit")
+    s2 = load_scores(tmp_path / "scores_fit" / "toy" / "nat_a.npz")
+    assert s2.meta["n_fit"] == 1500 and s2.meta["fit_source"] == "extra_fit" and s.meta["fit_source"] == "id_split_fit"
+    assert (s2.correct == s.correct).all() and np.allclose(s2.scores["msp"], s.scores["msp"])
