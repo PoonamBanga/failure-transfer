@@ -1,5 +1,5 @@
 cache/
-cache_smoke/
+cache_smoke*/
 scores/
 configs/experiment.json
 data/

@@ -18,10 +18,11 @@ shifts it has never seen.
 
 ## Status
 
-- [x] Full pipeline written; unit tests pass on CPU (19 tests, incl. a synthetic end-to-end run)
+- [x] Full pipeline written; unit tests pass on CPU (23 tests, incl. a synthetic end-to-end run)
 - [x] Kaggle datasets chosen and checked (see [Data you need on Kaggle](#data-you-need-on-kaggle))
-- [ ] Smoke test on Kaggle (dataset check, corruption check, 512-image extraction)
-- [ ] Full feature extraction → download `cache/`
+- [x] Step 1 runs on an Apple-silicon Mac (MPS) as well as CUDA; Mac is now the main route
+- [ ] Smoke test on the Mac (dataset check, corruption check, fp16 vs fp32 check, 512-image extraction)
+- [ ] Full feature extraction on the Mac → `cache/`
 - [ ] Steps 2–5 on real features
 - [ ] RQ4 (optional), figures, paper
 
@@ -32,14 +33,15 @@ shifts it has never seen.
 ## Pipeline
 
 ```
-01_extract.py   GPU (Kaggle)  run each model once per dataset -> cache/<model>/<dataset>.npz
+01_extract.py   GPU (Mac/CUDA) run each model once per dataset -> cache/<model>/<dataset>.npz
 02_score.py     CPU           fit feature detectors on ID data; score everything -> scores/
 03_benchmark.py CPU           RQ1 table
 04_quadrants.py CPU           RQ2 counts, cross-model overlap, example image lists
 05_transfer.py  CPU           RQ3 leave-one-shift-out, synthetic->natural, cross-model
 ```
 
-Only step 1 needs a GPU. Download `cache/` from Kaggle once; everything else runs on your Mac:
+Only step 1 needs a GPU, and an Apple-silicon Mac is enough (see [Running step 1 on a Mac](#running-step-1-on-a-mac)).
+Steps 2–5 run on the CPU:
 
 ```bash
 cd ~/research/failure-transfer
@@ -50,6 +52,35 @@ cd ~/research/failure-transfer
 ../.venv/bin/python scripts/05_transfer.py --protocol loso
 ../.venv/bin/python scripts/05_transfer.py --protocol synth2nat
 ```
+
+## Running step 1 on a Mac
+
+The models are only run forward (no training), so Apple's GPU (MPS) is enough. Measured on an
+Apple M5 (16 GB), batch 64, fp16 autocast: ResNet-50 220 img/s, ViT-B/16 192 img/s, CLIP B/32
+608 img/s, so about 88 img/s for all three together. The same script uses CUDA on Kaggle or
+Colab (`--device auto`), so there is one version of the code.
+
+```bash
+cd ~/research/failure-transfer
+../.venv/bin/pip install timm open_clip_torch imagecorruptions
+# 1. download the four datasets with the Kaggle CLI (about 20 GB; commands in scripts/make_config.py)
+# 2. find them and write configs/experiment.json
+../.venv/bin/python scripts/make_config.py --base ~/research/data
+../.venv/bin/python scripts/check_corruptions.py --config configs/experiment.json
+# 3. smoke test in fp32 and fp16 on the same 512 images, then compare
+for p in fp32 fp16; do
+  ../.venv/bin/python scripts/01_extract.py --config configs/experiment.json --family imagenet \
+      --limit 512 --precision $p --out cache_smoke_$p --datasets imagenet_val imagenet_r imagenet_c-fog-s3
+done
+../.venv/bin/python scripts/compare_caches.py cache_smoke_fp32 cache_smoke_fp16
+# 4. full run (keep the Mac awake and plugged in); use the precision the comparison supports
+caffeinate -i ../.venv/bin/python scripts/01_extract.py --config configs/experiment.json --family imagenet \
+    --out cache --precision fp16 --num-workers 8
+```
+
+`--limit` spreads its images evenly over each dataset, so a 512-image smoke test covers about
+500 classes and its accuracies are meaningful. Record the device and precision used (they are also
+saved in each cache file's `meta`).
 
 ## Design decisions (each needs a sentence in the paper)
 
@@ -114,6 +145,9 @@ Every problem we hit, what caused it and how it was fixed. Newest first.
 
 | Date | Problem | Cause | Fix | Status |
 |---|---|---|---|---|
+| 27 Dec 2026 | Kaggle GPU sessions sat in a queue for a long time | Shared free GPU quota | Step 1 now also runs on Apple-silicon GPUs (MPS); `--device auto` picks CUDA, MPS or CPU, so there is still one code path | Fixed |
+| 27 Dec 2026 | `fog` corruption crashes with `AttributeError: np.float_ was removed` | `imagecorruptions` 1.1.2 uses `np.float_`, which NumPy 2.0 removed | `ftransfer.data.import_corrupt` restores the alias (`np.float_ = np.float64`, which is what it always was), so the output is unchanged; covered by a test | Fixed |
+| 27 Dec 2026 | A 512-image smoke test covered only ~10 classes | `--limit` took the first N images and datasets are stored in class order | `--limit` now spreads its images evenly over the dataset | Fixed |
 | 26 Nov 2026 | Some ImageNet-C-style corruptions (e.g. `glass_blur`, `gaussian_blur`) crash | `imagecorruptions` 1.1.2 (its latest release, Dec 2020) calls scikit-image's `gaussian(..., multichannel=True)`, which newer scikit-image removed ([issue #30](https://github.com/bethgelab/imagecorruptions/issues/30)) | `scripts/check_corruptions.py` tests every corruption on Kaggle first; drop the failing ones from the config and list the ones used in the paper | Workaround; check on Kaggle |
 | 26 Nov 2026 | CLIP ViT-B/32 with OpenAI weights would silently use the wrong activation function | The plain `ViT-B-32` config in open_clip uses GELU, but the OpenAI weights were trained with QuickGELU | Use `ViT-B-32-quickgelu` | Fixed before first commit |
 

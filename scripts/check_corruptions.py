@@ -1,10 +1,11 @@
-"""Run on Kaggle before extraction: apply every corruption in the config to a dummy 224x224
+"""Run before extraction: apply every corruption in the config to a dummy 224x224
 image and report which ones fail or are very slow.
 
 imagecorruptions 1.1.2 (Dec 2020, the latest release) calls scikit-image's
 gaussian(..., multichannel=True), which recent scikit-image versions removed
 (GitHub issue #30). Corruptions that use it (e.g. glass_blur, gaussian_blur) fail
 there. Drop any failing corruption from the config, and say which ones you used.
+(`fog` also used np.float_, removed in NumPy 2; ftransfer.data.import_corrupt restores it.)
 
     python scripts/check_corruptions.py --config configs/experiment.json
 """
@@ -20,6 +21,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import numpy as np  # noqa: E402
 
 from ftransfer.config import load_config  # noqa: E402
+from ftransfer.data import import_corrupt  # noqa: E402
 
 
 def main():
@@ -27,7 +29,7 @@ def main():
     p.add_argument("--config", required=True)
     args = p.parse_args()
 
-    from imagecorruptions import corrupt
+    corrupt = import_corrupt()
     cfg = load_config(args.config)
     pairs = sorted({(e["corruption"], e["severity"]) for e in cfg["datasets"].values()
                     if e["type"] == "imagenet_val_corrupted"})

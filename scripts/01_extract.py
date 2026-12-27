@@ -3,9 +3,12 @@ logits, penultimate features, labels and image paths.
 
     python scripts/01_extract.py --config configs/experiment.json --family imagenet --out cache
 
-One pass over each dataset feeds all models, so images are decoded (and corrupted)
-only once. Existing cache files are skipped, so it is safe to rerun after a Kaggle
-session ends. Use --datasets to do a few at a time.
+Runs on an Apple-silicon Mac (MPS), an NVIDIA GPU (CUDA) or the CPU; --device auto picks
+the first available. One pass over each dataset feeds all models, so images are decoded
+(and corrupted) only once. Existing cache files are skipped, so it is safe to rerun after
+an interrupted run. Use --datasets to do a few at a time.
+
+--limit N takes N images spread evenly over each dataset (smoke tests).
 """
 from __future__ import annotations
 
@@ -25,6 +28,7 @@ from ftransfer.cache import save_cache  # noqa: E402
 from ftransfer.config import family_datasets, load_config  # noqa: E402
 from ftransfer.data import build_dataset  # noqa: E402
 from ftransfer.models import build_model  # noqa: E402
+from ftransfer.runtime import resolve_device, spread_indices, use_fp16  # noqa: E402
 
 
 def main():
@@ -36,7 +40,11 @@ def main():
     p.add_argument("--out", default="cache")
     p.add_argument("--batch-size", type=int, default=256)
     p.add_argument("--num-workers", type=int, default=4)
-    p.add_argument("--limit", type=int, default=0, help="only the first N images (smoke tests)")
+    p.add_argument("--limit", type=int, default=0, help="only N images, spread over the dataset (smoke tests)")
+    p.add_argument("--device", choices=["auto", "cuda", "mps", "cpu"], default="auto")
+    p.add_argument("--precision", choices=["auto", "fp32", "fp16"], default="auto",
+                   help="auto = fp16 autocast on a GPU, fp32 on CPU. Check fp16 against fp32 with "
+                        "scripts/compare_caches.py before a full run")
     args = p.parse_args()
 
     cfg = load_config(args.config)
@@ -44,7 +52,10 @@ def main():
     model_names = args.models or fam["models"]
     dataset_names = args.datasets or family_datasets(cfg, args.family)
     out = Path(args.out)
-    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    device = resolve_device(args.device)
+    fp16 = use_fp16(args.precision, device.type)
+    cuda = device.type == "cuda"
+    print(f"device={device.type} precision={'fp16' if fp16 else 'fp32'}")
 
     todo = [d for d in dataset_names if not all((out / m / f"{d}.npz").exists() for m in model_names)]
     if not todo:
@@ -60,16 +71,15 @@ def main():
     for d in todo:
         ds, info = build_dataset(d, cfg)
         if args.limit:
-            ds = Subset(ds, range(min(args.limit, len(ds))))
-        loader = DataLoader(ds, batch_size=args.batch_size, num_workers=args.num_workers, pin_memory=True)
+            ds = Subset(ds, spread_indices(len(ds), args.limit).tolist())
+        loader = DataLoader(ds, batch_size=args.batch_size, num_workers=args.num_workers, pin_memory=cuda)
         logits = {m: [] for m in models}
         feats = {m: [] for m in models}
         labels, index = [], []
         t0 = time.time()
-        with torch.no_grad(), torch.autocast(device_type=device.type, dtype=torch.float16,
-                                             enabled=device.type == "cuda"):
+        with torch.no_grad(), torch.autocast(device_type=device.type, dtype=torch.float16, enabled=fp16):
             for x, y, i in loader:
-                x = x.to(device, non_blocking=device.type == "cuda")  # unsafe on Apple MPS
+                x = x.to(device, non_blocking=cuda)  # non_blocking is unsafe on Apple MPS
                 for m, model in models.items():
                     lg, ft = model(x)
                     logits[m].append(lg.float().cpu())
@@ -81,7 +91,8 @@ def main():
         base = ds.dataset if isinstance(ds, Subset) else ds
         paths = np.asarray(base.paths)[index]
         meta = {"dataset": d, "family": args.family, "entry": cfg["datasets"][d], "n": int(len(labels)),
-                "limit": args.limit, "torch": torch.__version__,
+                "limit": args.limit, "torch": torch.__version__, "device": device.type,
+                "precision": "fp16" if fp16 else "fp32",
                 "base_indices": info.get("base_indices")}
         for m in models:
             save_cache(out / m / f"{d}.npz", torch.cat(logits[m]).numpy(), torch.cat(feats[m]).numpy(),

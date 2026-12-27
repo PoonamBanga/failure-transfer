@@ -63,8 +63,17 @@ def pil_to_uint8_tensor(img: Image.Image) -> torch.Tensor:
     return torch.from_numpy(np.array(img, dtype=np.uint8, copy=True)).permute(2, 0, 1)
 
 
-def corrupt_pil(img: Image.Image, corruption: str, severity: int, seed: int) -> Image.Image:
+def import_corrupt():
+    """imagecorruptions 1.1.2 uses np.float_ (in `fog`), which NumPy 2.0 removed. np.float_ was
+    an alias of np.float64, so restoring the alias leaves the corruption unchanged."""
+    if not hasattr(np, "float_"):
+        np.float_ = np.float64
     from imagecorruptions import corrupt
+    return corrupt
+
+
+def corrupt_pil(img: Image.Image, corruption: str, severity: int, seed: int) -> Image.Image:
+    corrupt = import_corrupt()
     np.random.seed(seed % (2 ** 32))  # several corruptions draw from numpy's global RNG
     out = corrupt(np.asarray(img), corruption_name=corruption, severity=severity)
     return Image.fromarray(np.uint8(np.clip(out, 0, 255)))
