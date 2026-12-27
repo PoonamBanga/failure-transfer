@@ -2,6 +2,8 @@
 [resnet50] fitted mahalanobis on 20000 images
 [resnet50] fitted knn on 20000 images
 [resnet50] fitted gda on 20000 images
+[resnet50] fitted feature_l1 on 20000 images
+[resnet50] fitted residual on 20000 images
 [resnet50] id_calib: n=5000, accuracy=0.7922
 [resnet50] id_test: n=25000, accuracy=0.7996
 [resnet50] imagenet_v2: n=10000, accuracy=0.6959
@@ -32,6 +34,8 @@
 [vit_b16] fitted mahalanobis on 20000 images
 [vit_b16] fitted knn on 20000 images
 [vit_b16] fitted gda on 20000 images
+[vit_b16] fitted feature_l1 on 20000 images
+[vit_b16] fitted residual on 20000 images
 [vit_b16] id_calib: n=5000, accuracy=0.8404
 [vit_b16] id_test: n=25000, accuracy=0.8538
 [vit_b16] imagenet_v2: n=10000, accuracy=0.7569
@@ -62,6 +66,8 @@
 [clip_b32] fitted mahalanobis on 20000 images
 [clip_b32] fitted knn on 20000 images
 [clip_b32] fitted gda on 20000 images
+[clip_b32] fitted feature_l1 on 20000 images
+[clip_b32] fitted residual on 20000 images
 [clip_b32] id_calib: n=5000, accuracy=0.5862
 [clip_b32] id_test: n=25000, accuracy=0.5893
 [clip_b32] imagenet_v2: n=10000, accuracy=0.5281
