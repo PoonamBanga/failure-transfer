@@ -66,3 +66,26 @@ def test_restrict_to_classes_keeps_matching_images_and_outputs():
     r = restrict_to_classes(c, [1, 3])
     assert r.labels.tolist() == [1, 3, 1] and r.class_subset.tolist() == [1, 3]
     assert c.class_subset is None  # the original is untouched
+
+
+def test_sirc_with_entropy_uses_zero_offset():
+    from ftransfer.detectors import sirc, sirc_params
+    a, b = sirc_params(np.random.RandomState(1).randn(500))
+    ent = np.array([0.0, 0.5, 2.0])        # entropy is already S1_max - S1 (S1 = -H, S1_max = 0)
+    s = sirc(ent, np.zeros(3), a, b, s1_offset=0.0)
+    assert s[0] == 0.0 and s[0] < s[1] < s[2]
+
+
+def test_feature_norm_and_residual():
+    from ftransfer.detectors import FeatureNormDetector, ResidualDetector
+    assert ResidualDetector.default_dim(2048) == 1000 and ResidualDetector.default_dim(768) == 512
+    assert ResidualDetector.default_dim(512) == 256
+    f = FeatureNormDetector().fit(None)
+    assert (f.score(np.array([[1.0, -1.0], [3.0, 0.0]])) == [-2.0, -3.0]).all()  # bigger norm = more familiar
+    rng = np.random.RandomState(0)
+    basis = np.linalg.qr(rng.randn(16, 4))[0]            # ID features live in a 4-dim subspace
+    x = rng.randn(2000, 4) @ basis.T * 3 + 0.01 * rng.randn(2000, 16)
+    det = ResidualDetector(dim=4).fit(x)
+    inside = rng.randn(50, 4) @ basis.T * 3
+    off = inside + rng.randn(50, 16)            # pushed out of the subspace
+    assert det.score(inside).max() < 0.2 < det.score(off).mean()

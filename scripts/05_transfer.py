@@ -37,6 +37,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import numpy as np  # noqa: E402
 
 from ftransfer.cache import load_scores, reference_path  # noqa: E402
+from ftransfer.detectors import SIRC_PAIRS  # noqa: E402
 from ftransfer.metrics import aurc, augrc, bootstrap_failure_auroc, failure_auroc, percentile_ci  # noqa: E402
 from ftransfer.transfer import fit_and_predict  # noqa: E402
 
@@ -44,7 +45,7 @@ CONF = ["msp", "max_logit", "energy", "entropy", "doctor", "margin"]
 OOD = ["mahalanobis", "knn", "gda"]
 DEFAULT_DETECTORS = CONF + OOD
 GROUP_PRESETS = {"default": {"conf": CONF, "ood": OOD, "both": CONF + OOD}, "all": {"all": DEFAULT_DETECTORS}}
-BASELINES = ["msp", "sirc_msp_maha", "sirc_msp_knn"]
+BASELINES = ["msp", *SIRC_PAIRS]  # MSP and every SIRC variant
 
 
 def parse_groups(specs):

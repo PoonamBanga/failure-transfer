@@ -4,7 +4,7 @@ from __future__ import annotations
 import numpy as np
 
 from .cache import Cache, Scores
-from .detectors import LOGIT_DETECTORS, SIRC_PAIRS, sirc, sirc_params
+from .detectors import LOGIT_DETECTORS, SIRC_PAIRS, SIRC_S1_OFFSET, sirc, sirc_params
 
 
 def score_cache(c: Cache, feature_detectors: dict, meta: dict) -> Scores:
@@ -31,7 +31,7 @@ def add_sirc(s: Scores, calib: Scores) -> dict:
     for name, (s1, s2) in SIRC_PAIRS.items():
         if s1 in s.scores and s2 in s.scores:
             a, b = sirc_params(calib.scores[s2])
-            s.scores[name] = sirc(s.scores[s1], s.scores[s2], a, b)
+            s.scores[name] = sirc(s.scores[s1], s.scores[s2], a, b, SIRC_S1_OFFSET[s1])
             params[name] = {"a": a, "b": b}
     s.meta["sirc_params"] = params
     return params

@@ -122,14 +122,70 @@ class KNNDetector:
         return out
 
 
-# SIRC (Xia & Bouganis, ACCV 2022): combine a softmax confidence S1 with a feature score S2
+class FeatureNormDetector:
+    """L1 norm of the feature vector, as an uncertainty (-||z||_1): lower norm = less familiar.
+    One of the two feature scores SIRC was published with (Xia & Bouganis, 2022)."""
+
+    def fit(self, features, labels=None, classes=None):
+        return self
+
+    def score(self, features, class_subset=None) -> np.ndarray:
+        return -np.abs(np.asarray(features, dtype=np.float64)).sum(axis=1)
+
+
+class ResidualDetector:
+    """ViM-style residual (Wang et al., CVPR 2022): the norm of the part of a feature that lies
+    outside the top-D principal subspace of the fitting features. Higher = less familiar.
+    ViM centres features at -pinv(W) b of the classifier; we centre at the mean of the fitting
+    features, because CLIP's zero-shot head has no bias and we keep one rule for all models.
+    D follows ViM: 1000 if the feature has >= 1500 dims, 512 if 768, otherwise half."""
+
+    def __init__(self, dim: Optional[int] = None):
+        self.dim = dim
+
+    @staticmethod
+    def default_dim(n_features: int) -> int:
+        if n_features >= 1500:
+            return 1000
+        if n_features == 768:
+            return 512
+        return n_features // 2
+
+    def fit(self, features, labels=None, classes=None):
+        x = np.asarray(features, dtype=np.float64)
+        self.mean_ = x.mean(axis=0)
+        d = self.dim or self.default_dim(x.shape[1])
+        cov = np.cov(x - self.mean_, rowvar=False)
+        _, vecs = np.linalg.eigh(cov)                   # ascending eigenvalues
+        self.residual_basis_ = vecs[:, : x.shape[1] - d]  # directions outside the top-d subspace
+        self.dim_ = d
+        return self
+
+    def score(self, features, class_subset=None) -> np.ndarray:
+        z = np.asarray(features, dtype=np.float64) - self.mean_
+        return np.linalg.norm(z @ self.residual_basis_, axis=1)
+
+
+# SIRC (Xia & Bouganis, ACCV 2022, Eq. 8): combine a softmax confidence S1 with a feature score S2
 # ("higher = more in-distribution") by a fixed rule, no learning:
 #     confidence = -(S1_max - S1) * (1 + exp(-b (S2 - a))),  a = mean(S2_id) - 3 std(S2_id),  b = 1 / std(S2_id)
-# The feature score only matters when S2 falls into the tail of the in-distribution scores.
-# Formula written from the paper's description; check it against the paper before citing.
+# The feature score only matters when S2 falls into the low tail of the in-distribution scores.
+# Checked against the paper (arXiv 2207.07506v3, Sec. 4) and the authors' code (Guoxoug/SIRC,
+# utils/eval_utils.py: sirc, get_sirc_params). The paper's S1 are MSP (S1_max = 1) and -entropy
+# (S1_max = 0); its S2 are the feature L1 norm and the ViM residual. The authors' code also has
+# kNN. We add Mahalanobis. a and b come from in-distribution data, which the paper allows to be
+# training or validation data; we use the calib split (for kNN with k=1 the fitting images
+# would score themselves at distance 0).
+# In this module's uncertainty convention: S1_max - S1 = u1 + offset (MSP: u1 = -MSP, offset 1;
+# entropy: u1 = H, offset 0), and S2 = -u2.
+SIRC_S1_OFFSET = {"msp": 1.0, "entropy": 0.0}
 SIRC_PAIRS = {
-    "sirc_msp_maha": ("msp", "mahalanobis"),
-    "sirc_msp_knn": ("msp", "knn"),
+    "sirc_msp_l1": ("msp", "feature_l1"),       # paper
+    "sirc_msp_res": ("msp", "residual"),        # paper
+    "sirc_ent_l1": ("entropy", "feature_l1"),   # paper
+    "sirc_ent_res": ("entropy", "residual"),    # paper
+    "sirc_msp_knn": ("msp", "knn"),             # authors' code
+    "sirc_msp_maha": ("msp", "mahalanobis"),    # ours
 }
 
 
@@ -140,10 +196,11 @@ def sirc_params(feature_uncertainty_id) -> tuple:
     return float(s2.mean() - 3.0 * sd), 1.0 / sd
 
 
-def sirc(msp_uncertainty, feature_uncertainty, a: float, b: float) -> np.ndarray:
-    """SIRC as an uncertainty (higher = more likely wrong). Inputs follow this module's convention:
-    msp_uncertainty = -MSP (so S1_max - S1 = 1 + u), feature_uncertainty = -S2."""
-    s1_gap = 1.0 + np.asarray(msp_uncertainty, dtype=np.float64)
+def sirc(s1_uncertainty, feature_uncertainty, a: float, b: float, s1_offset: float = 1.0) -> np.ndarray:
+    """SIRC as an uncertainty (higher = more likely wrong): -confidence of Eq. 8.
+    s1_uncertainty + s1_offset = S1_max - S1 (MSP: offset 1; entropy: offset 0);
+    feature_uncertainty = -S2."""
+    s1_gap = np.maximum(np.asarray(s1_uncertainty, dtype=np.float64) + s1_offset, 0.0)
     s2 = -np.asarray(feature_uncertainty, dtype=np.float64)
     return s1_gap * (1.0 + np.exp(np.minimum(-b * (s2 - a), 700.0)))
 
@@ -153,4 +210,6 @@ def build_feature_detectors(gda_covariance: str = "tied", knn_k: int = 50) -> di
         "mahalanobis": MahalanobisDetector(),
         "knn": KNNDetector(k=knn_k),
         "gda": GDADetector(covariance=gda_covariance),
+        "feature_l1": FeatureNormDetector(),
+        "residual": ResidualDetector(),
     }
