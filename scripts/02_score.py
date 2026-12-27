@@ -9,6 +9,11 @@ In-distribution data is split three ways (stratified by class):
     test   the in-distribution evaluation set
 For CIFAR-10, `fit` is the CIFAR-10 training set and the test set is split into calib/test.
 Writes scores/<model>/{id_calib,id_test,<shift>}.npz
+
+kNN's k: "knn_k": "auto" picks k from "knn_k_candidates" by failure AUROC on the in-distribution
+*calib* split (no shift data involved). A fixed k larger than the number of fitting images per
+class makes the k-th neighbour always another class, so the score measures how crowded a class
+region is, not unfamiliarity (k=50 with 20 images per class ranked errors below correct answers).
 """
 from __future__ import annotations
 
@@ -23,8 +28,18 @@ import numpy as np  # noqa: E402
 from ftransfer.cache import load_cache, save_scores  # noqa: E402
 from ftransfer.config import family_datasets, load_config  # noqa: E402
 from ftransfer.data import stratified_splits  # noqa: E402
-from ftransfer.detectors import build_feature_detectors  # noqa: E402
+from ftransfer.detectors import KNNDetector, build_feature_detectors  # noqa: E402
+from ftransfer.metrics import failure_auroc  # noqa: E402
 from ftransfer.scoring import score_cache  # noqa: E402
+
+
+def choose_knn_k(fit, calib, candidates):
+    """Pick k by failure AUROC on the ID calib split. Returns (k, {k: auroc})."""
+    correct = calib.logits.argmax(1) == calib.labels
+    feats = fit.features.astype(np.float32)
+    res = {int(k): failure_auroc(KNNDetector(k=int(k)).fit(feats).score(calib.features), correct)
+           for k in candidates if int(k) <= len(feats)}
+    return max(res, key=res.get), res
 
 
 def main():
@@ -47,13 +62,19 @@ def main():
         fit = load_cache(cdir / f"{fam['fit']}.npz") if fam.get("fit") else id_cache.subset(splits["fit"])
         num_classes = id_cache.logits.shape[1]
 
-        detectors = build_feature_detectors(fam.get("gda_covariance", "tied"), fam.get("knn_k", 50))
+        calib_cache = id_cache.subset(splits["calib"])
+        knn_k = fam.get("knn_k", 50)
+        if knn_k == "auto":
+            knn_k, res = choose_knn_k(fit, calib_cache, fam.get("knn_k_candidates", [1, 2, 5, 10, 20, 50]))
+            print(f"[{m}] kNN k chosen on calib: {knn_k}  (calib failure AUROC by k: "
+                  + ", ".join(f"{k}={v:.3f}" for k, v in res.items()) + ")")
+        detectors = build_feature_detectors(fam.get("gda_covariance", "tied"), knn_k)
         for name, det in detectors.items():
             det.fit(fit.features.astype(np.float32), fit.labels, classes=np.arange(num_classes))
             print(f"[{m}] fitted {name} on {len(fit.labels)} images")
         gda_jitter = detectors["gda"].g.jitter_
 
-        targets = {"id_calib": id_cache.subset(splits["calib"]), "id_test": id_cache.subset(splits["test"])}
+        targets = {"id_calib": calib_cache, "id_test": id_cache.subset(splits["test"])}
         for s in shifts:
             path = cdir / f"{s}.npz"
             if path.exists():
@@ -65,7 +86,7 @@ def main():
             entry = cfg["datasets"].get(name, {"kind": "id", "group": name})
             meta = {"model": m, "dataset": name, "family": args.family, "kind": entry.get("kind", "id"),
                     "group": entry.get("group", name), "role": "shift" if name in shifts else name,
-                    "gda_jitter": gda_jitter, "n_fit": int(len(fit.labels))}
+                    "gda_jitter": gda_jitter, "n_fit": int(len(fit.labels)), "knn_k": int(knn_k)}
             s = score_cache(c, detectors, meta)
             save_scores(Path(args.out) / m / f"{name}.npz", s)
             print(f"[{m}] {name}: n={len(s)}, accuracy={s.correct.mean():.4f}")

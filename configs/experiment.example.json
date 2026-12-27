@@ -18,7 +18,8 @@
       "split_sizes": {"fit": 20000, "calib": 5000, "test": 25000},
       "split_seed": 0,
       "gda_covariance": "tied",
-      "knn_k": 50
+      "knn_k": "auto",
+      "knn_k_candidates": [1, 2, 5, 10, 20, 50]
     },
     "cifar10": {
       "models": ["resnet18_sn_seed0", "resnet18_nosn_seed0"],

@@ -150,6 +150,8 @@ Every problem we hit, what caused it and how it was fixed. Newest first.
 
 | Date | Problem | Cause | Fix | Status |
 |---|---|---|---|---|
+| 27 Dec 2026 | kNN ranked errors *below* correct answers on ImageNet val (failure AUROC 0.32–0.35) | `knn_k` was 50 but the fit split has only 20 images per class, so the 50th neighbour is always another class and the score measured how crowded a class region is | `"knn_k": "auto"`: `02_score.py` picks k from [1, 2, 5, 10, 20, 50] by failure AUROC on the ID *calib* split (no shift data). Chosen: ResNet-50 1, ViT 2, CLIP 1; failure AUROC on ID test now 0.69 / 0.74 / 0.59 | Fixed |
+| 27 Dec 2026 | Scoring run took 1 h 43 min instead of 2 min | The Mac went to sleep: only the extraction was wrapped in `caffeinate` | Run long CPU steps with `caffeinate -i` too | Fixed |
 | 27 Dec 2026 | On the Mac, 512 images took 395 s instead of ~13 s | macOS starts DataLoader workers with `spawn`; spawned workers loaded images ~50x slower than the main process (cause inside macOS not pinned down) | `--worker-start auto` uses `fork` on macOS: 512 images in 13.4 s, outputs bit-identical to the spawn run (checked with `compare_caches.py`) | Fixed |
 | 27 Dec 2026 | fp16 on MPS is not exactly fp32 | Half-precision rounding flips near-tie predictions | Measured: up to 1.2% of predictions differ (CLIP, Gaussian noise s5). Full run uses fp32 | Decided: fp32 |
 | 27 Dec 2026 | Kaggle GPU sessions sat in a queue for a long time | Shared free GPU quota | Step 1 now also runs on Apple-silicon GPUs (MPS); `--device auto` picks CUDA, MPS or CPU, so there is still one code path | Fixed |
