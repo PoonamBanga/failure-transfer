@@ -60,6 +60,11 @@ Apple M5 (16 GB), batch 64, fp16 autocast: ResNet-50 220 img/s, ViT-B/16 192 img
 608 img/s, so about 88 img/s for all three together. The same script uses CUDA on Kaggle or
 Colab (`--device auto`), so there is one version of the code.
 
+**Precision: use fp32.** Smoke test, 512 images each of ImageNet val, fog s3 and Gaussian noise s5
+(27 Dec 2026): fp16 changed up to 1.2% of top-1 predictions (CLIP on Gaussian noise s5; 0–0.2%
+elsewhere) and accuracies by at most 0.2 points. fp32 runs all three models at about 38 img/s
+including loading (512 images in 13.4 s), so the full ImageNet family takes about 80 minutes.
+
 ```bash
 cd ~/research/failure-transfer
 ../.venv/bin/pip install timm open_clip_torch imagecorruptions
@@ -73,9 +78,9 @@ for p in fp32 fp16; do
       --limit 512 --precision $p --out cache_smoke_$p --datasets imagenet_val imagenet_r imagenet_c-fog-s3
 done
 ../.venv/bin/python scripts/compare_caches.py cache_smoke_fp32 cache_smoke_fp16
-# 4. full run (keep the Mac awake and plugged in); use the precision the comparison supports
+# 4. full run (keep the Mac awake and plugged in)
 caffeinate -i ../.venv/bin/python scripts/01_extract.py --config configs/experiment.json --family imagenet \
-    --out cache --precision fp16 --num-workers 8
+    --out cache --precision fp32 --num-workers 8 --batch-size 64
 ```
 
 `--limit` spreads its images evenly over each dataset, so a 512-image smoke test covers about
@@ -145,6 +150,8 @@ Every problem we hit, what caused it and how it was fixed. Newest first.
 
 | Date | Problem | Cause | Fix | Status |
 |---|---|---|---|---|
+| 27 Dec 2026 | On the Mac, 512 images took 395 s instead of ~13 s | macOS starts DataLoader workers with `spawn`; spawned workers loaded images ~50x slower than the main process (cause inside macOS not pinned down) | `--worker-start auto` uses `fork` on macOS: 512 images in 13.4 s, outputs bit-identical to the spawn run (checked with `compare_caches.py`) | Fixed |
+| 27 Dec 2026 | fp16 on MPS is not exactly fp32 | Half-precision rounding flips near-tie predictions | Measured: up to 1.2% of predictions differ (CLIP, Gaussian noise s5). Full run uses fp32 | Decided: fp32 |
 | 27 Dec 2026 | Kaggle GPU sessions sat in a queue for a long time | Shared free GPU quota | Step 1 now also runs on Apple-silicon GPUs (MPS); `--device auto` picks CUDA, MPS or CPU, so there is still one code path | Fixed |
 | 27 Dec 2026 | `fog` corruption crashes with `AttributeError: np.float_ was removed` | `imagecorruptions` 1.1.2 uses `np.float_`, which NumPy 2.0 removed | `ftransfer.data.import_corrupt` restores the alias (`np.float_ = np.float64`, which is what it always was), so the output is unchanged; covered by a test | Fixed |
 | 27 Dec 2026 | A 512-image smoke test covered only ~10 classes | `--limit` took the first N images and datasets are stored in class order | `--limit` now spreads its images evenly over the dataset | Fixed |

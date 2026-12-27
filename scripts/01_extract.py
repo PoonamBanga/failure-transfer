@@ -42,6 +42,9 @@ def main():
     p.add_argument("--num-workers", type=int, default=4)
     p.add_argument("--limit", type=int, default=0, help="only N images, spread over the dataset (smoke tests)")
     p.add_argument("--device", choices=["auto", "cuda", "mps", "cpu"], default="auto")
+    p.add_argument("--worker-start", choices=["auto", "fork", "spawn"], default="auto",
+                   help="how loader workers start. auto = fork on macOS: spawned workers there ran ~50x "
+                        "slower per image (measured on an M5), fork matches the single-process speed")
     p.add_argument("--precision", choices=["auto", "fp32", "fp16"], default="auto",
                    help="auto = fp16 autocast on a GPU, fp32 on CPU. Check fp16 against fp32 with "
                         "scripts/compare_caches.py before a full run")
@@ -55,7 +58,11 @@ def main():
     device = resolve_device(args.device)
     fp16 = use_fp16(args.precision, device.type)
     cuda = device.type == "cuda"
-    print(f"device={device.type} precision={'fp16' if fp16 else 'fp32'}")
+    start = args.worker_start
+    if start == "auto":
+        start = "fork" if sys.platform == "darwin" else None
+    mp_context = start if args.num_workers > 0 else None
+    print(f"device={device.type} precision={'fp16' if fp16 else 'fp32'} workers={args.num_workers} ({mp_context or 'default'})")
 
     todo = [d for d in dataset_names if not all((out / m / f"{d}.npz").exists() for m in model_names)]
     if not todo:
@@ -72,7 +79,8 @@ def main():
         ds, info = build_dataset(d, cfg)
         if args.limit:
             ds = Subset(ds, spread_indices(len(ds), args.limit).tolist())
-        loader = DataLoader(ds, batch_size=args.batch_size, num_workers=args.num_workers, pin_memory=cuda)
+        loader = DataLoader(ds, batch_size=args.batch_size, num_workers=args.num_workers, pin_memory=cuda,
+                            multiprocessing_context=mp_context)
         logits = {m: [] for m in models}
         feats = {m: [] for m in models}
         labels, index = [], []
