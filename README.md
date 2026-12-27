@@ -63,9 +63,9 @@ Colab (`--device auto`), so there is one version of the code.
 ```bash
 cd ~/research/failure-transfer
 ../.venv/bin/pip install timm open_clip_torch imagecorruptions
-# 1. download the four datasets with the Kaggle CLI (about 20 GB; commands in scripts/make_config.py)
+# 1. download the four datasets into data/ (git-ignored) with the Kaggle CLI (about 20 GB; commands in scripts/make_config.py)
 # 2. find them and write configs/experiment.json
-../.venv/bin/python scripts/make_config.py --base ~/research/data
+../.venv/bin/python scripts/make_config.py --base data
 ../.venv/bin/python scripts/check_corruptions.py --config configs/experiment.json
 # 3. smoke test in fp32 and fp16 on the same 512 images, then compare
 for p in fp32 fp16; do

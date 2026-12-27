@@ -1,9 +1,9 @@
 """Find the datasets under a folder, check their image counts, and write configs/experiment.json.
 
-    python scripts/make_config.py --base ~/research/data          # on a Mac (Kaggle CLI downloads)
-    python scripts/make_config.py --base /kaggle/input            # on Kaggle
+    python scripts/make_config.py --base data          # on a Mac: datasets downloaded into the repo's data/ (git-ignored)
+    python scripts/make_config.py --base /kaggle/input  # on Kaggle
 
-Expected downloads (see ftransfer/kaggle_paths.py for the layouts):
+Expected downloads, run from inside data/ (see ftransfer/kaggle_paths.py for the layouts):
     kaggle datasets download -p imagenet-validation-dataset --unzip tusonggao/imagenet-validation-dataset
     kaggle datasets download -p imagenet-v2-test --unzip derrickdaniel/imagenet-v2-test
     kaggle datasets download -p imagenet-r --unzip mauricioalvarezj/imagenet-r
@@ -31,7 +31,7 @@ def main():
     p.add_argument("--out", default=str(ROOT / "configs/experiment.json"))
     args = p.parse_args()
 
-    roots = find_roots(str(Path(args.base).expanduser()))
+    roots = find_roots(str(Path(args.base).expanduser().resolve()))
     check_roots(roots)
     missing = [k for k in REQUIRED if not roots[k]]
     if missing:
