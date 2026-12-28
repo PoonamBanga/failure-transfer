@@ -21,6 +21,7 @@ The README explains how to run things; this file explains how the project got he
 - [x] First reading of the result, using the table under "How we will decide"
 - [x] Second case: ResNet-101 in two versions, newer recipe and older recipe
 - [x] Add an adapted CANARY as a rival method
+- [ ] Test the strong-versus-mild pattern on three new sets (section 11; prediction written first)
 - [ ] Update the paper outline so that the CANARY comparison is part of the main story
 - [x] Label about 100 "familiar but wrong" images by hand: wrong label, several objects, or a true model error
 - [ ] Figures, then write the paper
@@ -207,6 +208,52 @@ Failure AUROC, average of the three natural shifts:
 
 **What this means for the paper.** The answer to our question gets sharper: on average, seeing corrupted photos adds little that a good
 clean-photo method doesn't already give. It helps when the test images look very different (Sketch) and costs something when they look normal (V2).
+
+**11. A test on photos we have never used.** The strong-versus-mild pattern above was noticed after looking at the results, so it
+could be luck. To check it, we write a prediction first and then test it on three new sets. The question itself does not change.
+
+The three sets, chosen before downloading them:
+
+| Set | What it is | Expected kind of shift |
+|---|---|---|
+| ObjectNet | ordinary photos of household objects at odd angles and in odd places | strong, but still photos, not art |
+| ImageNet-V2 "threshold 0.7" | new photos, a slightly easier version of the V2 set we used | mild |
+| ImageNet-V2 "top images" | new photos, the easiest version | mild |
+
+ObjectNet is the important one. Our two strong shifts so far are both mostly art and drawings, so we can't tell "very different" from "not a photo".
+
+What we measure: the same detector trained on corrupted photos minus trained on clean photos (E minus D), failure AUROC, with the
+same models, photos, draws and settings as the main table. "Clearly" means that the 95% range does not include zero.
+
+| | Prediction | It fails if |
+|---|---|---|
+| ObjectNet | corrupted photos help: average over the seven models above zero, clearly better on at least 4, clearly worse on at most 1 | any of these is not met |
+| Each new V2 set | corrupted photos don't help: average at or below zero, clearly better on at most 1 model | either is not met |
+
+We also check that the sets are what we think: accuracy should drop by at least 20 points on ObjectNet and by less than 15 on the two V2
+sets, compared with clean photos of the same classes, averaged over the models.
+
+What each result would mean:
+- **Both hold:** the pattern is about how strong the shift is, and it holds on new data.
+- **ObjectNet fails, V2 holds:** corrupted photos help on art and drawings, not on strong shifts in general. The paper must say that instead.
+- **V2 fails:** the harm on mild shifts was specific to one set, and we drop that claim.
+
+Less sure, so not part of the test: whether our detector with CANARY's distance (E+) beats CANARY on ObjectNet. We guess the average difference is within 0.01.
+
+Rules fixed in advance:
+- ObjectNet has 113 classes that also exist in ImageNet. Nine of them cover several ImageNet classes (for example "chair"), so we use the 104 with exactly one match.
+- ObjectNet's authors don't allow tuning on it. We only test on it. It is never used for training, so there is no row F for these sets.
+- The new sets stay out of the main table and its averages.
+- The two new V2 sets share some photos with each other and with the one we used, so they are not three separate confirmations.
+- ImageNet-A is left out: its photos were chosen because an older ResNet-50 gets them wrong, which makes failure detection almost meaningless for that model.
+
+**12. Has someone done this already?** First search, 28 December. We looked for papers that train the same failure detector on clean
+and on corrupted photos and test both on natural shifts, and found none. Five close papers were read in part: Jaeger et al. (2211.15259),
+Know When to Abstain (2505.15008), Selective Classification Under Distribution Shifts (2405.05160), Laugros et al. (2107.12052) and
+Synthetic Corruptions Understate Class-Wise Conformal Failures (2612.05740). The last one is new and near our topic, but it is about
+conformal prediction for segmentation. Not finding a paper doesn't prove there is none, so we never write "first".
+- **One finding is not ours to claim.** The CANARY paper already reports that its gain is larger when plain confidence is weaker. That
+  overlaps with our "damaged confidence" result, so the main claim must be the clean-versus-corrupted comparison.
 
 ## Parked
 
