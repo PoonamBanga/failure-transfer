@@ -7,6 +7,8 @@
     "resnet50": {"type": "timm", "name": "resnet50.tv2_in1k"},
     "resnet50_plain": {"type": "timm", "name": "resnet50.tv_in1k"},
     "resnet50_a1": {"type": "timm", "name": "resnet50.a1_in1k"},
+    "resnet101": {"type": "timm", "name": "resnet101.tv2_in1k"},
+    "resnet101_plain": {"type": "timm", "name": "resnet101.tv_in1k"},
     "vit_b16":  {"type": "timm", "name": "vit_base_patch16_224.augreg2_in21k_ft_in1k"},
     "clip_b32": {"type": "open_clip", "arch": "ViT-B-32-quickgelu", "pretrained": "openai"},
     "resnet18_sn_seed0":   {"type": "ddu_checkpoint", "path": "FILL_ME/ddu-runs/sn_seed0/final.pt"},
@@ -15,7 +17,7 @@
 
   "families": {
     "imagenet": {
-      "models": ["resnet50", "vit_b16", "clip_b32", "resnet50_plain", "resnet50_a1"],
+      "models": ["resnet50", "vit_b16", "clip_b32", "resnet50_plain", "resnet50_a1", "resnet101", "resnet101_plain"],
       "id": "imagenet_val",
       "split_sizes": {"fit": 20000, "calib": 5000, "test": 25000},
       "split_seed": 0,

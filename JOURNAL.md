@@ -15,7 +15,7 @@ The README explains how to run things; this file explains how the project got he
 - [x] Main table, rows A to F, on the three original models
 - [x] The ResNet-50 test: the same table on two ResNet-50s trained differently
 - [x] First reading of the result, using the table under "How we will decide"
-- [ ] Check the finding on another model trained with the same recipe as the damaged ResNet-50 (proposed)
+- [ ] Second case: ResNet-101 in two versions, newer recipe and older recipe
 - [ ] Add an adapted CANARY as a rival method
 - [ ] Label about 100 "familiar but wrong" images by hand: wrong label, several objects, or a true model error
 - [ ] Figures, then write the paper
@@ -96,6 +96,19 @@ Written down before seeing the ResNet-50 results, so we can't bend the story to 
 - **For the healthy models,** a detector trained on clean photos is often slightly *worse* than MSP. Training on corrupted photos brings it back to about MSP's level.
 - **Corrupted photos help on strong shifts and can hurt on mild ones.** On Sketch they helped all three ResNet-50s. On ImageNet-V2 they never helped, and hurt the plain ResNet-50 and ViT by about 0.01.
 - **Real shifts taught less than corruptions** on all five models (row F is below row E). F trains on only two other shifts, E on 20 corruption settings, so variety may be the reason.
+
+**7. A second case: ResNet-101.** The finding rests on one damaged model, so we test it on another network, in two
+versions: `resnet101` (torchvision's newer recipe, like the damaged ResNet-50) and `resnet101_plain` (the older recipe).
+
+Our prediction, written down before running it:
+
+| | Newer recipe | Older recipe |
+|---|---|---|
+| Is confidence damaged? (best simple repair minus MSP, on clean calib photos) | yes, at least +0.03 | no, less than +0.01 |
+| Total gain of the detector over MSP (E minus A, natural shifts) | at least +0.015 | less than +0.01 |
+
+If both rows hold, the claim stands on two cases. If the newer version shows damage but no gain, or a gain without
+damage, the claim is wrong or incomplete and we say so.
 
 ## Parked
 
