@@ -1,0 +1,33 @@
+[resnet50_plain] kNN k chosen on calib: 1  (calib failure AUROC by k: 1=0.676, 2=0.673, 5=0.650, 10=0.611, 20=0.538, 50=0.469, 100=0.440, 200=0.423)
+[resnet50_plain] fitted mahalanobis on 20000 images
+[resnet50_plain] fitted knn on 20000 images
+[resnet50_plain] fitted gda on 20000 images
+[resnet50_plain] fitted feature_l1 on 20000 images
+[resnet50_plain] fitted residual on 20000 images
+[resnet50_plain] id_calib: n=5000, accuracy=0.7416
+[resnet50_plain] id_test: n=25000, accuracy=0.7590
+[resnet50_plain] imagenet_v2: n=10000, accuracy=0.6326
+[resnet50_plain] imagenet_r: matched ID reference with 200 classes (calib n=1000, test n=5000)
+[resnet50_plain] imagenet_r: n=30000, accuracy=0.3543
+[resnet50_plain] imagenet_sketch: n=50889, accuracy=0.2298
+[resnet50_plain] imagenet_c-gaussian_noise-s3: n=2000, accuracy=0.3640
+[resnet50_plain] imagenet_c-gaussian_noise-s5: n=2000, accuracy=0.0325
+[resnet50_plain] imagenet_c-shot_noise-s3: n=2000, accuracy=0.3330
+[resnet50_plain] imagenet_c-shot_noise-s5: n=2000, accuracy=0.0380
+[resnet50_plain] imagenet_c-defocus_blur-s3: n=2000, accuracy=0.4105
+[resnet50_plain] imagenet_c-defocus_blur-s5: n=2000, accuracy=0.1810
+[resnet50_plain] imagenet_c-motion_blur-s3: n=2000, accuracy=0.4180
+[resnet50_plain] imagenet_c-motion_blur-s5: n=2000, accuracy=0.1570
+[resnet50_plain] imagenet_c-snow-s3: n=2000, accuracy=0.4085
+[resnet50_plain] imagenet_c-snow-s5: n=2000, accuracy=0.2165
+[resnet50_plain] imagenet_c-fog-s3: n=2000, accuracy=0.5710
+[resnet50_plain] imagenet_c-fog-s5: n=2000, accuracy=0.3815
+[resnet50_plain] imagenet_c-brightness-s3: n=2000, accuracy=0.7115
+[resnet50_plain] imagenet_c-brightness-s5: n=2000, accuracy=0.6205
+[resnet50_plain] imagenet_c-contrast-s3: n=2000, accuracy=0.5580
+[resnet50_plain] imagenet_c-contrast-s5: n=2000, accuracy=0.1175
+[resnet50_plain] imagenet_c-pixelate-s3: n=2000, accuracy=0.4805
+[resnet50_plain] imagenet_c-pixelate-s5: n=2000, accuracy=0.1850
+[resnet50_plain] imagenet_c-jpeg_compression-s3: n=2000, accuracy=0.6125
+[resnet50_plain] imagenet_c-jpeg_compression-s5: n=2000, accuracy=0.3505
+[resnet50_plain] imagenet_c_mix (matched to id_test): n=25000, accuracy=0.3497

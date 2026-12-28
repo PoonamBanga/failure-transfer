@@ -1,0 +1,33 @@
+[vit_b16] kNN k chosen on calib: 2  (calib failure AUROC by k: 1=0.739, 2=0.747, 5=0.742, 10=0.724, 20=0.555, 50=0.330, 100=0.298, 200=0.310)
+[vit_b16] fitted mahalanobis on 20000 images
+[vit_b16] fitted knn on 20000 images
+[vit_b16] fitted gda on 20000 images
+[vit_b16] fitted feature_l1 on 20000 images
+[vit_b16] fitted residual on 20000 images
+[vit_b16] id_calib: n=5000, accuracy=0.8404
+[vit_b16] id_test: n=25000, accuracy=0.8538
+[vit_b16] imagenet_v2: n=10000, accuracy=0.7569
+[vit_b16] imagenet_r: matched ID reference with 200 classes (calib n=1000, test n=5000)
+[vit_b16] imagenet_r: n=30000, accuracy=0.5887
+[vit_b16] imagenet_sketch: n=50889, accuracy=0.4483
+[vit_b16] imagenet_c-gaussian_noise-s3: n=2000, accuracy=0.7640
+[vit_b16] imagenet_c-gaussian_noise-s5: n=2000, accuracy=0.5775
+[vit_b16] imagenet_c-shot_noise-s3: n=2000, accuracy=0.7670
+[vit_b16] imagenet_c-shot_noise-s5: n=2000, accuracy=0.6025
+[vit_b16] imagenet_c-defocus_blur-s3: n=2000, accuracy=0.6805
+[vit_b16] imagenet_c-defocus_blur-s5: n=2000, accuracy=0.4760
+[vit_b16] imagenet_c-motion_blur-s3: n=2000, accuracy=0.7410
+[vit_b16] imagenet_c-motion_blur-s5: n=2000, accuracy=0.5835
+[vit_b16] imagenet_c-snow-s3: n=2000, accuracy=0.7555
+[vit_b16] imagenet_c-snow-s5: n=2000, accuracy=0.6980
+[vit_b16] imagenet_c-fog-s3: n=2000, accuracy=0.7415
+[vit_b16] imagenet_c-fog-s5: n=2000, accuracy=0.7275
+[vit_b16] imagenet_c-brightness-s3: n=2000, accuracy=0.8300
+[vit_b16] imagenet_c-brightness-s5: n=2000, accuracy=0.8115
+[vit_b16] imagenet_c-contrast-s3: n=2000, accuracy=0.8230
+[vit_b16] imagenet_c-contrast-s5: n=2000, accuracy=0.5495
+[vit_b16] imagenet_c-pixelate-s3: n=2000, accuracy=0.7970
+[vit_b16] imagenet_c-pixelate-s5: n=2000, accuracy=0.6270
+[vit_b16] imagenet_c-jpeg_compression-s3: n=2000, accuracy=0.7725
+[vit_b16] imagenet_c-jpeg_compression-s5: n=2000, accuracy=0.6760
+[vit_b16] imagenet_c_mix (matched to id_test): n=25000, accuracy=0.7060

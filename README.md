@@ -18,7 +18,7 @@ shifts it has never seen.
 
 ## Status
 
-- [x] Full pipeline written; unit tests pass on CPU (30 tests, incl. a synthetic end-to-end run)
+- [x] Full pipeline written; unit tests pass on CPU (33 tests, incl. a synthetic end-to-end run)
 - [x] Kaggle datasets chosen and checked (see [Data you need on Kaggle](#data-you-need-on-kaggle))
 - [x] Step 1 runs on an Apple-silicon Mac (MPS) as well as CUDA; Mac is now the main route
 - [x] Smoke test on the Mac (dataset check, corruption check, fp16 vs fp32 check, 512-image extraction)
@@ -28,12 +28,15 @@ shifts it has never seen.
 - [x] Fitting-set comparison: 100 vs 20 training images per class (`scripts/run_fit_comparison.sh`;
   results in `results/100-training-photos-per-class/` and `results/20-training-photos-per-class/`)
 - [x] Clean vs synthetic training images for the learned detector, equal sizes (`--protocol clean_vs_synth`)
+- [x] Main table, rows A to F, on five models (`scripts/run_main_table.sh`)
+- [ ] Hand labels for about 100 "familiar but wrong" images (`scripts/07_label_sheet.py`)
 - [ ] RQ4 (optional), figures, paper
 
 ## Results
 
 The numbers are in `results/` (`benchmark.csv`, `transfer_loso.csv`, `transfer_synth2nat.csv`,
-`transfer_clean_vs_synth.csv`, `quadrants/`). Every one comes from a script's output.
+`transfer_clean_vs_synth.csv`, `quadrants/`). Every one comes from a script's output. The table the paper is built on is
+`main_table.csv`; [JOURNAL.md](JOURNAL.md) explains how the project got there.
 
 ## Pipeline
 
@@ -43,6 +46,8 @@ The numbers are in `results/` (`benchmark.csv`, `transfer_loso.csv`, `transfer_s
 03_benchmark.py CPU           RQ1 table
 04_quadrants.py CPU           RQ2 counts, cross-model overlap, example image lists
 05_transfer.py  CPU           RQ3 leave-one-shift-out, synthetic->natural, clean vs synthetic training, cross-model
+06_main_table.py CPU          main table: MSP, simple repairs, SIRC, detectors trained on clean / corrupted / natural shifts
+07_label_sheet.py CPU         page for labelling "familiar but wrong" images by hand
 ```
 
 Only step 1 needs a GPU, and an Apple-silicon Mac is enough (see [Running step 1 on a Mac](#running-step-1-on-a-mac)).
@@ -50,7 +55,7 @@ Steps 2–5 run on the CPU:
 
 ```bash
 cd ~/research/failure-transfer
-../.venv/bin/pytest -q                       # 30 tests, including a synthetic end-to-end run
+../.venv/bin/pytest -q                       # 33 tests, including a synthetic end-to-end run
 ../.venv/bin/python scripts/02_score.py --config configs/experiment.json --family imagenet
 ../.venv/bin/python scripts/03_benchmark.py --bootstrap 1000
 ../.venv/bin/python scripts/04_quadrants.py
@@ -150,6 +155,14 @@ saved in each cache file's `meta`).
    were not fitted on. At 30,000 every clean image is used, so its draws are identical (`draw_sd` = 0).
    Two differences remain: the synthetic set is 20 corrupted versions of 2,000 photos, and it contains
    more wrong predictions (`train_error_rate`).
+12. **Main table (`06_main_table.py`).** Every clean test photo also gets one random corruption (`imagenet_c_mix`,
+   25,000 images), so detectors can be trained on the *same* photos clean and corrupted. Each of 20 draws takes
+   12,500 photos, and both sets are cut to the same number of right and of wrong answers. The 95% intervals
+   resample the test images and use a different training draw each time, so they cover both.
+   The simple repairs (temperature scaling, MaxLogit-pNorm) are tuned on the clean calib images only.
+13. **Two extra ResNet-50s:** `resnet50_plain` (`resnet50.tv_in1k`: cross-entropy, no label smoothing, mixup or
+   CutMix) and `resnet50_a1` (`resnet50.a1_in1k`: label smoothing 0.1, mixup and CutMix as in the main ResNet-50,
+   but binary cross-entropy).
 
 ## Data you need on Kaggle
 

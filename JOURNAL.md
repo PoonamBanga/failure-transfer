@@ -6,14 +6,16 @@ The README explains how to run things; this file explains how the project got he
 ## Where we are now
 
 - **Question (locked on 28 Dec 2026):** what does a failure detector gain from seeing shifted images, beyond a simple confidence fix?
-- **Doing now:** the main table (rows A to F) on five models, with matched training photos.
+- **Main finding so far:** the detector clearly beats plain confidence (MSP) only on the one model whose confidence is damaged. On the other four it gains 0.002 or less.
+- **Weak spot:** that is one damaged model. The claim needs a second one.
 - **Rule:** the question does not change again until the paper is drafted. New ideas go under "Parked".
 
 ## Next steps
 
-- [ ] Main table, rows A to F, on the three original models
-- [ ] The ResNet-50 test: the same table on two ResNet-50s trained differently
-- [ ] Decide the main claim, using the table under "How we will decide"
+- [x] Main table, rows A to F, on the three original models
+- [x] The ResNet-50 test: the same table on two ResNet-50s trained differently
+- [x] First reading of the result, using the table under "How we will decide"
+- [ ] Check the finding on another model trained with the same recipe as the damaged ResNet-50 (proposed)
 - [ ] Add an adapted CANARY as a rival method
 - [ ] Label about 100 "familiar but wrong" images by hand: wrong label, several objects, or a true model error
 - [ ] Figures, then write the paper
@@ -75,6 +77,25 @@ Written down before seeing the ResNet-50 results, so we can't bend the story to 
 - Trained on 1,600 photos per draw with equal numbers of mistakes. The answer depended heavily on which photos were drawn: the ResNet-50 gain from seeing corrupted photos was +0.018, but anywhere from +0.001 to +0.091.
 - Cause: only 2,000 photos had corrupted versions, so the training sets were too small.
 - Fix: gave each of the 25,000 clean test photos one random corruption, so clean and corrupted training sets can be large and use the same photos.
+
+**6. The main table, on five models** (`results/main_table.csv`). Failure AUROC, average of the three natural shifts:
+
+| Row | ResNet-50 (original) | ResNet-50 A1 | ResNet-50 plain | ViT-B/16 | CLIP B/32 |
+|---|---|---|---|---|---|
+| A. MSP | 0.816 | 0.861 | 0.843 | 0.852 | 0.820 |
+| B. Simple repair, chosen on clean photos | 0.836 | 0.857 | 0.840 | 0.853 | 0.821 |
+| C. Clean photos, confidence only | 0.839 | 0.854 | 0.834 | 0.849 | 0.821 |
+| D. Clean photos, all scores | 0.841 | 0.857 | 0.838 | 0.848 | 0.822 |
+| E. Corrupted photos, all scores | 0.849 | 0.863 | 0.845 | 0.853 | 0.821 |
+| F. Other natural shifts, all scores | 0.835 | 0.858 | 0.831 | 0.847 | 0.811 |
+| **Total gain, E minus A** | **+0.033** | +0.002 | +0.002 | +0.001 | +0.001 |
+
+- **The gain shrinks on the ResNet-50 without label smoothing**, from +0.033 to +0.002. That is the first outcome in our table: detectors mostly repair damaged confidence.
+- **But label smoothing alone is not the cause.** The A1 model used the same label smoothing (0.1), and its confidence is fine. One clear difference is the loss: A1 used binary cross-entropy, the damaged model used ordinary cross-entropy. The recipes differ in other ways too, so we can't name the cause yet.
+- **For the damaged model,** a simple repair gives about 60% of the gain. Seeing corrupted photos instead of clean ones adds +0.008.
+- **For the healthy models,** a detector trained on clean photos is often slightly *worse* than MSP. Training on corrupted photos brings it back to about MSP's level.
+- **Corrupted photos help on strong shifts and can hurt on mild ones.** On Sketch they helped all three ResNet-50s. On ImageNet-V2 they never helped, and hurt the plain ResNet-50 and ViT by about 0.01.
+- **Real shifts taught less than corruptions** on all five models (row F is below row E). F trains on only two other shifts, E on 20 corruption settings, so variety may be the reason.
 
 ## Parked
 

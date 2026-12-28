@@ -1,0 +1,33 @@
+[clip_b32] kNN k chosen on calib: 1  (calib failure AUROC by k: 1=0.581, 2=0.580, 5=0.564, 10=0.541, 20=0.516, 50=0.499, 100=0.493, 200=0.489)
+[clip_b32] fitted mahalanobis on 20000 images
+[clip_b32] fitted knn on 20000 images
+[clip_b32] fitted gda on 20000 images
+[clip_b32] fitted feature_l1 on 20000 images
+[clip_b32] fitted residual on 20000 images
+[clip_b32] id_calib: n=5000, accuracy=0.5862
+[clip_b32] id_test: n=25000, accuracy=0.5893
+[clip_b32] imagenet_v2: n=10000, accuracy=0.5281
+[clip_b32] imagenet_r: matched ID reference with 200 classes (calib n=1000, test n=5000)
+[clip_b32] imagenet_r: n=30000, accuracy=0.6251
+[clip_b32] imagenet_sketch: n=50889, accuracy=0.3863
+[clip_b32] imagenet_c-gaussian_noise-s3: n=2000, accuracy=0.3945
+[clip_b32] imagenet_c-gaussian_noise-s5: n=2000, accuracy=0.1345
+[clip_b32] imagenet_c-shot_noise-s3: n=2000, accuracy=0.3795
+[clip_b32] imagenet_c-shot_noise-s5: n=2000, accuracy=0.1485
+[clip_b32] imagenet_c-defocus_blur-s3: n=2000, accuracy=0.3645
+[clip_b32] imagenet_c-defocus_blur-s5: n=2000, accuracy=0.2115
+[clip_b32] imagenet_c-motion_blur-s3: n=2000, accuracy=0.3865
+[clip_b32] imagenet_c-motion_blur-s5: n=2000, accuracy=0.2020
+[clip_b32] imagenet_c-snow-s3: n=2000, accuracy=0.3565
+[clip_b32] imagenet_c-snow-s5: n=2000, accuracy=0.2755
+[clip_b32] imagenet_c-fog-s3: n=2000, accuracy=0.4860
+[clip_b32] imagenet_c-fog-s5: n=2000, accuracy=0.3290
+[clip_b32] imagenet_c-brightness-s3: n=2000, accuracy=0.5535
+[clip_b32] imagenet_c-brightness-s5: n=2000, accuracy=0.4865
+[clip_b32] imagenet_c-contrast-s3: n=2000, accuracy=0.5085
+[clip_b32] imagenet_c-contrast-s5: n=2000, accuracy=0.2395
+[clip_b32] imagenet_c-pixelate-s3: n=2000, accuracy=0.4685
+[clip_b32] imagenet_c-pixelate-s5: n=2000, accuracy=0.2850
+[clip_b32] imagenet_c-jpeg_compression-s3: n=2000, accuracy=0.4995
+[clip_b32] imagenet_c-jpeg_compression-s5: n=2000, accuracy=0.3110
+[clip_b32] imagenet_c_mix (matched to id_test): n=25000, accuracy=0.3456
