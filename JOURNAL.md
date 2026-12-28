@@ -32,9 +32,11 @@ The README explains how to run things; this file explains how the project got he
 - [x] Update the paper outline so that the CANARY comparison is part of the main story (`report/PAPER_OUTLINE.md`)
 - [x] Label about 100 "familiar but wrong" images by hand: wrong label, several objects, or a true model error
 - [x] Four figures (`scripts/13_figures.py`, section 18)
+- [ ] Compare our CANARY with the published numbers (`report/NEXT_TASKS.md`, task A)
+- [ ] Finish the literature search (`report/NEXT_TASKS.md`, task B)
 - [ ] Show Figure 1 to a professor and ask for feedback
 - [ ] Write the paper, starting with the results section
-- [ ] Merge `mac-mps` into `main`
+- [x] Merge `mac-mps` into `main`
 
 ### How we will decide
 
@@ -366,6 +368,12 @@ straight from the result tables: corrupted against clean photos on six test sets
   is wrong: for ResNet-50 A1 (+0.002) and ResNet-101 plain (+0.003) the range excludes zero too. Those gains are tiny, so we now say the gain is *sizeable* only on the damaged two.
 - **What the CANARY average also hides:** on ImageNet-V2 our detector E is ahead of CANARY on the two damaged models (by 0.024 and 0.006).
 - **Part of why corrupted photos hurt on V2:** without the unfamiliarity scores the loss shrinks from about 0.010 to 0.004 on the two plain ResNets. The ViT keeps nearly all of its loss, so this is not the whole story.
+
+**19. What was still open on the review lists.** We went through the outside reviews again. Most points are done. Still open: comparing our CANARY with a published number,
+a proper literature search, a second person for the hand labels, and a professor's feedback. `report/NEXT_TASKS.md` explains the first two in full.
+- **Why our numbers differ from the CANARY paper.** For ResNet-50 A1 on ImageNet-R they report 0.824 for plain confidence and we report 0.877. The likely reason: we let the model
+  choose among the 200 classes of ImageNet-R only. With all 1,000 classes we get 0.816, close to theirs. The paper doesn't state its rule, so this is our reading.
+- **It doesn't change our comparisons,** because every method in our tables follows the same rule.
 
 **The main sentence for the paper now:** training a failure detector on corrupted photos helps on art and drawings, does little on ordinary photos in unusual settings, and
 hurts on normal photos; a good method that uses only clean photos matches or beats it on average.

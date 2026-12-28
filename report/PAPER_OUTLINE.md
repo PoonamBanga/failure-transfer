@@ -59,6 +59,7 @@ Read each paper yourself before citing it.
 **4.1 Most of the average gain is repaired confidence.** Figure 2, Figure 4, Table 1.
 - For the damaged ResNet-50, simple repair gives +0.021 of the +0.033 and corrupted photos +0.008.
 - The ViT is the exception: some damage, no gain. Show it, don't hide it.
+- The simple repair changes the *order* of the photos, not only the probabilities: it is chosen for the best ranking on clean photos. So it is more than calibration. Say this where row B is introduced.
 - The simple repair is not free. Chosen on clean photos, it makes ImageNet-R and ObjectNet worse on all seven models.
 
 **4.2 What corrupted photos add depends on the test set.** Figure 1.
@@ -88,7 +89,8 @@ Read each paper yourself before citing it.
 ## 6. Limitations (about ½ page)
 - Seven models, several related. Both damaged ones come from the same recipe.
 - Only two sets of art and drawings, and they are the only place where the help is consistent.
-- CANARY is our own version, with 20 photos per class. There was no official code to compare with.
+- CANARY is our own version, with 20 photos per class. There was no official code to compare with. The check against the published numbers is still open (`report/NEXT_TASKS.md`).
+- On ImageNet-R and ObjectNet we let the models choose only among the classes in the set. Other papers may not, so our numbers there are not directly comparable with theirs.
 - On ImageNet-V2, the model's answer was acceptable in 17 of the 34 "mistakes" we labelled by hand. One labeller, 102 images.
 - A bug in how scores were ranked was found and fixed after the prediction was written, but before any result on the new sets.
 - The main pattern was first noticed after looking at the results. That is why section 4.3 exists.
