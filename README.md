@@ -18,18 +18,21 @@ shifts it has never seen.
 
 ## Status
 
-- [x] Full pipeline written; unit tests pass on CPU (23 tests, incl. a synthetic end-to-end run)
+- [x] Full pipeline written; unit tests pass on CPU (30 tests, incl. a synthetic end-to-end run)
 - [x] Kaggle datasets chosen and checked (see [Data you need on Kaggle](#data-you-need-on-kaggle))
 - [x] Step 1 runs on an Apple-silicon Mac (MPS) as well as CUDA; Mac is now the main route
-- [ ] Smoke test on the Mac (dataset check, corruption check, fp16 vs fp32 check, 512-image extraction)
-- [ ] Full feature extraction on the Mac → `cache/`
+- [x] Smoke test on the Mac (dataset check, corruption check, fp16 vs fp32 check, 512-image extraction)
+- [x] Full feature extraction on the Mac → `cache/`
 - [x] Steps 2–5 on real features (first full run 27 Dec 2026; kNN k and ImageNet-R references fixed)
 - [x] SIRC baseline, confidence/OOD/both groups, paired bootstrap intervals
+- [x] Fitting-set comparison: 100 vs 20 training images per class (`scripts/run_fit_comparison.sh`;
+  results in `results/100-training-photos-per-class/` and `results/20-training-photos-per-class/`)
 - [ ] RQ4 (optional), figures, paper
 
 ## Results
 
-*No results yet.* Every number will come from a script's output.
+The numbers are in `results/` (`benchmark.csv`, `transfer_loso.csv`, `transfer_synth2nat.csv`,
+`quadrants/`). Every one comes from a script's output.
 
 ## Pipeline
 
@@ -46,7 +49,7 @@ Steps 2–5 run on the CPU:
 
 ```bash
 cd ~/research/failure-transfer
-../.venv/bin/pytest -q                       # 29 tests, including a synthetic end-to-end run
+../.venv/bin/pytest -q                       # 30 tests, including a synthetic end-to-end run
 ../.venv/bin/python scripts/02_score.py --config configs/experiment.json --family imagenet
 ../.venv/bin/python scripts/03_benchmark.py --bootstrap 1000
 ../.venv/bin/python scripts/04_quadrants.py
@@ -103,7 +106,10 @@ saved in each cache file's `meta`).
    papers. To check whether this holds them back, `scripts/fetch_train_subset.py` downloads 100
    ImageNet *training* images per class (about 11 GB, from TFRecord shards on Kaggle) and
    `02_score.py --fit-dataset imagenet_train100` refits the feature detectors on them. Calib and
-   test stay the same, so the two runs can be compared directly.
+   test stay the same, so the runs can be compared directly. The models were trained on these
+   images, so we also fit on 20 of them per class (`--fit-per-class 20`): 20 vs 100 training images
+   shows the effect of the number of images, and 20 val vs 20 training images shows the effect of
+   using images the model has already seen. `scripts/run_fit_comparison.sh` runs all of it.
 4. **Synthetic shifts in the same label space:** ImageNet-C-style corruptions (10 types ×
    severities 3 and 5, via the `imagecorruptions` package; run `scripts/check_corruptions.py`
    first, because some corruptions break with recent scikit-image) applied on the fly to 2,000 images
@@ -168,6 +174,9 @@ Every problem we hit, what caused it and how it was fixed. Newest first.
 
 | Date | Problem | Cause | Fix | Status |
 |---|---|---|---|---|
+| 28 Dec 2026 | NumPy printed `overflow` / `invalid value encountered in matmul` while scoring | False alarms: no score is NaN or infinite, and recomputing kNN, Mahalanobis and residual scores for 400 ImageNet-Sketch images per model in PyTorch (float64) gave the same values (Mahalanobis up to a constant factor of 1.01 from the covariance denominator) | None needed | Checked |
+| 28 Dec 2026 | Extraction would have stopped on the training photos with `KeyError: '.done'` | `fetch_train_subset.py` keeps its progress in a `.done` folder next to the class folders, and the loader rejects any folder that is not a class | The loader skips hidden folders; unknown class folders still raise an error. Covered by a test | Fixed |
+| 28 Dec 2026 | The training-photo download stopped after 20 of 176 shards | It was tied to the Claude Code session, which ended | Restarted as its own process; it resumes from the finished shards | Fixed |
 | 27 Dec 2026 | On ImageNet-R, the learned confidence-only detector fell far below MSP (ResNet-50 0.795 vs 0.865) | ImageNet-R scores use 200-class outputs, but were standardised against 1,000-class calib scores, so entropy, energy and the rest sat on a different scale from training | Matched references: ID images of the same 200 classes, scored the same way, used for normalisation, thresholds, SIRC and OOD AUROC | Fixed |
 | 27 Dec 2026 | kNN ranked errors *below* correct answers on ImageNet val (failure AUROC 0.32–0.35) | `knn_k` was 50 but the fit split has only 20 images per class, so the 50th neighbour is always another class and the score measured how crowded a class region is | `"knn_k": "auto"`: `02_score.py` picks k from [1, 2, 5, 10, 20, 50] by failure AUROC on the ID *calib* split (no shift data). Chosen: ResNet-50 1, ViT 2, CLIP 1; failure AUROC on ID test now 0.69 / 0.74 / 0.59 | Fixed |
 | 27 Dec 2026 | Scoring run took 1 h 43 min instead of 2 min | The Mac went to sleep: only the extraction was wrapped in `caffeinate` | Run long CPU steps with `caffeinate -i` too | Fixed |

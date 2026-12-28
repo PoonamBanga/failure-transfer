@@ -1,0 +1,397 @@
+.venv/lib/python3.9/site-packages/sklearn/linear_model/_linear_loss.py:200: RuntimeWarning: divide by zero encountered in matmul
+  raw_prediction = X @ weights + intercept
+.venv/lib/python3.9/site-packages/sklearn/linear_model/_linear_loss.py:200: RuntimeWarning: invalid value encountered in matmul
+  raw_prediction = X @ weights + intercept
+.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+.venv/lib/python3.9/site-packages/sklearn/linear_model/_linear_loss.py:200: RuntimeWarning: divide by zero encountered in matmul
+  raw_prediction = X @ weights + intercept
+.venv/lib/python3.9/site-packages/sklearn/linear_model/_linear_loss.py:200: RuntimeWarning: invalid value encountered in matmul
+  raw_prediction = X @ weights + intercept
+.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+.venv/lib/python3.9/site-packages/sklearn/linear_model/_linear_loss.py:200: RuntimeWarning: divide by zero encountered in matmul
+  raw_prediction = X @ weights + intercept
+.venv/lib/python3.9/site-packages/sklearn/linear_model/_linear_loss.py:200: RuntimeWarning: invalid value encountered in matmul
+  raw_prediction = X @ weights + intercept
+.venv/lib/python3.9/site-packages/sklearn/linear_model/_linear_loss.py:330: RuntimeWarning: divide by zero encountered in matmul
+  grad[:n_features] = X.T @ grad_pointwise + l2_reg_strength * weights
+.venv/lib/python3.9/site-packages/sklearn/linear_model/_linear_loss.py:330: RuntimeWarning: invalid value encountered in matmul
+  grad[:n_features] = X.T @ grad_pointwise + l2_reg_strength * weights
+.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+.venv/lib/python3.9/site-packages/sklearn/linear_model/_linear_loss.py:200: RuntimeWarning: divide by zero encountered in matmul
+  raw_prediction = X @ weights + intercept
+.venv/lib/python3.9/site-packages/sklearn/linear_model/_linear_loss.py:200: RuntimeWarning: invalid value encountered in matmul
+  raw_prediction = X @ weights + intercept
+.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+.venv/lib/python3.9/site-packages/sklearn/linear_model/_linear_loss.py:200: RuntimeWarning: divide by zero encountered in matmul
+  raw_prediction = X @ weights + intercept
+.venv/lib/python3.9/site-packages/sklearn/linear_model/_linear_loss.py:200: RuntimeWarning: invalid value encountered in matmul
+  raw_prediction = X @ weights + intercept
+.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+.venv/lib/python3.9/site-packages/sklearn/linear_model/_linear_loss.py:200: RuntimeWarning: divide by zero encountered in matmul
+  raw_prediction = X @ weights + intercept
+.venv/lib/python3.9/site-packages/sklearn/linear_model/_linear_loss.py:200: RuntimeWarning: invalid value encountered in matmul
+  raw_prediction = X @ weights + intercept
+.venv/lib/python3.9/site-packages/sklearn/linear_model/_linear_loss.py:330: RuntimeWarning: divide by zero encountered in matmul
+  grad[:n_features] = X.T @ grad_pointwise + l2_reg_strength * weights
+.venv/lib/python3.9/site-packages/sklearn/linear_model/_linear_loss.py:330: RuntimeWarning: invalid value encountered in matmul
+  grad[:n_features] = X.T @ grad_pointwise + l2_reg_strength * weights
+.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+.venv/lib/python3.9/site-packages/sklearn/linear_model/_linear_loss.py:200: RuntimeWarning: divide by zero encountered in matmul
+  raw_prediction = X @ weights + intercept
+.venv/lib/python3.9/site-packages/sklearn/linear_model/_linear_loss.py:200: RuntimeWarning: invalid value encountered in matmul
+  raw_prediction = X @ weights + intercept
+.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+.venv/lib/python3.9/site-packages/sklearn/linear_model/_linear_loss.py:200: RuntimeWarning: divide by zero encountered in matmul
+  raw_prediction = X @ weights + intercept
+.venv/lib/python3.9/site-packages/sklearn/linear_model/_linear_loss.py:200: RuntimeWarning: invalid value encountered in matmul
+  raw_prediction = X @ weights + intercept
+.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+.venv/lib/python3.9/site-packages/sklearn/linear_model/_linear_loss.py:200: RuntimeWarning: divide by zero encountered in matmul
+  raw_prediction = X @ weights + intercept
+.venv/lib/python3.9/site-packages/sklearn/linear_model/_linear_loss.py:200: RuntimeWarning: invalid value encountered in matmul
+  raw_prediction = X @ weights + intercept
+.venv/lib/python3.9/site-packages/sklearn/linear_model/_linear_loss.py:330: RuntimeWarning: divide by zero encountered in matmul
+  grad[:n_features] = X.T @ grad_pointwise + l2_reg_strength * weights
+.venv/lib/python3.9/site-packages/sklearn/linear_model/_linear_loss.py:330: RuntimeWarning: invalid value encountered in matmul
+  grad[:n_features] = X.T @ grad_pointwise + l2_reg_strength * weights
+.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+.venv/lib/python3.9/site-packages/sklearn/linear_model/_linear_loss.py:200: RuntimeWarning: divide by zero encountered in matmul
+  raw_prediction = X @ weights + intercept
+.venv/lib/python3.9/site-packages/sklearn/linear_model/_linear_loss.py:200: RuntimeWarning: invalid value encountered in matmul
+  raw_prediction = X @ weights + intercept
+.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+.venv/lib/python3.9/site-packages/sklearn/linear_model/_linear_loss.py:200: RuntimeWarning: divide by zero encountered in matmul
+  raw_prediction = X @ weights + intercept
+.venv/lib/python3.9/site-packages/sklearn/linear_model/_linear_loss.py:200: RuntimeWarning: invalid value encountered in matmul
+  raw_prediction = X @ weights + intercept
+.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+.venv/lib/python3.9/site-packages/sklearn/linear_model/_linear_loss.py:200: RuntimeWarning: divide by zero encountered in matmul
+  raw_prediction = X @ weights + intercept
+.venv/lib/python3.9/site-packages/sklearn/linear_model/_linear_loss.py:200: RuntimeWarning: invalid value encountered in matmul
+  raw_prediction = X @ weights + intercept
+.venv/lib/python3.9/site-packages/sklearn/linear_model/_linear_loss.py:330: RuntimeWarning: divide by zero encountered in matmul
+  grad[:n_features] = X.T @ grad_pointwise + l2_reg_strength * weights
+.venv/lib/python3.9/site-packages/sklearn/linear_model/_linear_loss.py:330: RuntimeWarning: invalid value encountered in matmul
+  grad[:n_features] = X.T @ grad_pointwise + l2_reg_strength * weights
+.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+.venv/lib/python3.9/site-packages/sklearn/linear_model/_linear_loss.py:200: RuntimeWarning: divide by zero encountered in matmul
+  raw_prediction = X @ weights + intercept
+.venv/lib/python3.9/site-packages/sklearn/linear_model/_linear_loss.py:200: RuntimeWarning: invalid value encountered in matmul
+  raw_prediction = X @ weights + intercept
+.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+.venv/lib/python3.9/site-packages/sklearn/linear_model/_linear_loss.py:200: RuntimeWarning: divide by zero encountered in matmul
+  raw_prediction = X @ weights + intercept
+.venv/lib/python3.9/site-packages/sklearn/linear_model/_linear_loss.py:200: RuntimeWarning: invalid value encountered in matmul
+  raw_prediction = X @ weights + intercept
+.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+.venv/lib/python3.9/site-packages/sklearn/linear_model/_linear_loss.py:200: RuntimeWarning: divide by zero encountered in matmul
+  raw_prediction = X @ weights + intercept
+.venv/lib/python3.9/site-packages/sklearn/linear_model/_linear_loss.py:200: RuntimeWarning: invalid value encountered in matmul
+  raw_prediction = X @ weights + intercept
+.venv/lib/python3.9/site-packages/sklearn/linear_model/_linear_loss.py:330: RuntimeWarning: divide by zero encountered in matmul
+  grad[:n_features] = X.T @ grad_pointwise + l2_reg_strength * weights
+.venv/lib/python3.9/site-packages/sklearn/linear_model/_linear_loss.py:330: RuntimeWarning: invalid value encountered in matmul
+  grad[:n_features] = X.T @ grad_pointwise + l2_reg_strength * weights
+.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+.venv/lib/python3.9/site-packages/sklearn/linear_model/_linear_loss.py:200: RuntimeWarning: divide by zero encountered in matmul
+  raw_prediction = X @ weights + intercept
+.venv/lib/python3.9/site-packages/sklearn/linear_model/_linear_loss.py:200: RuntimeWarning: invalid value encountered in matmul
+  raw_prediction = X @ weights + intercept
+.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+.venv/lib/python3.9/site-packages/sklearn/linear_model/_linear_loss.py:200: RuntimeWarning: divide by zero encountered in matmul
+  raw_prediction = X @ weights + intercept
+.venv/lib/python3.9/site-packages/sklearn/linear_model/_linear_loss.py:200: RuntimeWarning: invalid value encountered in matmul
+  raw_prediction = X @ weights + intercept
+.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+.venv/lib/python3.9/site-packages/sklearn/linear_model/_linear_loss.py:200: RuntimeWarning: divide by zero encountered in matmul
+  raw_prediction = X @ weights + intercept
+.venv/lib/python3.9/site-packages/sklearn/linear_model/_linear_loss.py:200: RuntimeWarning: invalid value encountered in matmul
+  raw_prediction = X @ weights + intercept
+.venv/lib/python3.9/site-packages/sklearn/linear_model/_linear_loss.py:330: RuntimeWarning: divide by zero encountered in matmul
+  grad[:n_features] = X.T @ grad_pointwise + l2_reg_strength * weights
+.venv/lib/python3.9/site-packages/sklearn/linear_model/_linear_loss.py:330: RuntimeWarning: invalid value encountered in matmul
+  grad[:n_features] = X.T @ grad_pointwise + l2_reg_strength * weights
+.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+.venv/lib/python3.9/site-packages/sklearn/linear_model/_linear_loss.py:200: RuntimeWarning: divide by zero encountered in matmul
+  raw_prediction = X @ weights + intercept
+.venv/lib/python3.9/site-packages/sklearn/linear_model/_linear_loss.py:200: RuntimeWarning: invalid value encountered in matmul
+  raw_prediction = X @ weights + intercept
+.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+.venv/lib/python3.9/site-packages/sklearn/linear_model/_linear_loss.py:200: RuntimeWarning: divide by zero encountered in matmul
+  raw_prediction = X @ weights + intercept
+.venv/lib/python3.9/site-packages/sklearn/linear_model/_linear_loss.py:200: RuntimeWarning: invalid value encountered in matmul
+  raw_prediction = X @ weights + intercept
+.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+.venv/lib/python3.9/site-packages/sklearn/linear_model/_linear_loss.py:200: RuntimeWarning: divide by zero encountered in matmul
+  raw_prediction = X @ weights + intercept
+.venv/lib/python3.9/site-packages/sklearn/linear_model/_linear_loss.py:200: RuntimeWarning: invalid value encountered in matmul
+  raw_prediction = X @ weights + intercept
+.venv/lib/python3.9/site-packages/sklearn/linear_model/_linear_loss.py:330: RuntimeWarning: divide by zero encountered in matmul
+  grad[:n_features] = X.T @ grad_pointwise + l2_reg_strength * weights
+.venv/lib/python3.9/site-packages/sklearn/linear_model/_linear_loss.py:330: RuntimeWarning: invalid value encountered in matmul
+  grad[:n_features] = X.T @ grad_pointwise + l2_reg_strength * weights
+.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+.venv/lib/python3.9/site-packages/sklearn/linear_model/_linear_loss.py:200: RuntimeWarning: divide by zero encountered in matmul
+  raw_prediction = X @ weights + intercept
+.venv/lib/python3.9/site-packages/sklearn/linear_model/_linear_loss.py:200: RuntimeWarning: invalid value encountered in matmul
+  raw_prediction = X @ weights + intercept
+.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+.venv/lib/python3.9/site-packages/sklearn/linear_model/_linear_loss.py:200: RuntimeWarning: divide by zero encountered in matmul
+  raw_prediction = X @ weights + intercept
+.venv/lib/python3.9/site-packages/sklearn/linear_model/_linear_loss.py:200: RuntimeWarning: invalid value encountered in matmul
+  raw_prediction = X @ weights + intercept
+.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+.venv/lib/python3.9/site-packages/sklearn/linear_model/_linear_loss.py:200: RuntimeWarning: divide by zero encountered in matmul
+  raw_prediction = X @ weights + intercept
+.venv/lib/python3.9/site-packages/sklearn/linear_model/_linear_loss.py:200: RuntimeWarning: invalid value encountered in matmul
+  raw_prediction = X @ weights + intercept
+.venv/lib/python3.9/site-packages/sklearn/linear_model/_linear_loss.py:330: RuntimeWarning: divide by zero encountered in matmul
+  grad[:n_features] = X.T @ grad_pointwise + l2_reg_strength * weights
+.venv/lib/python3.9/site-packages/sklearn/linear_model/_linear_loss.py:330: RuntimeWarning: invalid value encountered in matmul
+  grad[:n_features] = X.T @ grad_pointwise + l2_reg_strength * weights
+.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+.venv/lib/python3.9/site-packages/sklearn/linear_model/_linear_loss.py:200: RuntimeWarning: divide by zero encountered in matmul
+  raw_prediction = X @ weights + intercept
+.venv/lib/python3.9/site-packages/sklearn/linear_model/_linear_loss.py:200: RuntimeWarning: invalid value encountered in matmul
+  raw_prediction = X @ weights + intercept
+.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+.venv/lib/python3.9/site-packages/sklearn/linear_model/_linear_loss.py:200: RuntimeWarning: divide by zero encountered in matmul
+  raw_prediction = X @ weights + intercept
+.venv/lib/python3.9/site-packages/sklearn/linear_model/_linear_loss.py:200: RuntimeWarning: invalid value encountered in matmul
+  raw_prediction = X @ weights + intercept
+.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+.venv/lib/python3.9/site-packages/sklearn/linear_model/_linear_loss.py:200: RuntimeWarning: divide by zero encountered in matmul
+  raw_prediction = X @ weights + intercept
+.venv/lib/python3.9/site-packages/sklearn/linear_model/_linear_loss.py:200: RuntimeWarning: invalid value encountered in matmul
+  raw_prediction = X @ weights + intercept
+.venv/lib/python3.9/site-packages/sklearn/linear_model/_linear_loss.py:330: RuntimeWarning: divide by zero encountered in matmul
+  grad[:n_features] = X.T @ grad_pointwise + l2_reg_strength * weights
+.venv/lib/python3.9/site-packages/sklearn/linear_model/_linear_loss.py:330: RuntimeWarning: invalid value encountered in matmul
+  grad[:n_features] = X.T @ grad_pointwise + l2_reg_strength * weights
+.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+wrote 144 rows to results/100-training-photos-per-class/transfer_synth2nat.csv
+  clip_b32                     imagenet_r                               learned_logreg[conf]                     +0.857  [0.853, 0.861]
+  clip_b32                     imagenet_r                               best_single_on_train[conf][msp]          +0.857  [0.852, 0.861]
+  clip_b32                     imagenet_r                               msp                                      +0.857  [0.852, 0.861]
+  clip_b32                     imagenet_r                               sirc_msp_l1                              +0.852  [0.848, 0.856]
+  clip_b32                     imagenet_r                               sirc_msp_res                             +0.819  [0.814, 0.824]
+  clip_b32                     imagenet_r                               sirc_ent_l1                              +0.839  [0.835, 0.843]
+  clip_b32                     imagenet_r                               sirc_ent_res                             +0.803  [0.797, 0.808]
+  clip_b32                     imagenet_r                               sirc_msp_knn                             +0.839  [0.835, 0.844]
+  clip_b32                     imagenet_r                               sirc_msp_maha                            +0.811  [0.806, 0.816]
+  clip_b32                     imagenet_r                               learned_logreg[ood]                      +0.549  [0.542, 0.555]
+  clip_b32                     imagenet_r                               best_single_on_train[ood][mahalanobis]   +0.556  [0.549, 0.562]
+  clip_b32                     imagenet_r                               learned_logreg[both]                     +0.856  [0.852, 0.860]
+  clip_b32                     imagenet_r                               best_single_on_train[both][msp]          +0.857  [0.852, 0.861]
+  clip_b32                     imagenet_r                               delta[conf-ood]                          +0.308  [0.301, 0.316]
+  clip_b32                     imagenet_r                               delta[conf-both]                         +0.001  [0.001, 0.001]
+  clip_b32                     imagenet_r                               delta[ood-both]                          -0.307  [-0.314, -0.300]
+  clip_b32                     imagenet_sketch                          learned_logreg[conf]                     +0.806  [0.802, 0.810]
+  clip_b32                     imagenet_sketch                          best_single_on_train[conf][msp]          +0.803  [0.799, 0.807]
+  clip_b32                     imagenet_sketch                          msp                                      +0.803  [0.799, 0.807]
+  clip_b32                     imagenet_sketch                          sirc_msp_l1                              +0.794  [0.790, 0.798]
+  clip_b32                     imagenet_sketch                          sirc_msp_res                             +0.778  [0.774, 0.782]
+  clip_b32                     imagenet_sketch                          sirc_ent_l1                              +0.769  [0.764, 0.773]
+  clip_b32                     imagenet_sketch                          sirc_ent_res                             +0.753  [0.749, 0.757]
+  clip_b32                     imagenet_sketch                          sirc_msp_knn                             +0.792  [0.788, 0.796]
+  clip_b32                     imagenet_sketch                          sirc_msp_maha                            +0.773  [0.769, 0.778]
+  clip_b32                     imagenet_sketch                          learned_logreg[ood]                      +0.556  [0.551, 0.561]
+  clip_b32                     imagenet_sketch                          best_single_on_train[ood][mahalanobis]   +0.556  [0.551, 0.561]
+  clip_b32                     imagenet_sketch                          learned_logreg[both]                     +0.805  [0.802, 0.809]
+  clip_b32                     imagenet_sketch                          best_single_on_train[both][msp]          +0.803  [0.799, 0.807]
+  clip_b32                     imagenet_sketch                          delta[conf-ood]                          +0.249  [0.243, 0.255]
+  clip_b32                     imagenet_sketch                          delta[conf-both]                         +0.000  [0.000, 0.001]
+  clip_b32                     imagenet_sketch                          delta[ood-both]                          -0.249  [-0.255, -0.243]
+  clip_b32                     imagenet_v2                              learned_logreg[conf]                     +0.800  [0.791, 0.808]
+  clip_b32                     imagenet_v2                              best_single_on_train[conf][msp]          +0.802  [0.794, 0.810]
+  clip_b32                     imagenet_v2                              msp                                      +0.802  [0.794, 0.810]
+  clip_b32                     imagenet_v2                              sirc_msp_l1                              +0.798  [0.790, 0.807]
+  clip_b32                     imagenet_v2                              sirc_msp_res                             +0.794  [0.785, 0.802]
+  clip_b32                     imagenet_v2                              sirc_ent_l1                              +0.777  [0.768, 0.786]
+  clip_b32                     imagenet_v2                              sirc_ent_res                             +0.772  [0.763, 0.781]
+  clip_b32                     imagenet_v2                              sirc_msp_knn                             +0.799  [0.790, 0.807]
+  clip_b32                     imagenet_v2                              sirc_msp_maha                            +0.794  [0.785, 0.802]
+  clip_b32                     imagenet_v2                              learned_logreg[ood]                      +0.570  [0.558, 0.581]
+  clip_b32                     imagenet_v2                              best_single_on_train[ood][mahalanobis]   +0.607  [0.596, 0.617]
+  clip_b32                     imagenet_v2                              learned_logreg[both]                     +0.801  [0.793, 0.810]
+  clip_b32                     imagenet_v2                              best_single_on_train[both][msp]          +0.802  [0.794, 0.810]
+  clip_b32                     imagenet_v2                              delta[conf-ood]                          +0.231  [0.217, 0.245]
+  clip_b32                     imagenet_v2                              delta[conf-both]                         -0.001  [-0.002, -0.000]
+  clip_b32                     imagenet_v2                              delta[ood-both]                          -0.232  [-0.246, -0.219]
+  resnet50                     imagenet_r                               learned_logreg[conf]                     +0.864  [0.860, 0.868]
+  resnet50                     imagenet_r                               best_single_on_train[conf][margin]       +0.862  [0.857, 0.866]
+  resnet50                     imagenet_r                               msp                                      +0.865  [0.861, 0.869]
+  resnet50                     imagenet_r                               sirc_msp_l1                              +0.863  [0.858, 0.867]
+  resnet50                     imagenet_r                               sirc_msp_res                             +0.865  [0.860, 0.869]
+  resnet50                     imagenet_r                               sirc_ent_l1                              +0.848  [0.844, 0.853]
+  resnet50                     imagenet_r                               sirc_ent_res                             +0.857  [0.853, 0.862]
+  resnet50                     imagenet_r                               sirc_msp_knn                             +0.854  [0.850, 0.859]
+  resnet50                     imagenet_r                               sirc_msp_maha                            +0.842  [0.837, 0.846]
+  resnet50                     imagenet_r                               learned_logreg[ood]                      +0.757  [0.752, 0.763]
+  resnet50                     imagenet_r                               best_single_on_train[ood][mahalanobis]   +0.771  [0.766, 0.777]
+  resnet50                     imagenet_r                               learned_logreg[both]                     +0.870  [0.866, 0.874]
+  resnet50                     imagenet_r                               best_single_on_train[both][margin]       +0.862  [0.857, 0.866]
+  resnet50                     imagenet_r                               delta[conf-ood]                          +0.107  [0.101, 0.112]
+  resnet50                     imagenet_r                               delta[conf-both]                         -0.006  [-0.006, -0.005]
+  resnet50                     imagenet_r                               delta[ood-both]                          -0.112  [-0.118, -0.107]
+  resnet50                     imagenet_sketch                          learned_logreg[conf]                     +0.829  [0.825, 0.833]
+  resnet50                     imagenet_sketch                          best_single_on_train[conf][margin]       +0.782  [0.777, 0.787]
+  resnet50                     imagenet_sketch                          msp                                      +0.790  [0.785, 0.795]
+  resnet50                     imagenet_sketch                          sirc_msp_l1                              +0.776  [0.772, 0.781]
+  resnet50                     imagenet_sketch                          sirc_msp_res                             +0.828  [0.824, 0.832]
+  resnet50                     imagenet_sketch                          sirc_ent_l1                              +0.698  [0.692, 0.703]
+  resnet50                     imagenet_sketch                          sirc_ent_res                             +0.804  [0.800, 0.809]
+  resnet50                     imagenet_sketch                          sirc_msp_knn                             +0.799  [0.794, 0.803]
+  resnet50                     imagenet_sketch                          sirc_msp_maha                            +0.821  [0.817, 0.825]
+  resnet50                     imagenet_sketch                          learned_logreg[ood]                      +0.801  [0.796, 0.805]
+  resnet50                     imagenet_sketch                          best_single_on_train[ood][mahalanobis]   +0.798  [0.794, 0.802]
+  resnet50                     imagenet_sketch                          learned_logreg[both]                     +0.834  [0.829, 0.838]
+  resnet50                     imagenet_sketch                          best_single_on_train[both][margin]       +0.782  [0.777, 0.787]
+  resnet50                     imagenet_sketch                          delta[conf-ood]                          +0.028  [0.024, 0.032]
+  resnet50                     imagenet_sketch                          delta[conf-both]                         -0.005  [-0.005, -0.004]
+  resnet50                     imagenet_sketch                          delta[ood-both]                          -0.033  [-0.036, -0.029]
+  resnet50                     imagenet_v2                              learned_logreg[conf]                     +0.842  [0.834, 0.850]
+  resnet50                     imagenet_v2                              best_single_on_train[conf][margin]       +0.813  [0.804, 0.823]
+  resnet50                     imagenet_v2                              msp                                      +0.793  [0.783, 0.803]
+  resnet50                     imagenet_v2                              sirc_msp_l1                              +0.776  [0.766, 0.787]
+  resnet50                     imagenet_v2                              sirc_msp_res                             +0.803  [0.793, 0.813]
+  resnet50                     imagenet_v2                              sirc_ent_l1                              +0.646  [0.634, 0.658]
+  resnet50                     imagenet_v2                              sirc_ent_res                             +0.731  [0.719, 0.742]
+  resnet50                     imagenet_v2                              sirc_msp_knn                             +0.797  [0.788, 0.808]
+  resnet50                     imagenet_v2                              sirc_msp_maha                            +0.806  [0.797, 0.816]
+  resnet50                     imagenet_v2                              learned_logreg[ood]                      +0.752  [0.741, 0.763]
+  resnet50                     imagenet_v2                              best_single_on_train[ood][mahalanobis]   +0.756  [0.745, 0.766]
+  resnet50                     imagenet_v2                              learned_logreg[both]                     +0.845  [0.837, 0.853]
+  resnet50                     imagenet_v2                              best_single_on_train[both][margin]       +0.813  [0.804, 0.823]
+  resnet50                     imagenet_v2                              delta[conf-ood]                          +0.090  [0.081, 0.099]
+  resnet50                     imagenet_v2                              delta[conf-both]                         -0.003  [-0.004, -0.001]
+  resnet50                     imagenet_v2                              delta[ood-both]                          -0.093  [-0.101, -0.085]
+  vit_b16                      imagenet_r                               learned_logreg[conf]                     +0.884  [0.881, 0.888]
+  vit_b16                      imagenet_r                               best_single_on_train[conf][margin]       +0.894  [0.890, 0.898]
+  vit_b16                      imagenet_r                               msp                                      +0.895  [0.892, 0.899]
+  vit_b16                      imagenet_r                               sirc_msp_l1                              +0.894  [0.891, 0.898]
+  vit_b16                      imagenet_r                               sirc_msp_res                             +0.880  [0.877, 0.885]
+  vit_b16                      imagenet_r                               sirc_ent_l1                              +0.885  [0.881, 0.889]
+  vit_b16                      imagenet_r                               sirc_ent_res                             +0.875  [0.871, 0.879]
+  vit_b16                      imagenet_r                               sirc_msp_knn                             +0.897  [0.893, 0.900]
+  vit_b16                      imagenet_r                               sirc_msp_maha                            +0.878  [0.874, 0.882]
+  vit_b16                      imagenet_r                               learned_logreg[ood]                      +0.789  [0.785, 0.795]
+  vit_b16                      imagenet_r                               best_single_on_train[ood][knn]           +0.769  [0.764, 0.775]
+  vit_b16                      imagenet_r                               learned_logreg[both]                     +0.899  [0.896, 0.903]
+  vit_b16                      imagenet_r                               best_single_on_train[both][margin]       +0.894  [0.890, 0.898]
+  vit_b16                      imagenet_r                               delta[conf-ood]                          +0.095  [0.090, 0.100]
+  vit_b16                      imagenet_r                               delta[conf-both]                         -0.015  [-0.016, -0.014]
+  vit_b16                      imagenet_r                               delta[ood-both]                          -0.110  [-0.115, -0.105]
+  vit_b16                      imagenet_sketch                          learned_logreg[conf]                     +0.816  [0.813, 0.820]
+  vit_b16                      imagenet_sketch                          best_single_on_train[conf][margin]       +0.809  [0.806, 0.813]
+  vit_b16                      imagenet_sketch                          msp                                      +0.825  [0.821, 0.828]
+  vit_b16                      imagenet_sketch                          sirc_msp_l1                              +0.822  [0.819, 0.826]
+  vit_b16                      imagenet_sketch                          sirc_msp_res                             +0.830  [0.826, 0.833]
+  vit_b16                      imagenet_sketch                          sirc_ent_l1                              +0.813  [0.810, 0.817]
+  vit_b16                      imagenet_sketch                          sirc_ent_res                             +0.821  [0.817, 0.825]
+  vit_b16                      imagenet_sketch                          sirc_msp_knn                             +0.832  [0.829, 0.836]
+  vit_b16                      imagenet_sketch                          sirc_msp_maha                            +0.831  [0.828, 0.835]
+  vit_b16                      imagenet_sketch                          learned_logreg[ood]                      +0.805  [0.801, 0.809]
+  vit_b16                      imagenet_sketch                          best_single_on_train[ood][knn]           +0.811  [0.807, 0.816]
+  vit_b16                      imagenet_sketch                          learned_logreg[both]                     +0.827  [0.824, 0.831]
+  vit_b16                      imagenet_sketch                          best_single_on_train[both][margin]       +0.809  [0.806, 0.813]
+  vit_b16                      imagenet_sketch                          delta[conf-ood]                          +0.012  [0.008, 0.015]
+  vit_b16                      imagenet_sketch                          delta[conf-both]                         -0.011  [-0.012, -0.009]
+  vit_b16                      imagenet_sketch                          delta[ood-both]                          -0.022  [-0.025, -0.020]
+  vit_b16                      imagenet_v2                              learned_logreg[conf]                     +0.839  [0.830, 0.847]
+  vit_b16                      imagenet_v2                              best_single_on_train[conf][margin]       +0.834  [0.825, 0.843]
+  vit_b16                      imagenet_v2                              msp                                      +0.836  [0.827, 0.845]
+  vit_b16                      imagenet_v2                              sirc_msp_l1                              +0.833  [0.824, 0.842]
+  vit_b16                      imagenet_v2                              sirc_msp_res                             +0.838  [0.830, 0.846]
+  vit_b16                      imagenet_v2                              sirc_ent_l1                              +0.804  [0.794, 0.814]
+  vit_b16                      imagenet_v2                              sirc_ent_res                             +0.817  [0.808, 0.827]
+  vit_b16                      imagenet_v2                              sirc_msp_knn                             +0.840  [0.831, 0.848]
+  vit_b16                      imagenet_v2                              sirc_msp_maha                            +0.838  [0.830, 0.846]
+  vit_b16                      imagenet_v2                              learned_logreg[ood]                      +0.773  [0.762, 0.783]
+  vit_b16                      imagenet_v2                              best_single_on_train[ood][knn]           +0.772  [0.762, 0.783]
+  vit_b16                      imagenet_v2                              learned_logreg[both]                     +0.839  [0.830, 0.847]
+  vit_b16                      imagenet_v2                              best_single_on_train[both][margin]       +0.834  [0.825, 0.843]
+  vit_b16                      imagenet_v2                              delta[conf-ood]                          +0.066  [0.057, 0.075]
+  vit_b16                      imagenet_v2                              delta[conf-both]                         +0.000  [-0.004, 0.004]
+  vit_b16                      imagenet_v2                              delta[ood-both]                          -0.066  [-0.073, -0.059]
