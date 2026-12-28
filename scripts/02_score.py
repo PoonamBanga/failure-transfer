@@ -37,6 +37,11 @@ from ftransfer.metrics import failure_auroc  # noqa: E402
 from ftransfer.scoring import add_sirc, restrict_to_classes, score_cache  # noqa: E402
 
 
+def first_per_class(labels, n):
+    """Indices of the first n images of each class, in dataset order."""
+    return np.sort(np.concatenate([np.nonzero(labels == c)[0][:n] for c in np.unique(labels)]))
+
+
 def choose_knn_k(fit, calib, candidates):
     """Pick k by failure AUROC on the ID calib split. Returns (k, {k: auroc})."""
     correct = calib.logits.argmax(1) == calib.labels
@@ -55,6 +60,8 @@ def main():
     p.add_argument("--out", default="scores")
     p.add_argument("--fit-dataset", help="fit the feature detectors on this cached dataset (e.g. imagenet_train100) "
                    "instead of the family's default; calib and test splits stay the same")
+    p.add_argument("--fit-per-class", type=int, default=0, help="use only the first N fitting images of each class "
+                   "(to compare fitting-set sizes from the same source)")
     args = p.parse_args()
 
     cfg = load_config(args.config)
@@ -67,6 +74,8 @@ def main():
         splits = stratified_splits(id_cache.labels, fam["split_sizes"], fam.get("split_seed", 0))
         fit_name = args.fit_dataset or fam.get("fit")
         fit = load_cache(cdir / f"{fit_name}.npz") if fit_name else id_cache.subset(splits["fit"])
+        if args.fit_per_class:
+            fit = fit.subset(first_per_class(fit.labels, args.fit_per_class))
         num_classes = id_cache.logits.shape[1]
 
         calib_cache = id_cache.subset(splits["calib"])

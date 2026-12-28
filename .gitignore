@@ -1,6 +1,6 @@
 cache/
 cache_smoke*/
-scores/
+scores*/
 configs/experiment.json
 data/
 __pycache__/

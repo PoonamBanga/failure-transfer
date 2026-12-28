@@ -101,3 +101,9 @@ def test_cpu_pipeline_end_to_end(tmp_path):
     s2 = load_scores(tmp_path / "scores_fit" / "toy" / "nat_a.npz")
     assert s2.meta["n_fit"] == 1500 and s2.meta["fit_source"] == "extra_fit" and s.meta["fit_source"] == "id_split_fit"
     assert (s2.correct == s.correct).all() and np.allclose(s2.scores["msp"], s.scores["msp"])
+
+    # the same source, cut to 20 images per class
+    run("02_score.py", "--config", str(cfg_path), "--family", "toy", "--fit-dataset", "extra_fit",
+        "--fit-per-class", "20", "--out", "scores_fit20")
+    s3 = load_scores(tmp_path / "scores_fit20" / "toy" / "nat_a.npz")
+    assert s3.meta["n_fit"] == 20 * n_classes and (s3.correct == s.correct).all()
