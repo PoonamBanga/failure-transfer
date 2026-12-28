@@ -86,7 +86,7 @@ def list_folder_samples(root, folder_to_label: Dict[str, int]) -> List[Tuple[str
     samples = []
     for folder in sorted(os.listdir(root)):
         p = root / folder
-        if not p.is_dir():
+        if not p.is_dir() or folder.startswith("."):  # e.g. .done from fetch_train_subset.py
             continue
         if folder not in folder_to_label:
             raise KeyError(f"folder {folder!r} in {root} is not a known class")

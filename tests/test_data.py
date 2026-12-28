@@ -6,7 +6,7 @@ pytest.importorskip("torchvision")
 from PIL import Image  # noqa: E402
 
 from ftransfer.config import expand_datasets  # noqa: E402
-from ftransfer.data import build_dataset  # noqa: E402
+from ftransfer.data import build_dataset, list_folder_samples  # noqa: E402
 
 WNIDS = [f"n{i:08d}" for i in range(1000)]
 
@@ -52,3 +52,12 @@ def test_imagenet_r_gets_class_subset(fake_cfg):
 def test_imagenet_v2_numeric_folders(fake_cfg):
     ds, _ = build_dataset("imagenet_v2", fake_cfg)
     assert sorted(ds.labels.tolist()) == [0, 100, 200]
+
+
+def test_hidden_folders_are_skipped_but_unknown_classes_still_fail(tmp_path):
+    _img(tmp_path / "n1" / "a.JPEG", 1)
+    (tmp_path / ".done").mkdir()  # left by scripts/fetch_train_subset.py
+    assert list_folder_samples(tmp_path, {"n1": 0}) == [("n1/a.JPEG", 0)]
+    (tmp_path / "n2").mkdir()
+    with pytest.raises(KeyError):
+        list_folder_samples(tmp_path, {"n1": 0})
