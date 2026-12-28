@@ -18,7 +18,7 @@ shifts it has never seen.
 
 ## Status
 
-- [x] Full pipeline written; unit tests pass on CPU (39 tests, incl. a synthetic end-to-end run)
+- [x] Full pipeline written; unit tests pass on CPU (44 tests, incl. a synthetic end-to-end run)
 - [x] Kaggle datasets chosen and checked (see [Data you need on Kaggle](#data-you-need-on-kaggle))
 - [x] Step 1 runs on an Apple-silicon Mac (MPS) as well as CUDA; Mac is now the main route
 - [x] Smoke test on the Mac (dataset check, corruption check, fp16 vs fp32 check, 512-image extraction)
@@ -32,6 +32,8 @@ shifts it has never seen.
 - [x] How damaged each model's confidence is, next to what the detector gains (`scripts/09_confidence_damage.py`)
 - [x] The closest rival, CANARY, adapted to our fitting set (`ftransfer/canary.py`, rows N, D+ and E+ of the main table)
 - [x] Hand labels for 102 "familiar but wrong" images (`scripts/07_label_sheet.py`, `scripts/08_read_labels.py`)
+- [x] Prediction written first, then tested on ObjectNet and two more ImageNet-V2 sets (`scripts/run_new_shifts.sh`): one part failed, one held
+- [x] Gain split in three with stricter statistics, unseen corruptions, score importance, near-copies (steps 10–12)
 - [ ] RQ4 (optional), figures, paper
 
 ## Results
@@ -52,6 +54,9 @@ The numbers are in `results/` (`benchmark.csv`, `transfer_loso.csv`, `transfer_s
 07_label_sheet.py CPU         page for labelling "familiar but wrong" images by hand
 08_read_labels.py CPU         turn the hand labels into results/hand_labels.csv
 09_confidence_damage.py CPU   how damaged each model's confidence is -> results/confidence_damage.csv
+10_gain_split.py CPU          gain split into simple repair / clean photos / corrupted photos, 4 metrics, Holm correction
+11_extra_checks.py CPU        corruptions the detector never saw; which scores it needs
+12_near_duplicates.py GPU/CPU near-copies between the test sets and the photos the detectors learn from
 ```
 
 Only step 1 needs a GPU, and an Apple-silicon Mac is enough (see [Running step 1 on a Mac](#running-step-1-on-a-mac)).
@@ -59,7 +64,7 @@ Steps 2–5 run on the CPU:
 
 ```bash
 cd ~/research/failure-transfer
-../.venv/bin/pytest -q                       # 39 tests, including a synthetic end-to-end run
+../.venv/bin/pytest -q                       # 44 tests, including a synthetic end-to-end run
 ../.venv/bin/python scripts/02_score.py --config configs/experiment.json --family imagenet
 ../.venv/bin/python scripts/03_benchmark.py --bootstrap 1000
 ../.venv/bin/python scripts/04_quadrants.py
@@ -175,6 +180,13 @@ saved in each cache file's `meta`).
    tenth score, so that both sides have the same information. The check with 100 photos per class is in
    `results/100-training-photos-per-class/canary.csv` (`06_main_table.py --canary-fit imagenet_train100`).
 
+16. **New test sets (`scripts/fetch_new_shifts.py`, `scripts/run_new_shifts.sh`):** ObjectNet and the "threshold 0.7" and "top images"
+   versions of ImageNet-V2. They have their own table (`results/new_shifts.csv`) and never enter the main table. ObjectNet is used only for testing, as
+   its authors require. We keep the 104 classes that match exactly one ImageNet class (`configs/objectnet_classes.json`), let the models choose among those
+   only, and cut 4 pixels off each side: in this copy the red border has spread 3 pixels into the photo.
+17. **Stricter statistics (`10_gain_split.py`):** 10,000 bootstrap resamples; Holm correction over all models and test sets for each part of the gain; differences whose
+   whole 95% range lies within 0.01 are called too small to matter (this margin was chosen after the main table was known).
+
 ## Data you need on Kaggle
 
 Attach these with **Add Input**. The notebook finds and checks them automatically
@@ -206,6 +218,8 @@ Every problem we hit, what caused it and how it was fixed. Newest first.
 
 | Date | Problem | Cause | Fix | Status |
 |---|---|---|---|---|
+| 28 Dec 2026 | AUGRC and failure AUROC disagreed for the ViT on ImageNet-R | The trained detector's probability rounded to exactly 1.0 for 42% of the photos, and tied photos can't be ranked. This made training on clean photos look worse than it is | Rank by the log-odds (`wrong_score` in `ftransfer/transfer.py`). All tables rerun; only ImageNet-R changes, mostly for the ViT (E−D +0.027 → +0.002). Covered by a test | Fixed |
+| 28 Dec 2026 | Leave-one-shift-out would have trained on ObjectNet | `05_transfer.py` trains on every scored set except one | It skips the sets kept for testing (`"kind": "new_natural"`). Caught before ObjectNet was scored; covered by a test | Fixed |
 | 28 Dec 2026 | NumPy printed `overflow` / `invalid value encountered in matmul` while scoring | False alarms: no score is NaN or infinite, and recomputing kNN, Mahalanobis and residual scores for 400 ImageNet-Sketch images per model in PyTorch (float64) gave the same values (Mahalanobis up to a constant factor of 1.01 from the covariance denominator) | None needed | Checked |
 | 28 Dec 2026 | Extraction would have stopped on the training photos with `KeyError: '.done'` | `fetch_train_subset.py` keeps its progress in a `.done` folder next to the class folders, and the loader rejects any folder that is not a class | The loader skips hidden folders; unknown class folders still raise an error. Covered by a test | Fixed |
 | 28 Dec 2026 | The training-photo download stopped after 20 of 176 shards | It was tied to the Claude Code session, which ended | Restarted as its own process; it resumes from the finished shards | Fixed |

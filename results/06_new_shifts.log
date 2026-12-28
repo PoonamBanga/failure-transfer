@@ -1,0 +1,582 @@
+[resnet101] T=0.58 p=5 repair=B_pnorm sirc=sirc_msp_maha calib failure AUROC: A_msp=0.8539, B_temperature=0.8746, B_pnorm=0.8824
+[clip_b32] T=0.79 p=10 repair=B_temperature sirc=sirc_msp_l1 calib failure AUROC: A_msp=0.8079, B_temperature=0.8096, B_pnorm=0.7567
+[resnet101_plain] T=0.93 p=8 repair=B_pnorm sirc=sirc_msp_maha calib failure AUROC: A_msp=0.8618, B_temperature=0.8617, B_pnorm=0.8622
+  return ((np.asarray(features, dtype=np.float64) - self.mean_) @ self.residual_basis_).astype(np.float32)
+  return ((np.asarray(features, dtype=np.float64) - self.mean_) @ self.residual_basis_).astype(np.float32)
+  return ((np.asarray(features, dtype=np.float64) - self.mean_) @ self.residual_basis_).astype(np.float32)
+  d2 = (r[idx] ** 2).sum(1)[:, None] + (bank ** 2).sum(1)[None] - 2.0 * r[idx] @ bank.T
+  d2 = (r[idx] ** 2).sum(1)[:, None] + (bank ** 2).sum(1)[None] - 2.0 * r[idx] @ bank.T
+  d2 = (r[idx] ** 2).sum(1)[:, None] + (bank ** 2).sum(1)[None] - 2.0 * r[idx] @ bank.T
+[clip_b32] CANARY fitted on 20000 photos, directions=384 k=1 w=0.90 calib failure AUROC: distance=0.6195, mix=0.8091
+  return ((np.asarray(features, dtype=np.float64) - self.mean_) @ self.residual_basis_).astype(np.float32)
+  return ((np.asarray(features, dtype=np.float64) - self.mean_) @ self.residual_basis_).astype(np.float32)
+  return ((np.asarray(features, dtype=np.float64) - self.mean_) @ self.residual_basis_).astype(np.float32)
+  d2 = (r[idx] ** 2).sum(1)[:, None] + (bank ** 2).sum(1)[None] - 2.0 * r[idx] @ bank.T
+  d2 = (r[idx] ** 2).sum(1)[:, None] + (bank ** 2).sum(1)[None] - 2.0 * r[idx] @ bank.T
+  d2 = (r[idx] ** 2).sum(1)[:, None] + (bank ** 2).sum(1)[None] - 2.0 * r[idx] @ bank.T
+  return ((np.asarray(features, dtype=np.float64) - self.mean_) @ self.residual_basis_).astype(np.float32)
+  return ((np.asarray(features, dtype=np.float64) - self.mean_) @ self.residual_basis_).astype(np.float32)
+  return ((np.asarray(features, dtype=np.float64) - self.mean_) @ self.residual_basis_).astype(np.float32)
+  d2 = (r[idx] ** 2).sum(1)[:, None] + (bank ** 2).sum(1)[None] - 2.0 * r[idx] @ bank.T
+  d2 = (r[idx] ** 2).sum(1)[:, None] + (bank ** 2).sum(1)[None] - 2.0 * r[idx] @ bank.T
+  d2 = (r[idx] ** 2).sum(1)[:, None] + (bank ** 2).sum(1)[None] - 2.0 * r[idx] @ bank.T
+  return ((np.asarray(features, dtype=np.float64) - self.mean_) @ self.residual_basis_).astype(np.float32)
+  return ((np.asarray(features, dtype=np.float64) - self.mean_) @ self.residual_basis_).astype(np.float32)
+  return ((np.asarray(features, dtype=np.float64) - self.mean_) @ self.residual_basis_).astype(np.float32)
+[resnet101_plain] CANARY fitted on 20000 photos, directions=512 k=1 w=0.85 calib failure AUROC: distance=0.6363, mix=0.8650
+  d2 = (r[idx] ** 2).sum(1)[:, None] + (bank ** 2).sum(1)[None] - 2.0 * r[idx] @ bank.T
+  d2 = (r[idx] ** 2).sum(1)[:, None] + (bank ** 2).sum(1)[None] - 2.0 * r[idx] @ bank.T
+  d2 = (r[idx] ** 2).sum(1)[:, None] + (bank ** 2).sum(1)[None] - 2.0 * r[idx] @ bank.T
+[resnet101] CANARY fitted on 20000 photos, directions=512 k=2 w=0.75 calib failure AUROC: distance=0.7695, mix=0.8650
+  return ((np.asarray(features, dtype=np.float64) - self.mean_) @ self.residual_basis_).astype(np.float32)
+  return ((np.asarray(features, dtype=np.float64) - self.mean_) @ self.residual_basis_).astype(np.float32)
+  return ((np.asarray(features, dtype=np.float64) - self.mean_) @ self.residual_basis_).astype(np.float32)
+  d2 = (r[idx] ** 2).sum(1)[:, None] + (bank ** 2).sum(1)[None] - 2.0 * r[idx] @ bank.T
+  d2 = (r[idx] ** 2).sum(1)[:, None] + (bank ** 2).sum(1)[None] - 2.0 * r[idx] @ bank.T
+  d2 = (r[idx] ** 2).sum(1)[:, None] + (bank ** 2).sum(1)[None] - 2.0 * r[idx] @ bank.T
+  return ((np.asarray(features, dtype=np.float64) - self.mean_) @ self.residual_basis_).astype(np.float32)
+  return ((np.asarray(features, dtype=np.float64) - self.mean_) @ self.residual_basis_).astype(np.float32)
+  return ((np.asarray(features, dtype=np.float64) - self.mean_) @ self.residual_basis_).astype(np.float32)
+  d2 = (r[idx] ** 2).sum(1)[:, None] + (bank ** 2).sum(1)[None] - 2.0 * r[idx] @ bank.T
+  d2 = (r[idx] ** 2).sum(1)[:, None] + (bank ** 2).sum(1)[None] - 2.0 * r[idx] @ bank.T
+  d2 = (r[idx] ** 2).sum(1)[:, None] + (bank ** 2).sum(1)[None] - 2.0 * r[idx] @ bank.T
+[resnet50] T=0.43 p=5 repair=B_pnorm sirc=sirc_msp_maha calib failure AUROC: A_msp=0.8015, B_temperature=0.8647, B_pnorm=0.8747
+  return ((np.asarray(features, dtype=np.float64) - self.mean_) @ self.residual_basis_).astype(np.float32)
+  return ((np.asarray(features, dtype=np.float64) - self.mean_) @ self.residual_basis_).astype(np.float32)
+  return ((np.asarray(features, dtype=np.float64) - self.mean_) @ self.residual_basis_).astype(np.float32)
+  d2 = (r[idx] ** 2).sum(1)[:, None] + (bank ** 2).sum(1)[None] - 2.0 * r[idx] @ bank.T
+  d2 = (r[idx] ** 2).sum(1)[:, None] + (bank ** 2).sum(1)[None] - 2.0 * r[idx] @ bank.T
+  d2 = (r[idx] ** 2).sum(1)[:, None] + (bank ** 2).sum(1)[None] - 2.0 * r[idx] @ bank.T
+[resnet50] CANARY fitted on 20000 photos, directions=512 k=1 w=0.65 calib failure AUROC: distance=0.7425, mix=0.8241
+  return ((np.asarray(features, dtype=np.float64) - self.mean_) @ self.residual_basis_).astype(np.float32)
+  return ((np.asarray(features, dtype=np.float64) - self.mean_) @ self.residual_basis_).astype(np.float32)
+  return ((np.asarray(features, dtype=np.float64) - self.mean_) @ self.residual_basis_).astype(np.float32)
+  d2 = (r[idx] ** 2).sum(1)[:, None] + (bank ** 2).sum(1)[None] - 2.0 * r[idx] @ bank.T
+  d2 = (r[idx] ** 2).sum(1)[:, None] + (bank ** 2).sum(1)[None] - 2.0 * r[idx] @ bank.T
+  d2 = (r[idx] ** 2).sum(1)[:, None] + (bank ** 2).sum(1)[None] - 2.0 * r[idx] @ bank.T
+[resnet50_a1] T=0.93 p=6 repair=B_pnorm sirc=sirc_msp_maha calib failure AUROC: A_msp=0.8782, B_temperature=0.8784, B_pnorm=0.8821
+[resnet50_plain] T=0.93 p=9 repair=B_temperature sirc=sirc_msp_maha calib failure AUROC: A_msp=0.8664, B_temperature=0.8670, B_pnorm=0.8638
+  return ((np.asarray(features, dtype=np.float64) - self.mean_) @ self.residual_basis_).astype(np.float32)
+  return ((np.asarray(features, dtype=np.float64) - self.mean_) @ self.residual_basis_).astype(np.float32)
+  return ((np.asarray(features, dtype=np.float64) - self.mean_) @ self.residual_basis_).astype(np.float32)
+  d2 = (r[idx] ** 2).sum(1)[:, None] + (bank ** 2).sum(1)[None] - 2.0 * r[idx] @ bank.T
+  d2 = (r[idx] ** 2).sum(1)[:, None] + (bank ** 2).sum(1)[None] - 2.0 * r[idx] @ bank.T
+  d2 = (r[idx] ** 2).sum(1)[:, None] + (bank ** 2).sum(1)[None] - 2.0 * r[idx] @ bank.T
+[resnet50_a1] CANARY fitted on 20000 photos, directions=512 k=1 w=0.90 calib failure AUROC: distance=0.7365, mix=0.8795
+  return ((np.asarray(features, dtype=np.float64) - self.mean_) @ self.residual_basis_).astype(np.float32)
+  return ((np.asarray(features, dtype=np.float64) - self.mean_) @ self.residual_basis_).astype(np.float32)
+  return ((np.asarray(features, dtype=np.float64) - self.mean_) @ self.residual_basis_).astype(np.float32)
+  d2 = (r[idx] ** 2).sum(1)[:, None] + (bank ** 2).sum(1)[None] - 2.0 * r[idx] @ bank.T
+  d2 = (r[idx] ** 2).sum(1)[:, None] + (bank ** 2).sum(1)[None] - 2.0 * r[idx] @ bank.T
+  d2 = (r[idx] ** 2).sum(1)[:, None] + (bank ** 2).sum(1)[None] - 2.0 * r[idx] @ bank.T
+[resnet50_plain] CANARY fitted on 20000 photos, directions=512 k=1 w=0.90 calib failure AUROC: distance=0.6259, mix=0.8692
+  return ((np.asarray(features, dtype=np.float64) - self.mean_) @ self.residual_basis_).astype(np.float32)
+  return ((np.asarray(features, dtype=np.float64) - self.mean_) @ self.residual_basis_).astype(np.float32)
+  return ((np.asarray(features, dtype=np.float64) - self.mean_) @ self.residual_basis_).astype(np.float32)
+  d2 = (r[idx] ** 2).sum(1)[:, None] + (bank ** 2).sum(1)[None] - 2.0 * r[idx] @ bank.T
+  d2 = (r[idx] ** 2).sum(1)[:, None] + (bank ** 2).sum(1)[None] - 2.0 * r[idx] @ bank.T
+  d2 = (r[idx] ** 2).sum(1)[:, None] + (bank ** 2).sum(1)[None] - 2.0 * r[idx] @ bank.T
+  return ((np.asarray(features, dtype=np.float64) - self.mean_) @ self.residual_basis_).astype(np.float32)
+  return ((np.asarray(features, dtype=np.float64) - self.mean_) @ self.residual_basis_).astype(np.float32)
+  return ((np.asarray(features, dtype=np.float64) - self.mean_) @ self.residual_basis_).astype(np.float32)
+  d2 = (r[idx] ** 2).sum(1)[:, None] + (bank ** 2).sum(1)[None] - 2.0 * r[idx] @ bank.T
+  d2 = (r[idx] ** 2).sum(1)[:, None] + (bank ** 2).sum(1)[None] - 2.0 * r[idx] @ bank.T
+  d2 = (r[idx] ** 2).sum(1)[:, None] + (bank ** 2).sum(1)[None] - 2.0 * r[idx] @ bank.T
+[vit_b16] T=0.58 p=6 repair=B_pnorm sirc=sirc_msp_knn calib failure AUROC: A_msp=0.8615, B_temperature=0.8744, B_pnorm=0.8790
+  return ((np.asarray(features, dtype=np.float64) - self.mean_) @ self.residual_basis_).astype(np.float32)
+  return ((np.asarray(features, dtype=np.float64) - self.mean_) @ self.residual_basis_).astype(np.float32)
+  return ((np.asarray(features, dtype=np.float64) - self.mean_) @ self.residual_basis_).astype(np.float32)
+  d2 = (r[idx] ** 2).sum(1)[:, None] + (bank ** 2).sum(1)[None] - 2.0 * r[idx] @ bank.T
+  d2 = (r[idx] ** 2).sum(1)[:, None] + (bank ** 2).sum(1)[None] - 2.0 * r[idx] @ bank.T
+  d2 = (r[idx] ** 2).sum(1)[:, None] + (bank ** 2).sum(1)[None] - 2.0 * r[idx] @ bank.T
+[vit_b16] CANARY fitted on 20000 photos, directions=512 k=2 w=0.80 calib failure AUROC: distance=0.7593, mix=0.8678
+  return ((np.asarray(features, dtype=np.float64) - self.mean_) @ self.residual_basis_).astype(np.float32)
+  return ((np.asarray(features, dtype=np.float64) - self.mean_) @ self.residual_basis_).astype(np.float32)
+  return ((np.asarray(features, dtype=np.float64) - self.mean_) @ self.residual_basis_).astype(np.float32)
+  d2 = (r[idx] ** 2).sum(1)[:, None] + (bank ** 2).sum(1)[None] - 2.0 * r[idx] @ bank.T
+  d2 = (r[idx] ** 2).sum(1)[:, None] + (bank ** 2).sum(1)[None] - 2.0 * r[idx] @ bank.T
+  d2 = (r[idx] ** 2).sum(1)[:, None] + (bank ** 2).sum(1)[None] - 2.0 * r[idx] @ bank.T
+wrote 483 rows to results/new_shifts.csv
+  clip_b32         imagenet_v2_threshold A_msp            +0.8048  [+0.7967, +0.8135]  
+  clip_b32         imagenet_v2_threshold B_temperature    +0.8076  [+0.7999, +0.8160]  T=0.794
+  clip_b32         imagenet_v2_threshold B_pnorm          +0.7597  [+0.7512, +0.7690]  p=10
+  clip_b32         imagenet_v2_threshold B_repair         +0.8076  [+0.7999, +0.8160]  B_temperature
+  clip_b32         imagenet_v2_threshold S_sirc           +0.8010  [+0.7930, +0.8096]  sirc_msp_l1
+  clip_b32         imagenet_v2_threshold N_canary         +0.8050  [+0.7970, +0.8136]  k=1 w=0.90
+  clip_b32         imagenet_v2_threshold C_clean_conf     +0.8060  [+0.7980, +0.8146]  
+  clip_b32         imagenet_v2_threshold D_clean_all      +0.8060  [+0.7980, +0.8147]  
+  clip_b32         imagenet_v2_threshold E_corrupted_all  +0.8054  [+0.7973, +0.8140]  
+  clip_b32         imagenet_v2_threshold D+_clean         +0.8093  [+0.8013, +0.8178]  
+  clip_b32         imagenet_v2_threshold E+_corrupted     +0.8082  [+0.7999, +0.8170]  
+  clip_b32         imagenet_v2_threshold B-A              +0.0029  [+0.0014, +0.0044]  
+  clip_b32         imagenet_v2_threshold D-A              +0.0012  [-0.0001, +0.0027]  
+  clip_b32         imagenet_v2_threshold E-A              +0.0007  [-0.0014, +0.0025]  
+  clip_b32         imagenet_v2_threshold C-B              -0.0016  [-0.0030, -0.0006]  
+  clip_b32         imagenet_v2_threshold D-C              +0.0000  [-0.0008, +0.0008]  
+  clip_b32         imagenet_v2_threshold E-D              -0.0006  [-0.0021, +0.0008]  
+  clip_b32         imagenet_v2_threshold E-B              -0.0022  [-0.0042, -0.0005]  
+  clip_b32         imagenet_v2_threshold N-A              +0.0002  [-0.0009, +0.0012]  
+  clip_b32         imagenet_v2_threshold D-N              +0.0010  [-0.0007, +0.0028]  
+  clip_b32         imagenet_v2_threshold E-N              +0.0005  [-0.0018, +0.0026]  
+  clip_b32         imagenet_v2_threshold E+-N             +0.0033  [+0.0006, +0.0055]  
+  clip_b32         imagenet_v2_threshold E+-D+            -0.0010  [-0.0027, +0.0005]  
+  clip_b32         imagenet_v2_top  A_msp            +0.8143  [+0.8060, +0.8224]  
+  clip_b32         imagenet_v2_top  B_temperature    +0.8174  [+0.8091, +0.8253]  T=0.794
+  clip_b32         imagenet_v2_top  B_pnorm          +0.7658  [+0.7567, +0.7751]  p=10
+  clip_b32         imagenet_v2_top  B_repair         +0.8174  [+0.8091, +0.8253]  B_temperature
+  clip_b32         imagenet_v2_top  S_sirc           +0.8104  [+0.8020, +0.8184]  sirc_msp_l1
+  clip_b32         imagenet_v2_top  N_canary         +0.8157  [+0.8076, +0.8233]  k=1 w=0.90
+  clip_b32         imagenet_v2_top  C_clean_conf     +0.8152  [+0.8067, +0.8231]  
+  clip_b32         imagenet_v2_top  D_clean_all      +0.8153  [+0.8069, +0.8236]  
+  clip_b32         imagenet_v2_top  E_corrupted_all  +0.8140  [+0.8053, +0.8225]  
+  clip_b32         imagenet_v2_top  D+_clean         +0.8198  [+0.8116, +0.8278]  
+  clip_b32         imagenet_v2_top  E+_corrupted     +0.8181  [+0.8099, +0.8265]  
+  clip_b32         imagenet_v2_top  B-A              +0.0031  [+0.0015, +0.0046]  
+  clip_b32         imagenet_v2_top  D-A              +0.0010  [-0.0007, +0.0025]  
+  clip_b32         imagenet_v2_top  E-A              -0.0003  [-0.0026, +0.0017]  
+  clip_b32         imagenet_v2_top  C-B              -0.0022  [-0.0039, -0.0011]  
+  clip_b32         imagenet_v2_top  D-C              +0.0002  [-0.0006, +0.0010]  
+  clip_b32         imagenet_v2_top  E-D              -0.0013  [-0.0031, +0.0002]  
+  clip_b32         imagenet_v2_top  E-B              -0.0034  [-0.0057, -0.0015]  
+  clip_b32         imagenet_v2_top  N-A              +0.0014  [+0.0003, +0.0026]  
+  clip_b32         imagenet_v2_top  D-N              -0.0004  [-0.0023, +0.0016]  
+  clip_b32         imagenet_v2_top  E-N              -0.0017  [-0.0045, +0.0008]  
+  clip_b32         imagenet_v2_top  E+-N             +0.0025  [+0.0000, +0.0051]  
+  clip_b32         imagenet_v2_top  E+-D+            -0.0017  [-0.0035, +0.0000]  
+  clip_b32         objectnet        A_msp            +0.8172  [+0.8110, +0.8234]  
+  clip_b32         objectnet        B_temperature    +0.8112  [+0.8049, +0.8177]  T=0.794
+  clip_b32         objectnet        B_pnorm          +0.7966  [+0.7903, +0.8033]  p=10
+  clip_b32         objectnet        B_repair         +0.8112  [+0.8049, +0.8177]  B_temperature
+  clip_b32         objectnet        S_sirc           +0.8146  [+0.8083, +0.8210]  sirc_msp_l1
+  clip_b32         objectnet        N_canary         +0.8159  [+0.8096, +0.8222]  k=1 w=0.90
+  clip_b32         objectnet        C_clean_conf     +0.8146  [+0.8082, +0.8210]  
+  clip_b32         objectnet        D_clean_all      +0.8130  [+0.8065, +0.8194]  
+  clip_b32         objectnet        E_corrupted_all  +0.8132  [+0.8064, +0.8197]  
+  clip_b32         objectnet        D+_clean         +0.8093  [+0.8025, +0.8156]  
+  clip_b32         objectnet        E+_corrupted     +0.8096  [+0.8027, +0.8160]  
+  clip_b32         objectnet        B-A              -0.0060  [-0.0068, -0.0051]  
+  clip_b32         objectnet        D-A              -0.0042  [-0.0058, -0.0027]  
+  clip_b32         objectnet        E-A              -0.0040  [-0.0061, -0.0021]  
+  clip_b32         objectnet        C-B              +0.0034  [+0.0024, +0.0043]  
+  clip_b32         objectnet        D-C              -0.0016  [-0.0025, -0.0007]  
+  clip_b32         objectnet        E-D              +0.0002  [-0.0024, +0.0032]  
+  clip_b32         objectnet        E-B              +0.0019  [+0.0000, +0.0038]  
+  clip_b32         objectnet        N-A              -0.0013  [-0.0017, -0.0008]  
+  clip_b32         objectnet        D-N              -0.0029  [-0.0045, -0.0013]  
+  clip_b32         objectnet        E-N              -0.0028  [-0.0048, -0.0009]  
+  clip_b32         objectnet        E+-N             -0.0063  [-0.0090, -0.0041]  
+  clip_b32         objectnet        E+-D+            +0.0003  [-0.0025, +0.0037]  
+  resnet101        imagenet_v2_threshold A_msp            +0.8322  [+0.8227, +0.8420]  
+  resnet101        imagenet_v2_threshold B_temperature    +0.8615  [+0.8541, +0.8697]  T=0.584
+  resnet101        imagenet_v2_threshold B_pnorm          +0.8729  [+0.8661, +0.8803]  p=5
+  resnet101        imagenet_v2_threshold B_repair         +0.8729  [+0.8661, +0.8803]  B_pnorm
+  resnet101        imagenet_v2_threshold S_sirc           +0.8361  [+0.8271, +0.8457]  sirc_msp_maha
+  resnet101        imagenet_v2_threshold N_canary         +0.8460  [+0.8373, +0.8548]  k=2 w=0.75
+  resnet101        imagenet_v2_threshold C_clean_conf     +0.8615  [+0.8540, +0.8699]  
+  resnet101        imagenet_v2_threshold D_clean_all      +0.8627  [+0.8551, +0.8709]  
+  resnet101        imagenet_v2_threshold E_corrupted_all  +0.8568  [+0.8484, +0.8658]  
+  resnet101        imagenet_v2_threshold D+_clean         +0.8634  [+0.8558, +0.8716]  
+  resnet101        imagenet_v2_threshold E+_corrupted     +0.8568  [+0.8482, +0.8659]  
+  resnet101        imagenet_v2_threshold B-A              +0.0407  [+0.0350, +0.0462]  
+  resnet101        imagenet_v2_threshold D-A              +0.0305  [+0.0256, +0.0355]  
+  resnet101        imagenet_v2_threshold E-A              +0.0247  [+0.0181, +0.0313]  
+  resnet101        imagenet_v2_threshold C-B              -0.0113  [-0.0137, -0.0087]  
+  resnet101        imagenet_v2_threshold D-C              +0.0011  [-0.0003, +0.0027]  
+  resnet101        imagenet_v2_threshold E-D              -0.0058  [-0.0095, -0.0032]  
+  resnet101        imagenet_v2_threshold E-B              -0.0160  [-0.0207, -0.0121]  
+  resnet101        imagenet_v2_threshold N-A              +0.0139  [+0.0105, +0.0171]  
+  resnet101        imagenet_v2_threshold D-N              +0.0166  [+0.0136, +0.0197]  
+  resnet101        imagenet_v2_threshold E-N              +0.0108  [+0.0063, +0.0153]  
+  resnet101        imagenet_v2_threshold E+-N             +0.0108  [+0.0062, +0.0153]  
+  resnet101        imagenet_v2_threshold E+-D+            -0.0066  [-0.0104, -0.0037]  
+  resnet101        imagenet_v2_top  A_msp            +0.8393  [+0.8288, +0.8499]  
+  resnet101        imagenet_v2_top  B_temperature    +0.8734  [+0.8652, +0.8815]  T=0.584
+  resnet101        imagenet_v2_top  B_pnorm          +0.8839  [+0.8760, +0.8914]  p=5
+  resnet101        imagenet_v2_top  B_repair         +0.8839  [+0.8760, +0.8914]  B_pnorm
+  resnet101        imagenet_v2_top  S_sirc           +0.8424  [+0.8321, +0.8525]  sirc_msp_maha
+  resnet101        imagenet_v2_top  N_canary         +0.8529  [+0.8436, +0.8626]  k=2 w=0.75
+  resnet101        imagenet_v2_top  C_clean_conf     +0.8720  [+0.8636, +0.8803]  
+  resnet101        imagenet_v2_top  D_clean_all      +0.8737  [+0.8654, +0.8816]  
+  resnet101        imagenet_v2_top  E_corrupted_all  +0.8674  [+0.8584, +0.8763]  
+  resnet101        imagenet_v2_top  D+_clean         +0.8738  [+0.8659, +0.8819]  
+  resnet101        imagenet_v2_top  E+_corrupted     +0.8667  [+0.8578, +0.8759]  
+  resnet101        imagenet_v2_top  B-A              +0.0446  [+0.0387, +0.0501]  
+  resnet101        imagenet_v2_top  D-A              +0.0344  [+0.0292, +0.0396]  
+  resnet101        imagenet_v2_top  E-A              +0.0281  [+0.0206, +0.0351]  
+  resnet101        imagenet_v2_top  C-B              -0.0118  [-0.0144, -0.0092]  
+  resnet101        imagenet_v2_top  D-C              +0.0017  [+0.0001, +0.0033]  
+  resnet101        imagenet_v2_top  E-D              -0.0063  [-0.0102, -0.0030]  
+  resnet101        imagenet_v2_top  E-B              -0.0165  [-0.0215, -0.0119]  
+  resnet101        imagenet_v2_top  N-A              +0.0136  [+0.0101, +0.0171]  
+  resnet101        imagenet_v2_top  D-N              +0.0208  [+0.0175, +0.0243]  
+  resnet101        imagenet_v2_top  E-N              +0.0145  [+0.0094, +0.0195]  
+  resnet101        imagenet_v2_top  E+-N             +0.0138  [+0.0087, +0.0187]  
+  resnet101        imagenet_v2_top  E+-D+            -0.0071  [-0.0112, -0.0038]  
+  resnet101        objectnet        A_msp            +0.8245  [+0.8186, +0.8300]  
+  resnet101        objectnet        B_temperature    +0.8167  [+0.8107, +0.8226]  T=0.584
+  resnet101        objectnet        B_pnorm          +0.8149  [+0.8088, +0.8208]  p=5
+  resnet101        objectnet        B_repair         +0.8149  [+0.8088, +0.8208]  B_pnorm
+  resnet101        objectnet        S_sirc           +0.8282  [+0.8224, +0.8339]  sirc_msp_maha
+  resnet101        objectnet        N_canary         +0.8375  [+0.8316, +0.8427]  k=2 w=0.75
+  resnet101        objectnet        C_clean_conf     +0.8286  [+0.8228, +0.8344]  
+  resnet101        objectnet        D_clean_all      +0.8290  [+0.8230, +0.8348]  
+  resnet101        objectnet        E_corrupted_all  +0.8305  [+0.8244, +0.8364]  
+  resnet101        objectnet        D+_clean         +0.8317  [+0.8258, +0.8373]  
+  resnet101        objectnet        E+_corrupted     +0.8336  [+0.8275, +0.8394]  
+  resnet101        objectnet        B-A              -0.0096  [-0.0125, -0.0067]  
+  resnet101        objectnet        D-A              +0.0045  [+0.0029, +0.0062]  
+  resnet101        objectnet        E-A              +0.0060  [+0.0034, +0.0082]  
+  resnet101        objectnet        C-B              +0.0137  [+0.0115, +0.0160]  
+  resnet101        objectnet        D-C              +0.0004  [-0.0005, +0.0013]  
+  resnet101        objectnet        E-D              +0.0015  [-0.0005, +0.0031]  
+  resnet101        objectnet        E-B              +0.0156  [+0.0126, +0.0186]  
+  resnet101        objectnet        N-A              +0.0130  [+0.0114, +0.0146]  
+  resnet101        objectnet        D-N              -0.0085  [-0.0104, -0.0065]  
+  resnet101        objectnet        E-N              -0.0070  [-0.0095, -0.0047]  
+  resnet101        objectnet        E+-N             -0.0038  [-0.0061, -0.0015]  
+  resnet101        objectnet        E+-D+            +0.0019  [-0.0005, +0.0039]  
+  resnet101_plain  imagenet_v2_threshold A_msp            +0.8589  [+0.8510, +0.8664]  
+  resnet101_plain  imagenet_v2_threshold B_temperature    +0.8588  [+0.8509, +0.8663]  T=0.926
+  resnet101_plain  imagenet_v2_threshold B_pnorm          +0.8582  [+0.8504, +0.8657]  p=8
+  resnet101_plain  imagenet_v2_threshold B_repair         +0.8582  [+0.8504, +0.8657]  B_pnorm
+  resnet101_plain  imagenet_v2_threshold S_sirc           +0.8598  [+0.8518, +0.8673]  sirc_msp_maha
+  resnet101_plain  imagenet_v2_threshold N_canary         +0.8611  [+0.8535, +0.8685]  k=1 w=0.85
+  resnet101_plain  imagenet_v2_threshold C_clean_conf     +0.8538  [+0.8457, +0.8618]  
+  resnet101_plain  imagenet_v2_threshold D_clean_all      +0.8542  [+0.8463, +0.8621]  
+  resnet101_plain  imagenet_v2_threshold E_corrupted_all  +0.8375  [+0.8275, +0.8473]  
+  resnet101_plain  imagenet_v2_threshold D+_clean         +0.8554  [+0.8471, +0.8631]  
+  resnet101_plain  imagenet_v2_threshold E+_corrupted     +0.8315  [+0.8210, +0.8417]  
+  resnet101_plain  imagenet_v2_threshold B-A              -0.0007  [-0.0032, +0.0018]  
+  resnet101_plain  imagenet_v2_threshold D-A              -0.0046  [-0.0070, -0.0022]  
+  resnet101_plain  imagenet_v2_threshold E-A              -0.0214  [-0.0283, -0.0150]  
+  resnet101_plain  imagenet_v2_threshold C-B              -0.0043  [-0.0084, -0.0008]  
+  resnet101_plain  imagenet_v2_threshold D-C              +0.0004  [-0.0016, +0.0024]  
+  resnet101_plain  imagenet_v2_threshold E-D              -0.0168  [-0.0226, -0.0112]  
+  resnet101_plain  imagenet_v2_threshold E-B              -0.0207  [-0.0279, -0.0138]  
+  resnet101_plain  imagenet_v2_threshold N-A              +0.0022  [+0.0008, +0.0038]  
+  resnet101_plain  imagenet_v2_threshold D-N              -0.0069  [-0.0087, -0.0050]  
+  resnet101_plain  imagenet_v2_threshold E-N              -0.0237  [-0.0295, -0.0179]  
+  resnet101_plain  imagenet_v2_threshold E+-N             -0.0296  [-0.0368, -0.0233]  
+  resnet101_plain  imagenet_v2_threshold E+-D+            -0.0239  [-0.0311, -0.0177]  
+  resnet101_plain  imagenet_v2_top  A_msp            +0.8722  [+0.8646, +0.8796]  
+  resnet101_plain  imagenet_v2_top  B_temperature    +0.8721  [+0.8645, +0.8797]  T=0.926
+  resnet101_plain  imagenet_v2_top  B_pnorm          +0.8713  [+0.8639, +0.8793]  p=8
+  resnet101_plain  imagenet_v2_top  B_repair         +0.8713  [+0.8639, +0.8793]  B_pnorm
+  resnet101_plain  imagenet_v2_top  S_sirc           +0.8733  [+0.8659, +0.8809]  sirc_msp_maha
+  resnet101_plain  imagenet_v2_top  N_canary         +0.8758  [+0.8684, +0.8834]  k=1 w=0.85
+  resnet101_plain  imagenet_v2_top  C_clean_conf     +0.8673  [+0.8592, +0.8755]  
+  resnet101_plain  imagenet_v2_top  D_clean_all      +0.8698  [+0.8620, +0.8775]  
+  resnet101_plain  imagenet_v2_top  E_corrupted_all  +0.8521  [+0.8422, +0.8618]  
+  resnet101_plain  imagenet_v2_top  D+_clean         +0.8704  [+0.8625, +0.8783]  
+  resnet101_plain  imagenet_v2_top  E+_corrupted     +0.8432  [+0.8324, +0.8539]  
+  resnet101_plain  imagenet_v2_top  B-A              -0.0008  [-0.0032, +0.0015]  
+  resnet101_plain  imagenet_v2_top  D-A              -0.0024  [-0.0050, +0.0001]  
+  resnet101_plain  imagenet_v2_top  E-A              -0.0201  [-0.0269, -0.0134]  
+  resnet101_plain  imagenet_v2_top  C-B              -0.0041  [-0.0080, -0.0003]  
+  resnet101_plain  imagenet_v2_top  D-C              +0.0025  [+0.0002, +0.0047]  
+  resnet101_plain  imagenet_v2_top  E-D              -0.0177  [-0.0240, -0.0113]  
+  resnet101_plain  imagenet_v2_top  E-B              -0.0193  [-0.0267, -0.0119]  
+  resnet101_plain  imagenet_v2_top  N-A              +0.0037  [+0.0021, +0.0054]  
+  resnet101_plain  imagenet_v2_top  D-N              -0.0060  [-0.0082, -0.0042]  
+  resnet101_plain  imagenet_v2_top  E-N              -0.0238  [-0.0300, -0.0176]  
+  resnet101_plain  imagenet_v2_top  E+-N             -0.0327  [-0.0403, -0.0255]  
+  resnet101_plain  imagenet_v2_top  E+-D+            -0.0272  [-0.0348, -0.0202]  
+  resnet101_plain  objectnet        A_msp            +0.8108  [+0.8042, +0.8177]  
+  resnet101_plain  objectnet        B_temperature    +0.8088  [+0.8022, +0.8157]  T=0.926
+  resnet101_plain  objectnet        B_pnorm          +0.7897  [+0.7826, +0.7971]  p=8
+  resnet101_plain  objectnet        B_repair         +0.7897  [+0.7826, +0.7971]  B_pnorm
+  resnet101_plain  objectnet        S_sirc           +0.8113  [+0.8047, +0.8179]  sirc_msp_maha
+  resnet101_plain  objectnet        N_canary         +0.8140  [+0.8072, +0.8205]  k=1 w=0.85
+  resnet101_plain  objectnet        C_clean_conf     +0.8063  [+0.7993, +0.8133]  
+  resnet101_plain  objectnet        D_clean_all      +0.8065  [+0.7994, +0.8138]  
+  resnet101_plain  objectnet        E_corrupted_all  +0.8055  [+0.7977, +0.8132]  
+  resnet101_plain  objectnet        D+_clean         +0.8093  [+0.8020, +0.8166]  
+  resnet101_plain  objectnet        E+_corrupted     +0.8036  [+0.7951, +0.8108]  
+  resnet101_plain  objectnet        B-A              -0.0211  [-0.0238, -0.0187]  
+  resnet101_plain  objectnet        D-A              -0.0043  [-0.0071, -0.0011]  
+  resnet101_plain  objectnet        E-A              -0.0053  [-0.0094, -0.0015]  
+  resnet101_plain  objectnet        C-B              +0.0166  [+0.0130, +0.0204]  
+  resnet101_plain  objectnet        D-C              +0.0002  [-0.0013, +0.0015]  
+  resnet101_plain  objectnet        E-D              -0.0010  [-0.0052, +0.0042]  
+  resnet101_plain  objectnet        E-B              +0.0158  [+0.0112, +0.0205]  
+  resnet101_plain  objectnet        N-A              +0.0032  [+0.0025, +0.0039]  
+  resnet101_plain  objectnet        D-N              -0.0075  [-0.0102, -0.0041]  
+  resnet101_plain  objectnet        E-N              -0.0085  [-0.0122, -0.0051]  
+  resnet101_plain  objectnet        E+-N             -0.0104  [-0.0155, -0.0061]  
+  resnet101_plain  objectnet        E+-D+            -0.0058  [-0.0108, -0.0000]  
+  resnet50         imagenet_v2_threshold A_msp            +0.8045  [+0.7943, +0.8156]  
+  resnet50         imagenet_v2_threshold B_temperature    +0.8619  [+0.8538, +0.8697]  T=0.430
+  resnet50         imagenet_v2_threshold B_pnorm          +0.8708  [+0.8632, +0.8782]  p=5
+  resnet50         imagenet_v2_threshold B_repair         +0.8708  [+0.8632, +0.8782]  B_pnorm
+  resnet50         imagenet_v2_threshold S_sirc           +0.8152  [+0.8054, +0.8259]  sirc_msp_maha
+  resnet50         imagenet_v2_threshold N_canary         +0.8275  [+0.8181, +0.8374]  k=1 w=0.65
+  resnet50         imagenet_v2_threshold C_clean_conf     +0.8645  [+0.8564, +0.8726]  
+  resnet50         imagenet_v2_threshold D_clean_all      +0.8656  [+0.8575, +0.8735]  
+  resnet50         imagenet_v2_threshold E_corrupted_all  +0.8591  [+0.8508, +0.8676]  
+  resnet50         imagenet_v2_threshold D+_clean         +0.8659  [+0.8578, +0.8738]  
+  resnet50         imagenet_v2_threshold E+_corrupted     +0.8574  [+0.8489, +0.8660]  
+  resnet50         imagenet_v2_threshold B-A              +0.0663  [+0.0589, +0.0730]  
+  resnet50         imagenet_v2_threshold D-A              +0.0611  [+0.0541, +0.0676]  
+  resnet50         imagenet_v2_threshold E-A              +0.0546  [+0.0473, +0.0617]  
+  resnet50         imagenet_v2_threshold C-B              -0.0063  [-0.0088, -0.0037]  
+  resnet50         imagenet_v2_threshold D-C              +0.0011  [+0.0001, +0.0021]  
+  resnet50         imagenet_v2_threshold E-D              -0.0065  [-0.0095, -0.0036]  
+  resnet50         imagenet_v2_threshold E-B              -0.0117  [-0.0150, -0.0080]  
+  resnet50         imagenet_v2_threshold N-A              +0.0230  [+0.0178, +0.0283]  
+  resnet50         imagenet_v2_threshold D-N              +0.0381  [+0.0330, +0.0433]  
+  resnet50         imagenet_v2_threshold E-N              +0.0316  [+0.0270, +0.0363]  
+  resnet50         imagenet_v2_threshold E+-N             +0.0299  [+0.0250, +0.0343]  
+  resnet50         imagenet_v2_threshold E+-D+            -0.0085  [-0.0122, -0.0053]  
+  resnet50         imagenet_v2_top  A_msp            +0.8071  [+0.7957, +0.8184]  
+  resnet50         imagenet_v2_top  B_temperature    +0.8734  [+0.8657, +0.8812]  T=0.430
+  resnet50         imagenet_v2_top  B_pnorm          +0.8827  [+0.8755, +0.8899]  p=5
+  resnet50         imagenet_v2_top  B_repair         +0.8827  [+0.8755, +0.8899]  B_pnorm
+  resnet50         imagenet_v2_top  S_sirc           +0.8181  [+0.8073, +0.8289]  sirc_msp_maha
+  resnet50         imagenet_v2_top  N_canary         +0.8319  [+0.8218, +0.8415]  k=1 w=0.65
+  resnet50         imagenet_v2_top  C_clean_conf     +0.8727  [+0.8647, +0.8810]  
+  resnet50         imagenet_v2_top  D_clean_all      +0.8748  [+0.8670, +0.8827]  
+  resnet50         imagenet_v2_top  E_corrupted_all  +0.8677  [+0.8594, +0.8758]  
+  resnet50         imagenet_v2_top  D+_clean         +0.8753  [+0.8676, +0.8833]  
+  resnet50         imagenet_v2_top  E+_corrupted     +0.8661  [+0.8580, +0.8742]  
+  resnet50         imagenet_v2_top  B-A              +0.0756  [+0.0679, +0.0835]  
+  resnet50         imagenet_v2_top  D-A              +0.0677  [+0.0605, +0.0751]  
+  resnet50         imagenet_v2_top  E-A              +0.0607  [+0.0530, +0.0687]  
+  resnet50         imagenet_v2_top  C-B              -0.0100  [-0.0127, -0.0071]  
+  resnet50         imagenet_v2_top  D-C              +0.0021  [+0.0010, +0.0033]  
+  resnet50         imagenet_v2_top  E-D              -0.0071  [-0.0108, -0.0038]  
+  resnet50         imagenet_v2_top  E-B              -0.0150  [-0.0186, -0.0115]  
+  resnet50         imagenet_v2_top  N-A              +0.0248  [+0.0192, +0.0301]  
+  resnet50         imagenet_v2_top  D-N              +0.0429  [+0.0373, +0.0485]  
+  resnet50         imagenet_v2_top  E-N              +0.0359  [+0.0308, +0.0411]  
+  resnet50         imagenet_v2_top  E+-N             +0.0342  [+0.0289, +0.0397]  
+  resnet50         imagenet_v2_top  E+-D+            -0.0092  [-0.0136, -0.0058]  
+  resnet50         objectnet        A_msp            +0.8194  [+0.8131, +0.8258]  
+  resnet50         objectnet        B_temperature    +0.8099  [+0.8033, +0.8166]  T=0.430
+  resnet50         objectnet        B_pnorm          +0.8117  [+0.8054, +0.8185]  p=5
+  resnet50         objectnet        B_repair         +0.8117  [+0.8054, +0.8185]  B_pnorm
+  resnet50         objectnet        S_sirc           +0.8213  [+0.8152, +0.8278]  sirc_msp_maha
+  resnet50         objectnet        N_canary         +0.8314  [+0.8258, +0.8377]  k=1 w=0.65
+  resnet50         objectnet        C_clean_conf     +0.8149  [+0.8077, +0.8221]  
+  resnet50         objectnet        D_clean_all      +0.8142  [+0.8065, +0.8218]  
+  resnet50         objectnet        E_corrupted_all  +0.8284  [+0.8220, +0.8350]  
+  resnet50         objectnet        D+_clean         +0.8174  [+0.8090, +0.8251]  
+  resnet50         objectnet        E+_corrupted     +0.8345  [+0.8285, +0.8408]  
+  resnet50         objectnet        B-A              -0.0077  [-0.0111, -0.0042]  
+  resnet50         objectnet        D-A              -0.0052  [-0.0099, -0.0004]  
+  resnet50         objectnet        E-A              +0.0089  [+0.0057, +0.0121]  
+  resnet50         objectnet        C-B              +0.0032  [-0.0002, +0.0067]  
+  resnet50         objectnet        D-C              -0.0007  [-0.0026, +0.0020]  
+  resnet50         objectnet        E-D              +0.0141  [+0.0089, +0.0188]  
+  resnet50         objectnet        E-B              +0.0166  [+0.0132, +0.0199]  
+  resnet50         objectnet        N-A              +0.0120  [+0.0097, +0.0143]  
+  resnet50         objectnet        D-N              -0.0172  [-0.0222, -0.0121]  
+  resnet50         objectnet        E-N              -0.0031  [-0.0063, +0.0002]  
+  resnet50         objectnet        E+-N             +0.0030  [+0.0006, +0.0057]  
+  resnet50         objectnet        E+-D+            +0.0171  [+0.0121, +0.0241]  
+  resnet50_a1      imagenet_v2_threshold A_msp            +0.8708  [+0.8631, +0.8788]  
+  resnet50_a1      imagenet_v2_threshold B_temperature    +0.8712  [+0.8635, +0.8791]  T=0.926
+  resnet50_a1      imagenet_v2_threshold B_pnorm          +0.8730  [+0.8651, +0.8808]  p=6
+  resnet50_a1      imagenet_v2_threshold B_repair         +0.8730  [+0.8651, +0.8808]  B_pnorm
+  resnet50_a1      imagenet_v2_threshold S_sirc           +0.8713  [+0.8635, +0.8793]  sirc_msp_maha
+  resnet50_a1      imagenet_v2_threshold N_canary         +0.8716  [+0.8637, +0.8796]  k=1 w=0.90
+  resnet50_a1      imagenet_v2_threshold C_clean_conf     +0.8670  [+0.8589, +0.8750]  
+  resnet50_a1      imagenet_v2_threshold D_clean_all      +0.8685  [+0.8606, +0.8766]  
+  resnet50_a1      imagenet_v2_threshold E_corrupted_all  +0.8679  [+0.8600, +0.8763]  
+  resnet50_a1      imagenet_v2_threshold D+_clean         +0.8695  [+0.8615, +0.8775]  
+  resnet50_a1      imagenet_v2_threshold E+_corrupted     +0.8678  [+0.8600, +0.8762]  
+  resnet50_a1      imagenet_v2_threshold B-A              +0.0022  [+0.0008, +0.0037]  
+  resnet50_a1      imagenet_v2_threshold D-A              -0.0023  [-0.0037, -0.0009]  
+  resnet50_a1      imagenet_v2_threshold E-A              -0.0030  [-0.0050, -0.0010]  
+  resnet50_a1      imagenet_v2_threshold C-B              -0.0060  [-0.0085, -0.0037]  
+  resnet50_a1      imagenet_v2_threshold D-C              +0.0015  [+0.0004, +0.0027]  
+  resnet50_a1      imagenet_v2_threshold E-D              -0.0007  [-0.0023, +0.0008]  
+  resnet50_a1      imagenet_v2_threshold E-B              -0.0052  [-0.0075, -0.0030]  
+  resnet50_a1      imagenet_v2_threshold N-A              +0.0007  [-0.0002, +0.0016]  
+  resnet50_a1      imagenet_v2_threshold D-N              -0.0030  [-0.0045, -0.0015]  
+  resnet50_a1      imagenet_v2_threshold E-N              -0.0037  [-0.0054, -0.0020]  
+  resnet50_a1      imagenet_v2_threshold E+-N             -0.0038  [-0.0061, -0.0017]  
+  resnet50_a1      imagenet_v2_threshold E+-D+            -0.0017  [-0.0042, +0.0003]  
+  resnet50_a1      imagenet_v2_top  A_msp            +0.8817  [+0.8738, +0.8890]  
+  resnet50_a1      imagenet_v2_top  B_temperature    +0.8820  [+0.8740, +0.8893]  T=0.926
+  resnet50_a1      imagenet_v2_top  B_pnorm          +0.8839  [+0.8765, +0.8910]  p=6
+  resnet50_a1      imagenet_v2_top  B_repair         +0.8839  [+0.8765, +0.8910]  B_pnorm
+  resnet50_a1      imagenet_v2_top  S_sirc           +0.8821  [+0.8742, +0.8894]  sirc_msp_maha
+  resnet50_a1      imagenet_v2_top  N_canary         +0.8822  [+0.8742, +0.8896]  k=1 w=0.90
+  resnet50_a1      imagenet_v2_top  C_clean_conf     +0.8778  [+0.8695, +0.8853]  
+  resnet50_a1      imagenet_v2_top  D_clean_all      +0.8792  [+0.8710, +0.8867]  
+  resnet50_a1      imagenet_v2_top  E_corrupted_all  +0.8786  [+0.8708, +0.8861]  
+  resnet50_a1      imagenet_v2_top  D+_clean         +0.8796  [+0.8714, +0.8869]  
+  resnet50_a1      imagenet_v2_top  E+_corrupted     +0.8777  [+0.8698, +0.8855]  
+  resnet50_a1      imagenet_v2_top  B-A              +0.0022  [+0.0008, +0.0038]  
+  resnet50_a1      imagenet_v2_top  D-A              -0.0025  [-0.0042, -0.0009]  
+  resnet50_a1      imagenet_v2_top  E-A              -0.0031  [-0.0054, -0.0010]  
+  resnet50_a1      imagenet_v2_top  C-B              -0.0062  [-0.0086, -0.0037]  
+  resnet50_a1      imagenet_v2_top  D-C              +0.0014  [+0.0003, +0.0026]  
+  resnet50_a1      imagenet_v2_top  E-D              -0.0006  [-0.0022, +0.0007]  
+  resnet50_a1      imagenet_v2_top  E-B              -0.0054  [-0.0079, -0.0030]  
+  resnet50_a1      imagenet_v2_top  N-A              +0.0005  [-0.0004, +0.0014]  
+  resnet50_a1      imagenet_v2_top  D-N              -0.0030  [-0.0046, -0.0015]  
+  resnet50_a1      imagenet_v2_top  E-N              -0.0036  [-0.0054, -0.0018]  
+  resnet50_a1      imagenet_v2_top  E+-N             -0.0045  [-0.0072, -0.0022]  
+  resnet50_a1      imagenet_v2_top  E+-D+            -0.0019  [-0.0045, +0.0003]  
+  resnet50_a1      objectnet        A_msp            +0.8301  [+0.8239, +0.8363]  
+  resnet50_a1      objectnet        B_temperature    +0.8295  [+0.8233, +0.8356]  T=0.926
+  resnet50_a1      objectnet        B_pnorm          +0.8239  [+0.8176, +0.8302]  p=6
+  resnet50_a1      objectnet        B_repair         +0.8239  [+0.8176, +0.8302]  B_pnorm
+  resnet50_a1      objectnet        S_sirc           +0.8310  [+0.8248, +0.8372]  sirc_msp_maha
+  resnet50_a1      objectnet        N_canary         +0.8345  [+0.8285, +0.8406]  k=1 w=0.90
+  resnet50_a1      objectnet        C_clean_conf     +0.8152  [+0.8081, +0.8218]  
+  resnet50_a1      objectnet        D_clean_all      +0.8179  [+0.8107, +0.8249]  
+  resnet50_a1      objectnet        E_corrupted_all  +0.8228  [+0.8161, +0.8293]  
+  resnet50_a1      objectnet        D+_clean         +0.8226  [+0.8155, +0.8296]  
+  resnet50_a1      objectnet        E+_corrupted     +0.8279  [+0.8213, +0.8346]  
+  resnet50_a1      objectnet        B-A              -0.0062  [-0.0079, -0.0045]  
+  resnet50_a1      objectnet        D-A              -0.0122  [-0.0157, -0.0089]  
+  resnet50_a1      objectnet        E-A              -0.0073  [-0.0101, -0.0046]  
+  resnet50_a1      objectnet        C-B              -0.0087  [-0.0128, -0.0051]  
+  resnet50_a1      objectnet        D-C              +0.0027  [+0.0012, +0.0042]  
+  resnet50_a1      objectnet        E-D              +0.0049  [+0.0008, +0.0081]  
+  resnet50_a1      objectnet        E-B              -0.0011  [-0.0047, +0.0023]  
+  resnet50_a1      objectnet        N-A              +0.0044  [+0.0038, +0.0051]  
+  resnet50_a1      objectnet        D-N              -0.0166  [-0.0199, -0.0135]  
+  resnet50_a1      objectnet        E-N              -0.0117  [-0.0144, -0.0092]  
+  resnet50_a1      objectnet        E+-N             -0.0067  [-0.0094, -0.0037]  
+  resnet50_a1      objectnet        E+-D+            +0.0053  [+0.0005, +0.0099]  
+  resnet50_plain   imagenet_v2_threshold A_msp            +0.8596  [+0.8522, +0.8675]  
+  resnet50_plain   imagenet_v2_threshold B_temperature    +0.8600  [+0.8525, +0.8680]  T=0.926
+  resnet50_plain   imagenet_v2_threshold B_pnorm          +0.8574  [+0.8495, +0.8652]  p=9
+  resnet50_plain   imagenet_v2_threshold B_repair         +0.8600  [+0.8525, +0.8680]  B_temperature
+  resnet50_plain   imagenet_v2_threshold S_sirc           +0.8602  [+0.8526, +0.8681]  sirc_msp_maha
+  resnet50_plain   imagenet_v2_threshold N_canary         +0.8610  [+0.8534, +0.8688]  k=1 w=0.90
+  resnet50_plain   imagenet_v2_threshold C_clean_conf     +0.8546  [+0.8469, +0.8628]  
+  resnet50_plain   imagenet_v2_threshold D_clean_all      +0.8550  [+0.8473, +0.8630]  
+  resnet50_plain   imagenet_v2_threshold E_corrupted_all  +0.8384  [+0.8288, +0.8480]  
+  resnet50_plain   imagenet_v2_threshold D+_clean         +0.8557  [+0.8479, +0.8636]  
+  resnet50_plain   imagenet_v2_threshold E+_corrupted     +0.8316  [+0.8201, +0.8426]  
+  resnet50_plain   imagenet_v2_threshold B-A              +0.0004  [+0.0000, +0.0008]  
+  resnet50_plain   imagenet_v2_threshold D-A              -0.0046  [-0.0067, -0.0024]  
+  resnet50_plain   imagenet_v2_threshold E-A              -0.0212  [-0.0284, -0.0155]  
+  resnet50_plain   imagenet_v2_threshold C-B              -0.0054  [-0.0072, -0.0038]  
+  resnet50_plain   imagenet_v2_threshold D-C              +0.0004  [-0.0016, +0.0022]  
+  resnet50_plain   imagenet_v2_threshold E-D              -0.0166  [-0.0234, -0.0119]  
+  resnet50_plain   imagenet_v2_threshold E-B              -0.0216  [-0.0289, -0.0159]  
+  resnet50_plain   imagenet_v2_threshold N-A              +0.0014  [+0.0005, +0.0022]  
+  resnet50_plain   imagenet_v2_threshold D-N              -0.0060  [-0.0079, -0.0042]  
+  resnet50_plain   imagenet_v2_threshold E-N              -0.0226  [-0.0297, -0.0173]  
+  resnet50_plain   imagenet_v2_threshold E+-N             -0.0294  [-0.0385, -0.0228]  
+  resnet50_plain   imagenet_v2_threshold E+-D+            -0.0241  [-0.0329, -0.0181]  
+  resnet50_plain   imagenet_v2_top  A_msp            +0.8729  [+0.8650, +0.8806]  
+  resnet50_plain   imagenet_v2_top  B_temperature    +0.8733  [+0.8655, +0.8808]  T=0.926
+  resnet50_plain   imagenet_v2_top  B_pnorm          +0.8702  [+0.8624, +0.8780]  p=9
+  resnet50_plain   imagenet_v2_top  B_repair         +0.8733  [+0.8655, +0.8808]  B_temperature
+  resnet50_plain   imagenet_v2_top  S_sirc           +0.8729  [+0.8650, +0.8806]  sirc_msp_maha
+  resnet50_plain   imagenet_v2_top  N_canary         +0.8744  [+0.8667, +0.8821]  k=1 w=0.90
+  resnet50_plain   imagenet_v2_top  C_clean_conf     +0.8681  [+0.8601, +0.8764]  
+  resnet50_plain   imagenet_v2_top  D_clean_all      +0.8689  [+0.8607, +0.8773]  
+  resnet50_plain   imagenet_v2_top  E_corrupted_all  +0.8495  [+0.8385, +0.8601]  
+  resnet50_plain   imagenet_v2_top  D+_clean         +0.8696  [+0.8614, +0.8779]  
+  resnet50_plain   imagenet_v2_top  E+_corrupted     +0.8403  [+0.8276, +0.8514]  
+  resnet50_plain   imagenet_v2_top  B-A              +0.0004  [+0.0000, +0.0007]  
+  resnet50_plain   imagenet_v2_top  D-A              -0.0040  [-0.0064, -0.0017]  
+  resnet50_plain   imagenet_v2_top  E-A              -0.0234  [-0.0319, -0.0166]  
+  resnet50_plain   imagenet_v2_top  C-B              -0.0051  [-0.0071, -0.0034]  
+  resnet50_plain   imagenet_v2_top  D-C              +0.0008  [-0.0013, +0.0027]  
+  resnet50_plain   imagenet_v2_top  E-D              -0.0194  [-0.0272, -0.0140]  
+  resnet50_plain   imagenet_v2_top  E-B              -0.0237  [-0.0325, -0.0168]  
+  resnet50_plain   imagenet_v2_top  N-A              +0.0015  [+0.0006, +0.0025]  
+  resnet50_plain   imagenet_v2_top  D-N              -0.0055  [-0.0076, -0.0036]  
+  resnet50_plain   imagenet_v2_top  E-N              -0.0249  [-0.0333, -0.0186]  
+  resnet50_plain   imagenet_v2_top  E+-N             -0.0342  [-0.0449, -0.0264]  
+  resnet50_plain   imagenet_v2_top  E+-D+            -0.0293  [-0.0397, -0.0220]  
+  resnet50_plain   objectnet        A_msp            +0.8088  [+0.8023, +0.8161]  
+  resnet50_plain   objectnet        B_temperature    +0.8070  [+0.8004, +0.8143]  T=0.926
+  resnet50_plain   objectnet        B_pnorm          +0.7805  [+0.7733, +0.7880]  p=9
+  resnet50_plain   objectnet        B_repair         +0.8070  [+0.8004, +0.8143]  B_temperature
+  resnet50_plain   objectnet        S_sirc           +0.8093  [+0.8029, +0.8167]  sirc_msp_maha
+  resnet50_plain   objectnet        N_canary         +0.8103  [+0.8040, +0.8176]  k=1 w=0.90
+  resnet50_plain   objectnet        C_clean_conf     +0.8052  [+0.7978, +0.8129]  
+  resnet50_plain   objectnet        D_clean_all      +0.8052  [+0.7977, +0.8132]  
+  resnet50_plain   objectnet        E_corrupted_all  +0.8071  [+0.7994, +0.8153]  
+  resnet50_plain   objectnet        D+_clean         +0.8067  [+0.7989, +0.8144]  
+  resnet50_plain   objectnet        E+_corrupted     +0.8040  [+0.7953, +0.8128]  
+  resnet50_plain   objectnet        B-A              -0.0018  [-0.0021, -0.0015]  
+  resnet50_plain   objectnet        D-A              -0.0035  [-0.0072, -0.0001]  
+  resnet50_plain   objectnet        E-A              -0.0016  [-0.0062, +0.0018]  
+  resnet50_plain   objectnet        C-B              -0.0018  [-0.0043, +0.0005]  
+  resnet50_plain   objectnet        D-C              +0.0001  [-0.0018, +0.0016]  
+  resnet50_plain   objectnet        E-D              +0.0019  [-0.0042, +0.0054]  
+  resnet50_plain   objectnet        E-B              +0.0002  [-0.0044, +0.0037]  
+  resnet50_plain   objectnet        N-A              +0.0015  [+0.0010, +0.0021]  
+  resnet50_plain   objectnet        D-N              -0.0050  [-0.0086, -0.0018]  
+  resnet50_plain   objectnet        E-N              -0.0031  [-0.0074, +0.0002]  
+  resnet50_plain   objectnet        E+-N             -0.0063  [-0.0121, -0.0016]  
+  resnet50_plain   objectnet        E+-D+            -0.0027  [-0.0099, +0.0022]  
+  vit_b16          imagenet_v2_threshold A_msp            +0.8490  [+0.8395, +0.8587]  
+  vit_b16          imagenet_v2_threshold B_temperature    +0.8597  [+0.8516, +0.8679]  T=0.584
+  vit_b16          imagenet_v2_threshold B_pnorm          +0.8675  [+0.8596, +0.8754]  p=6
+  vit_b16          imagenet_v2_threshold B_repair         +0.8675  [+0.8596, +0.8754]  B_pnorm
+  vit_b16          imagenet_v2_threshold S_sirc           +0.8503  [+0.8410, +0.8602]  sirc_msp_knn
+  vit_b16          imagenet_v2_threshold N_canary         +0.8538  [+0.8449, +0.8630]  k=2 w=0.80
+  vit_b16          imagenet_v2_threshold C_clean_conf     +0.8602  [+0.8519, +0.8687]  
+  vit_b16          imagenet_v2_threshold D_clean_all      +0.8601  [+0.8519, +0.8688]  
+  vit_b16          imagenet_v2_threshold E_corrupted_all  +0.8449  [+0.8346, +0.8550]  
+  vit_b16          imagenet_v2_threshold D+_clean         +0.8604  [+0.8521, +0.8690]  
+  vit_b16          imagenet_v2_threshold E+_corrupted     +0.8449  [+0.8347, +0.8550]  
+  vit_b16          imagenet_v2_threshold B-A              +0.0184  [+0.0146, +0.0223]  
+  vit_b16          imagenet_v2_threshold D-A              +0.0111  [+0.0076, +0.0145]  
+  vit_b16          imagenet_v2_threshold E-A              -0.0042  [-0.0115, +0.0028]  
+  vit_b16          imagenet_v2_threshold C-B              -0.0072  [-0.0096, -0.0050]  
+  vit_b16          imagenet_v2_threshold D-C              -0.0001  [-0.0014, +0.0009]  
+  vit_b16          imagenet_v2_threshold E-D              -0.0152  [-0.0223, -0.0097]  
+  vit_b16          imagenet_v2_threshold E-B              -0.0226  [-0.0291, -0.0166]  
+  vit_b16          imagenet_v2_threshold N-A              +0.0048  [+0.0023, +0.0070]  
+  vit_b16          imagenet_v2_threshold D-N              +0.0063  [+0.0034, +0.0088]  
+  vit_b16          imagenet_v2_threshold E-N              -0.0089  [-0.0155, -0.0028]  
+  vit_b16          imagenet_v2_threshold E+-N             -0.0089  [-0.0154, -0.0031]  
+  vit_b16          imagenet_v2_threshold E+-D+            -0.0155  [-0.0222, -0.0101]  
+  vit_b16          imagenet_v2_top  A_msp            +0.8654  [+0.8549, +0.8763]  
+  vit_b16          imagenet_v2_top  B_temperature    +0.8801  [+0.8712, +0.8888]  T=0.584
+  vit_b16          imagenet_v2_top  B_pnorm          +0.8859  [+0.8773, +0.8941]  p=6
+  vit_b16          imagenet_v2_top  B_repair         +0.8859  [+0.8773, +0.8941]  B_pnorm
+  vit_b16          imagenet_v2_top  S_sirc           +0.8669  [+0.8567, +0.8775]  sirc_msp_knn
+  vit_b16          imagenet_v2_top  N_canary         +0.8711  [+0.8614, +0.8810]  k=2 w=0.80
+  vit_b16          imagenet_v2_top  C_clean_conf     +0.8794  [+0.8705, +0.8884]  
+  vit_b16          imagenet_v2_top  D_clean_all      +0.8795  [+0.8705, +0.8883]  
+  vit_b16          imagenet_v2_top  E_corrupted_all  +0.8654  [+0.8545, +0.8764]  
+  vit_b16          imagenet_v2_top  D+_clean         +0.8795  [+0.8704, +0.8883]  
+  vit_b16          imagenet_v2_top  E+_corrupted     +0.8648  [+0.8540, +0.8758]  
+  vit_b16          imagenet_v2_top  B-A              +0.0205  [+0.0162, +0.0249]  
+  vit_b16          imagenet_v2_top  D-A              +0.0141  [+0.0099, +0.0181]  
+  vit_b16          imagenet_v2_top  E-A              +0.0000  [-0.0084, +0.0085]  
+  vit_b16          imagenet_v2_top  C-B              -0.0065  [-0.0090, -0.0043]  
+  vit_b16          imagenet_v2_top  D-C              +0.0001  [-0.0011, +0.0010]  
+  vit_b16          imagenet_v2_top  E-D              -0.0141  [-0.0221, -0.0075]  
+  vit_b16          imagenet_v2_top  E-B              -0.0205  [-0.0280, -0.0135]  
+  vit_b16          imagenet_v2_top  N-A              +0.0056  [+0.0032, +0.0083]  
+  vit_b16          imagenet_v2_top  D-N              +0.0084  [+0.0056, +0.0116]  
+  vit_b16          imagenet_v2_top  E-N              -0.0056  [-0.0128, +0.0013]  
+  vit_b16          imagenet_v2_top  E+-N             -0.0062  [-0.0133, +0.0003]  
+  vit_b16          imagenet_v2_top  E+-D+            -0.0146  [-0.0223, -0.0085]  
+  vit_b16          objectnet        A_msp            +0.8379  [+0.8323, +0.8435]  
+  vit_b16          objectnet        B_temperature    +0.8273  [+0.8213, +0.8331]  T=0.584
+  vit_b16          objectnet        B_pnorm          +0.8274  [+0.8214, +0.8334]  p=6
+  vit_b16          objectnet        B_repair         +0.8274  [+0.8214, +0.8334]  B_pnorm
+  vit_b16          objectnet        S_sirc           +0.8411  [+0.8356, +0.8465]  sirc_msp_knn
+  vit_b16          objectnet        N_canary         +0.8472  [+0.8418, +0.8527]  k=2 w=0.80
+  vit_b16          objectnet        C_clean_conf     +0.8391  [+0.8332, +0.8448]  
+  vit_b16          objectnet        D_clean_all      +0.8388  [+0.8330, +0.8446]  
+  vit_b16          objectnet        E_corrupted_all  +0.8345  [+0.8274, +0.8417]  
+  vit_b16          objectnet        D+_clean         +0.8396  [+0.8337, +0.8454]  
+  vit_b16          objectnet        E+_corrupted     +0.8361  [+0.8294, +0.8430]  
+  vit_b16          objectnet        B-A              -0.0105  [-0.0128, -0.0081]  
+  vit_b16          objectnet        D-A              +0.0009  [-0.0005, +0.0024]  
+  vit_b16          objectnet        E-A              -0.0034  [-0.0087, +0.0009]  
+  vit_b16          objectnet        C-B              +0.0117  [+0.0097, +0.0137]  
+  vit_b16          objectnet        D-C              -0.0002  [-0.0008, +0.0005]  
+  vit_b16          objectnet        E-D              -0.0044  [-0.0094, +0.0003]  
+  vit_b16          objectnet        E-B              +0.0071  [+0.0023, +0.0113]  
+  vit_b16          objectnet        N-A              +0.0093  [+0.0082, +0.0105]  
+  vit_b16          objectnet        D-N              -0.0084  [-0.0101, -0.0066]  
+  vit_b16          objectnet        E-N              -0.0127  [-0.0176, -0.0084]  
+  vit_b16          objectnet        E+-N             -0.0111  [-0.0157, -0.0068]  
+  vit_b16          objectnet        E+-D+            -0.0036  [-0.0083, +0.0011]  

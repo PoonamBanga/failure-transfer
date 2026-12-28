@@ -1,0 +1,10 @@
+dataset,photo,validation_photo,split,correlation
+imagenet_r,n03498962/sculpture_1.jpg,n03498962/ILSVRC2012_val_00047673.JPEG,fit,1.0
+imagenet_r,n01843383/sculpture_4.jpg,n01843383/ILSVRC2012_val_00024848.JPEG,test,1.0
+imagenet_r,n04266014/toy_3.jpg,n04266014/ILSVRC2012_val_00025238.JPEG,test,1.0
+imagenet_r,n02797295/misc_50.jpg,n02797295/ILSVRC2012_val_00031279.JPEG,test,1.0
+imagenet_r,n03498962/toy_3.jpg,n03498962/ILSVRC2012_val_00047210.JPEG,fit,1.0
+imagenet_r,n02094433/misc_20.jpg,n02094433/ILSVRC2012_val_00037529.JPEG,test,1.0
+imagenet_r,n02190166/sculpture_4.jpg,n02190166/ILSVRC2012_val_00014356.JPEG,test,1.0
+imagenet_r,n02219486/origami_3.jpg,n02219486/ILSVRC2012_val_00044990.JPEG,fit,1.0
+imagenet_v2_top,984/3db9bb4a09e100668403156f54de791515c4416e.jpeg,n11879895/ILSVRC2012_val_00044289.JPEG,fit,0.919

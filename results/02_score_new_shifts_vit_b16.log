@@ -1,0 +1,30 @@
+[vit_b16] kNN k chosen on calib: 2  (calib failure AUROC by k: 1=0.739, 2=0.747, 5=0.742, 10=0.724, 20=0.555, 50=0.330, 100=0.298, 200=0.310)
+[vit_b16] fitted mahalanobis on 20000 images
+[vit_b16] fitted knn on 20000 images
+[vit_b16] fitted gda on 20000 images
+[vit_b16] fitted feature_l1 on 20000 images
+[vit_b16] fitted residual on 20000 images
+[vit_b16] objectnet: matched ID reference with 104 classes (calib n=520, test n=2600)
+[vit_b16] objectnet: n=17261, accuracy=0.5618
+[vit_b16] imagenet_v2_threshold: n=10000, accuracy=0.8240
+[vit_b16] imagenet_v2_top: n=10000, accuracy=0.8566
+[clip_b32] kNN k chosen on calib: 1  (calib failure AUROC by k: 1=0.581, 2=0.580, 5=0.564, 10=0.541, 20=0.516, 50=0.499, 100=0.493, 200=0.489)
+[clip_b32] fitted mahalanobis on 20000 images
+[clip_b32] fitted knn on 20000 images
+[clip_b32] fitted gda on 20000 images
+[clip_b32] fitted feature_l1 on 20000 images
+[clip_b32] fitted residual on 20000 images
+[clip_b32] objectnet: matched ID reference with 104 classes (calib n=520, test n=2600)
+[clip_b32] objectnet: n=17261, accuracy=0.4460
+[clip_b32] imagenet_v2_threshold: n=10000, accuracy=0.5982
+[clip_b32] imagenet_v2_top: n=10000, accuracy=0.6457
+[resnet101_plain] kNN k chosen on calib: 1  (calib failure AUROC by k: 1=0.685, 2=0.680, 5=0.659, 10=0.621, 20=0.536, 50=0.456, 100=0.434, 200=0.424)
+[resnet101_plain] fitted mahalanobis on 20000 images
+[resnet101_plain] fitted knn on 20000 images
+[resnet101_plain] fitted gda on 20000 images
+[resnet101_plain] fitted feature_l1 on 20000 images
+[resnet101_plain] fitted residual on 20000 images
+[resnet101_plain] objectnet: matched ID reference with 104 classes (calib n=520, test n=2600)
+[resnet101_plain] objectnet: n=17261, accuracy=0.4032
+[resnet101_plain] imagenet_v2_threshold: n=10000, accuracy=0.7420
+[resnet101_plain] imagenet_v2_top: n=10000, accuracy=0.7877

@@ -13,6 +13,8 @@ The README explains how to run things; this file explains how the project got he
 - **What the average hides:** on Sketch the detector also helps the healthy ResNets, by up to 0.02. The older-recipe ones lose about as much again on ImageNet-V2.
 - **How sure are we?** Counting each model and test set separately (21 cases) and correcting for asking 21 times, corrupted photos clearly
   help in 9, all on ImageNet-R or Sketch, and clearly hurt in 3, all on ImageNet-V2 (section 15).
+- **Tested on new photos, with the prediction written first** (section 16): the harm on ordinary photos came back on both new V2 sets. The help on strong shifts
+  did **not** carry over to ObjectNet. So corrupted photos help on art and drawings, not on strong shifts in general.
 - **Weak spots:** ViT's confidence is somewhat damaged too, but the detector gains almost nothing there, and corrupted photos slightly hurt it. Both
   damaged ResNets come from the same recipe.
 - **Rule:** the question does not change again until the paper is drafted. New ideas go under "Parked".
@@ -24,9 +26,9 @@ The README explains how to run things; this file explains how the project got he
 - [x] First reading of the result, using the table under "How we will decide"
 - [x] Second case: ResNet-101 in two versions, newer recipe and older recipe
 - [x] Add an adapted CANARY as a rival method
-- [ ] Test the strong-versus-mild pattern on three new sets (section 11; prediction written first)
+- [x] Test the strong-versus-mild pattern on three new sets (section 11 has the prediction, section 16 the result)
 - [x] Split the gain in three, stricter statistics, more measures, unseen kinds of damage, which scores matter (section 15)
-- [ ] Look for near-copies between training and test photos
+- [x] Look for near-copies between training and test photos (section 17)
 - [ ] Update the paper outline so that the CANARY comparison is part of the main story
 - [x] Label about 100 "familiar but wrong" images by hand: wrong label, several objects, or a true model error
 - [ ] Figures, then write the paper
@@ -278,7 +280,7 @@ rounded to exactly 1.0 for 42% of the photos, and photos with equal scores can't
 - **How we found it:** two measures disagreed. AUGRC changed far more than the failure AUROC allows.
 - **Fix:** rank by the detector's score before it becomes a probability. A test now covers this.
 - **Effect:** for the ViT on ImageNet-R, seeing corrupted photos adds +0.002 instead of +0.027, so its average goes from +0.005 to -0.004. For ResNet-101 on
-  ImageNet-R it is +0.0014 instead of +0.0030. Nothing else changes by more than 0.001. All tables were rerun.
+  ImageNet-R it is +0.0014 instead of +0.0030. For the other five models this gain is unchanged. All tables were rerun.
 - **Timing:** fixed after the prediction in section 11 was written, but before any result on the new photos existed.
 - **Second catch:** our older leave-one-out script would have trained on ObjectNet once it was scored, which its authors forbid. It now skips the new sets, with a test.
 
@@ -318,6 +320,45 @@ Seeing corrupted photos (E-D) on each set. * = still clear after correcting for 
   for those six, and little on V2 and ImageNet-R. But the confidence scores alone already show most of the pattern.
 - **Why is the ViT's confidence somewhat damaged?** Its model page doesn't say how it was trained. A recipe its author shared uses label smoothing, mixup and CutMix, as the damaged
   ResNets do. That is a likely reason, not a proven one.
+
+**16. The prediction test: one part failed, one part held** (`results/new_shifts.csv`). Seeing corrupted photos (E-D), failure AUROC. * = the 95% range does not include zero.
+
+| Model | ObjectNet | V2 "threshold 0.7" | V2 "top images" |
+|---|---|---|---|
+| ResNet-50 (newer recipe) | +0.014* | -0.007* | -0.007* |
+| ResNet-101 (newer recipe) | +0.001 | -0.006* | -0.006* |
+| ViT-B/16 | -0.004 | -0.015* | -0.014* |
+| ResNet-50 A1 | +0.005* | -0.001 | -0.001 |
+| CLIP B/32 | +0.000 | -0.001 | -0.001 |
+| ResNet-50 plain | +0.002 | -0.017* | -0.019* |
+| ResNet-101 plain | -0.001 | -0.017* | -0.018* |
+| **Average** | **+0.002** | **-0.009** | **-0.009** |
+
+| | We predicted | We got | |
+|---|---|---|---|
+| ObjectNet | average above zero, clearly better on at least 4 models, clearly worse on at most 1 | above zero, better on **2**, worse on 0 | **failed** |
+| V2 "threshold 0.7" | average at or below zero, clearly better on at most 1 | below zero, better on 0, worse on 5 | held |
+| V2 "top images" | the same | below zero, better on 0, worse on 5 | held |
+| Accuracy drop on ObjectNet | at least 20 points | 35.5 points | as expected |
+| Accuracy drop on the V2 sets | less than 15 points | 2.7 points, and 1.9 points *higher* | as expected |
+
+- **What it means, by the rule we wrote down before:** corrupted photos help on art and drawings, not on strong shifts in general. ObjectNet is a
+  strong shift, the accuracy drops by 35 points, yet only the original ResNet-50 has a gain that stays clear after correcting for many comparisons.
+- **The harm on ordinary photos is real.** It shows on five of seven models on both sets, and is stronger than on the V2 set we started with. It also shows on the "top images", where
+  the labels had the most human agreement, so bad labels alone don't explain it. The two sets share photos, so this is not two separate confirmations.
+- **The "top images" are hardly a shift at all:** the models do slightly better there than on ordinary ImageNet photos. A simple reading is that training on corrupted photos costs something on normal photos.
+- **CANARY on ObjectNet** beats our detector trained on corrupted photos on all seven models. Even with its distance added, ours is behind by 0.006 on average (we had guessed a difference within 0.01).
+  Plain MSP is also ahead of our detector on five of seven models there.
+- **We don't change the prediction or the thresholds afterwards.** The paper reports the failed part as failed.
+
+**17. Did any training photo end up in a test set?** (`results/near_duplicates.csv`, `scripts/12_near_duplicates.py`) We compared every test photo with all 50,000 ImageNet
+validation photos, which is where our detectors learn from.
+- Eight photos in ImageNet-R are exact copies, five of them from the part the detectors train on. That is 5 of 30,000 photos, far too few to matter.
+- No copies in the V2 sets, Sketch or ObjectNet. One V2 pair passed the limit but only shows two similar fields.
+- **Limits:** a copy that was heavily cropped or edited could be missed. We also didn't check the photos the seven networks themselves were trained on.
+
+**The main sentence for the paper now:** training a failure detector on corrupted photos helps on art and drawings, does little on ordinary photos in unusual settings, and
+hurts on normal photos; a good method that uses only clean photos matches or beats it on average.
 
 ## Parked
 

@@ -1,0 +1,40 @@
+[resnet50] kNN k chosen on calib: 1  (calib failure AUROC by k: 1=0.685, 2=0.684, 5=0.669, 10=0.632, 20=0.488, 50=0.353, 100=0.340, 200=0.344)
+[resnet50] fitted mahalanobis on 20000 images
+[resnet50] fitted knn on 20000 images
+[resnet50] fitted gda on 20000 images
+[resnet50] fitted feature_l1 on 20000 images
+[resnet50] fitted residual on 20000 images
+[resnet50] objectnet: matched ID reference with 104 classes (calib n=520, test n=2600)
+[resnet50] objectnet: n=17261, accuracy=0.4561
+[resnet50] imagenet_v2_threshold: n=10000, accuracy=0.7664
+[resnet50] imagenet_v2_top: n=10000, accuracy=0.8119
+[resnet50_plain] kNN k chosen on calib: 1  (calib failure AUROC by k: 1=0.676, 2=0.673, 5=0.650, 10=0.611, 20=0.538, 50=0.469, 100=0.440, 200=0.423)
+[resnet50_plain] fitted mahalanobis on 20000 images
+[resnet50_plain] fitted knn on 20000 images
+[resnet50_plain] fitted gda on 20000 images
+[resnet50_plain] fitted feature_l1 on 20000 images
+[resnet50_plain] fitted residual on 20000 images
+[resnet50_plain] objectnet: matched ID reference with 104 classes (calib n=520, test n=2600)
+[resnet50_plain] objectnet: n=17261, accuracy=0.3748
+[resnet50_plain] imagenet_v2_threshold: n=10000, accuracy=0.7227
+[resnet50_plain] imagenet_v2_top: n=10000, accuracy=0.7788
+[resnet50_a1] kNN k chosen on calib: 1  (calib failure AUROC by k: 1=0.740, 2=0.738, 5=0.722, 10=0.674, 20=0.440, 50=0.316, 100=0.328, 200=0.357)
+[resnet50_a1] fitted mahalanobis on 20000 images
+[resnet50_a1] fitted knn on 20000 images
+[resnet50_a1] fitted gda on 20000 images
+[resnet50_a1] fitted feature_l1 on 20000 images
+[resnet50_a1] fitted residual on 20000 images
+[resnet50_a1] objectnet: matched ID reference with 104 classes (calib n=520, test n=2600)
+[resnet50_a1] objectnet: n=17261, accuracy=0.4226
+[resnet50_a1] imagenet_v2_threshold: n=10000, accuracy=0.7669
+[resnet50_a1] imagenet_v2_top: n=10000, accuracy=0.8133
+[resnet101] kNN k chosen on calib: 2  (calib failure AUROC by k: 1=0.718, 2=0.722, 5=0.712, 10=0.682, 20=0.501, 50=0.291, 100=0.284, 200=0.302)
+[resnet101] fitted mahalanobis on 20000 images
+[resnet101] fitted knn on 20000 images
+[resnet101] fitted gda on 20000 images
+[resnet101] fitted feature_l1 on 20000 images
+[resnet101] fitted residual on 20000 images
+[resnet101] objectnet: matched ID reference with 104 classes (calib n=520, test n=2600)
+[resnet101] objectnet: n=17261, accuracy=0.4809
+[resnet101] imagenet_v2_threshold: n=10000, accuracy=0.7842
+[resnet101] imagenet_v2_top: n=10000, accuracy=0.8273
