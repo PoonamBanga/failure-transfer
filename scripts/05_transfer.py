@@ -45,7 +45,7 @@ from joblib import Parallel, delayed  # noqa: E402
 from ftransfer.cache import load_scores, reference_path  # noqa: E402
 from ftransfer.detectors import SIRC_PAIRS  # noqa: E402
 from ftransfer.metrics import aurc, augrc, bootstrap_failure_auroc, failure_auroc, percentile_ci  # noqa: E402
-from ftransfer.transfer import feature_matrix, fit_and_predict, make_learner  # noqa: E402
+from ftransfer.transfer import feature_matrix, fit_and_predict, make_learner, wrong_score  # noqa: E402
 
 CONF = ["msp", "max_logit", "energy", "entropy", "doctor", "margin"]
 OOD = ["mahalanobis", "knn", "gda"]
@@ -136,7 +136,7 @@ def clean_vs_synth(scores_dir, m, groups, sizes, draws, n_boot, learner, norm):
                     share.setdefault((src, n), []).append(y[idx].mean())
                     model = make_learner(learner, d).fit(x[idx], y[idx])
                     for name in natural:
-                        preds[name][src, tag, n, d] = model.predict_proba(x_test[name])[:, 1]
+                        preds[name][src, tag, n, d] = wrong_score(model, x_test[name])
 
     # per shift: point estimates [draws] and bootstrap samples [n_boot], one entry per method
     point, boot = {}, {}

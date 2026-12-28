@@ -10,7 +10,7 @@ import numpy as np
 from ftransfer.cache import load_scores, save_cache
 from ftransfer.config import expand_datasets
 from ftransfer.data import stratified_splits
-from ftransfer.transfer import percentile_rank, robust_z
+from ftransfer.transfer import make_learner, percentile_rank, robust_z, wrong_score
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -36,6 +36,17 @@ def test_normalisers():
     ref = np.arange(100.0)
     assert robust_z(np.array([49.5]), ref)[0] == 0.0
     assert percentile_rank(np.array([1000.0]), ref)[0] == 1.0
+
+
+def test_learned_scores_are_not_tied_far_from_the_training_data():
+    rng = np.random.RandomState(0)
+    x = rng.randn(500, 2)
+    for kind in ("logreg", "gbm"):
+        assert np.ndim(wrong_score(make_learner(kind).fit(x, (x[:, 0] > 0).astype(int)), x)) == 1
+    model = make_learner("logreg").fit(x, (x[:, 0] + rng.randn(500) > 0).astype(int))
+    far = np.column_stack([np.linspace(100, 200, 50), np.zeros(50)])
+    assert (model.predict_proba(far)[:, 1] == 1).all()  # the probability can't tell them apart
+    assert (np.diff(wrong_score(model, far)) > 0).all()
 
 
 def _fake_cache(path, n, n_classes, shift, seed, subset=None, labels=None, names=None):

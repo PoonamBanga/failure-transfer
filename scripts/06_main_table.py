@@ -43,7 +43,7 @@ from ftransfer.cache import MATCHED_DIR, load_cache, load_scores, reference_path
 from ftransfer.detectors import SIRC_PAIRS, maxlogit_pnorm, msp, temperature_msp  # noqa: E402
 from ftransfer.scoring import restrict_to_classes  # noqa: E402
 from ftransfer.metrics import _tie_groups, _weighted_auroc, aurc, failure_auroc, percentile_ci  # noqa: E402
-from ftransfer.transfer import feature_matrix, make_learner  # noqa: E402
+from ftransfer.transfer import feature_matrix, make_learner, matched_draw, wrong_score  # noqa: E402
 
 CONF = ["msp", "max_logit", "energy", "entropy", "doctor", "margin"]
 ALL = CONF + ["mahalanobis", "knn", "gda"]
@@ -101,7 +101,7 @@ def canary_score(canary, calib_cache, shift_cache, s, ref):
     return canary.score(s.scores["msp"], d, ref.scores["msp"][ok], d_ref[ok])
 
 
-def run_model(scores_dir, cache_dir, id_name, mix_name, m, photos, draws, n_boot, learner, canary_fit=None, test_kind="natural"):
+def run_model(scores_dir, cache_dir, id_name, mix_name, m, photos, draws, n_boot, learner, canary_fit=None, test_kind="natural", save_to=None):
     mdir, cdir = Path(scores_dir) / m, Path(cache_dir) / m
     load = lambda n: (load_scores(mdir / f"{n}.npz"), load_scores(reference_path(mdir, n, "calib")))  # noqa: E731
     shifts = {f.stem: load(f.stem) for f in sorted(mdir.glob("*.npz")) if f.stem not in ("id_calib", "id_test")}
@@ -153,12 +153,8 @@ def run_model(scores_dir, cache_dir, id_name, mix_name, m, photos, draws, n_boot
     fit = lambda x, y: make_learner(learner).fit(x, y.astype(int))  # noqa: E731
     for d in range(draws):
         rng = np.random.RandomState(d)
-        chosen = rng.choice(len(clean), size=photos, replace=False)
-        n_wrong = int(min(y_clean[chosen].sum(), y_mix[chosen].sum()))
-        n_right = int(min((~y_clean[chosen]).sum(), (~y_mix[chosen]).sum()))
+        c_idx, m_idx, n_wrong, n_right = matched_draw(rng, y_clean, y_mix, photos)
         train_n.append((n_wrong + n_right, n_wrong))
-        cut = lambda y: np.concatenate([chosen[y[chosen]][:n_wrong], chosen[~y[chosen]][:n_right]])  # noqa: E731
-        c_idx, m_idx = cut(y_clean), cut(y_mix)  # `chosen` is already in random order
         models = {"C_clean_conf": fit(x_clean[c_idx][:, :n_conf], y_clean[c_idx]),
                   "D_clean_all": fit(x_clean[c_idx], y_clean[c_idx]),
                   "E_corrupted_all": fit(x_mix[m_idx], y_mix[m_idx]),
@@ -167,7 +163,7 @@ def run_model(scores_dir, cache_dir, id_name, mix_name, m, photos, draws, n_boot
         for n in natural:
             for k, model in models.items():
                 x = x_nat[n][:, :n_conf] if k == "C_clean_conf" else x_nat10[n] if "+" in k else x_nat[n]
-                preds[n][k, d] = model.predict_proba(x)[:, 1]
+                preds[n][k, d] = wrong_score(model, x)
             if not main_shifts:
                 continue
             others = [o for o in natural if o != n]  # half from each of the other two shifts
@@ -179,13 +175,17 @@ def run_model(scores_dir, cache_dir, id_name, mix_name, m, photos, draws, n_boot
                     idx = rng.choice(pool, size=k, replace=False)
                     xs.append(x_nat[o][idx])
                     ys.append(np.full(k, lab))
-            preds[n]["F_natural_all", d] = fit(np.vstack(xs), np.concatenate(ys)).predict_proba(x_nat[n])[:, 1]
+            preds[n]["F_natural_all", d] = wrong_score(fit(np.vstack(xs), np.concatenate(ys)), x_nat[n])
 
     methods = ["A_msp", "B_temperature", "B_pnorm", "B_repair", "S_sirc", "N_canary", *trained]
     for j, n in enumerate(natural):
         ok = shifts[n][0].correct
         get = lambda k, d: preds[n][k, d] if k in TRAINED else fixed[n][k]  # noqa: E731
         n_draws = lambda k: draws if k in TRAINED else 1  # noqa: E731
+        if save_to:  # one row per draw, or a single row for the methods without training
+            (Path(save_to) / m).mkdir(parents=True, exist_ok=True)
+            np.savez(Path(save_to) / m / f"{n}.npz", correct=ok, paths=shifts[n][0].paths, kind=test_kind,
+                     **{k: np.stack([get(k, d) for d in range(n_draws(k))]) for k in methods})
         points[n] = {"auroc": {k: np.resize([failure_auroc(get(k, d), ok) for d in range(n_draws(k))], draws) for k in methods},
                      "aurc": {k: np.mean([aurc(get(k, d), ok) for d in range(n_draws(k))]) for k in methods}}
         groups = {(k, d): _tie_groups(get(k, d)) for k in methods for d in range(n_draws(k))}
@@ -234,13 +234,14 @@ def main():
     p.add_argument("--draws", type=int, default=20)
     p.add_argument("--canary-fit", help="fit CANARY on this cached dataset instead (e.g. imagenet_train100)")
     p.add_argument("--test-kind", default="natural", help="test on the shifts with this kind in the config")
+    p.add_argument("--save-to", help="also save every detector's score for every test photo (for 10_gain_split.py)")
     p.add_argument("--learner", choices=["logreg", "gbm"], default="logreg")
     p.add_argument("--bootstrap", type=int, default=1000)
     p.add_argument("--out", default="results/main_table.csv")
     args = p.parse_args()
     models = args.models or sorted(d.name for d in Path(args.scores).iterdir() if (d / "id_calib.npz").exists())
     done = Parallel(n_jobs=min(3, len(models)))(
-        delayed(run_model)(args.scores, args.cache, args.id_dataset, args.corrupted, m, args.photos, args.draws, args.bootstrap, args.learner, args.canary_fit, args.test_kind) for m in models)
+        delayed(run_model)(args.scores, args.cache, args.id_dataset, args.corrupted, m, args.photos, args.draws, args.bootstrap, args.learner, args.canary_fit, args.test_kind, args.save_to) for m in models)
     rows = [r for part in done for r in part]
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)

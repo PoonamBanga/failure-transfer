@@ -51,6 +51,23 @@ def make_learner(kind: str = "logreg", seed: int = 0):
     raise ValueError(kind)
 
 
+def wrong_score(model, x) -> np.ndarray:
+    """How likely the detector thinks each answer is wrong, as log-odds. Not predict_proba: far from the training
+    data the probability rounds to exactly 1.0 for many photos, and photos with equal scores can't be ranked."""
+    return model.decision_function(x)
+
+
+def matched_draw(rng, wrong_clean, wrong_mix, photos: int, pool=None):
+    """One training draw: `photos` photos at random (from `pool`, default all), then the clean and the corrupted
+    version of the draw cut to the same number of wrong and of right answers.
+    Returns (indices for clean, indices for corrupted, n_wrong, n_right)."""
+    chosen = rng.choice(len(wrong_clean) if pool is None else pool, size=photos, replace=False)
+    n_wrong = int(min(wrong_clean[chosen].sum(), wrong_mix[chosen].sum()))
+    n_right = int(min((~wrong_clean[chosen]).sum(), (~wrong_mix[chosen]).sum()))
+    cut = lambda y: np.concatenate([chosen[y[chosen]][:n_wrong], chosen[~y[chosen]][:n_right]])  # noqa: E731
+    return cut(wrong_clean), cut(wrong_mix), n_wrong, n_right  # `chosen` is already in random order
+
+
 def pooled_training_set(blocks: List[np.ndarray], errors: List[np.ndarray], max_per_block: int, seed: int = 0):
     """Stack training shifts, subsampling each to at most max_per_block rows so no single
     large shift dominates the learned detector."""
@@ -85,7 +102,7 @@ def fit_and_predict(train_sets: List[Scores], train_calibs: List[Scores], test_s
     x_test = feature_matrix(test_set, test_calib, detectors, norm)
     best = best_single_detector(train_sets, detectors)
     sfx = f"[{tag}]" if tag else ""
-    out = {f"learned_{learner}{sfx}": model.predict_proba(x_test)[:, 1],
+    out = {f"learned_{learner}{sfx}": wrong_score(model, x_test),
            f"best_single_on_train{sfx}[{best}]": test_set.scores[best]}
     for b in baselines:
         out[b] = test_set.scores[b]
