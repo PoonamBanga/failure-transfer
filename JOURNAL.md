@@ -8,6 +8,8 @@ The README explains how to run things; this file explains how the project got he
 - **Question (locked on 28 Dec 2026):** what does a failure detector gain from seeing shifted images, beyond a simple confidence fix?
 - **Main finding so far:** averaged over the three natural shifts, the detector clearly beats plain confidence (MSP) only on the
   two models trained with torchvision's newer recipe, whose confidence is damaged: +0.033 and +0.020. On the other five it gains 0.003 or less.
+- **The closest rival, CANARY, changes the picture.** It uses clean photos only, yet it matches or beats our detector trained on
+  corrupted photos on average. What corrupted photos add on top is mixed: a gain on Sketch, a loss on ImageNet-V2 for most models.
 - **What the average hides:** on Sketch the detector also helps the healthy ResNets, by up to 0.02. The older-recipe ones lose about as much again on ImageNet-V2.
 - **Weak spots:** ViT's confidence is somewhat damaged too, but the detector gains nothing there. And both damaged models are ResNets from the same recipe.
 - **Rule:** the question does not change again until the paper is drafted. New ideas go under "Parked".
@@ -18,7 +20,8 @@ The README explains how to run things; this file explains how the project got he
 - [x] The ResNet-50 test: the same table on two ResNet-50s trained differently
 - [x] First reading of the result, using the table under "How we will decide"
 - [x] Second case: ResNet-101 in two versions, newer recipe and older recipe
-- [ ] Add an adapted CANARY as a rival method
+- [x] Add an adapted CANARY as a rival method
+- [ ] Update the paper outline so that the CANARY comparison is part of the main story
 - [x] Label about 100 "familiar but wrong" images by hand: wrong label, several objects, or a true model error
 - [ ] Figures, then write the paper
 - [ ] Merge `mac-mps` into `main`
@@ -170,6 +173,40 @@ All seven models, most damaged first (`results/confidence_damage.csv`):
 - **For the newer ResNet-101,** a detector trained only on clean photos gives about 76% of the gain (74% for ResNet-50). The simple repair gives 43% (60% for ResNet-50).
 - **A repair chosen on clean photos can backfire.** On the older ResNet-101 it looked harmless on clean photos (+0.0004) but cost 0.014 on the natural shifts.
 - **Limit:** seven models is a small number, and several are related, so we describe the pattern and don't claim a law.
+
+**10. CANARY, the closest rival.** CANARY (arXiv 2610.33063) mixes MSP with one distance: how far an image is from photos of the
+class the model *predicted*, after removing the main directions of variation. It needs clean photos only and trains nothing.
+
+Decided before seeing its results, because the paper needs more photos than we have or leaves the detail open:
+- It uses the 100th nearest photo of a class; we have 20 per class. We choose k on clean photos, as for our kNN score.
+- We choose the mixing weight on the clean calib photos, and use a "+1" correction so a percentile is never 0.
+- There was no official code to compare with. Our weights came out close to the paper's for the two models we share: 0.80 for ViT
+  (paper 0.80) and 0.90 for A1 (paper 0.95).
+
+Failure AUROC, average of the three natural shifts:
+
+| Model | MSP | E. Our detector, corrupted photos | **N. CANARY, clean photos only** | E+. Our detector with CANARY's distance added | E+ minus CANARY |
+|---|---|---|---|---|---|
+| ResNet-50 (newer recipe) | 0.816 | 0.849 | **0.853** | 0.857 | +0.005 (0.003 to 0.006) |
+| ResNet-101 (newer recipe) | 0.843 | 0.862 | **0.866** | 0.865 | -0.000 (-0.002 to 0.002) |
+| ViT-B/16 | 0.852 | 0.853 | **0.859** | 0.853 | -0.006 (-0.010 to -0.003) |
+| ResNet-50 A1 | 0.861 | 0.863 | **0.866** | 0.865 | -0.001 (-0.003 to 0.000) |
+| CLIP B/32 | 0.820 | 0.821 | **0.821** | 0.824 | +0.003 (0.002 to 0.004) |
+| ResNet-50 plain | 0.843 | 0.845 | **0.848** | 0.851 | +0.003 (0.000 to 0.005) |
+| ResNet-101 plain | 0.845 | 0.847 | **0.854** | 0.853 | -0.002 (-0.004 to -0.000) |
+
+- **CANARY beats our detector E on six of seven models** and ties on CLIP, without seeing a shifted photo. It also beats MSP on those six.
+  So "MSP is hard to beat" is no longer true for us in general; it was true for the methods we had tried before.
+- **Was the comparison fair?** CANARY's distance is information our detector never had. So, after seeing the result, we gave our
+  detector that distance as a tenth score (E+). On average it then roughly ties with CANARY: ahead on three models, behind on two, no clear difference on two.
+- **The average hides opposite effects.** Compared with CANARY, E+ is better on Sketch for six of seven models (by 0.003 to 0.029), but
+  worse on ImageNet-V2 for four (by 0.003 to 0.021) and on ImageNet-R for four (by 0.005 to 0.014). On V2 it is better only for the two damaged models.
+- **CANARY also gains most on the damaged models** (+0.037 and +0.023 over MSP, against 0.010 or less elsewhere), which fits our main finding.
+- **The small fitting set is not the reason for any of this.** With 100 photos per class instead of 20, CANARY's average gain changed by less than 0.001 on the three models we could check.
+- **Check:** distances recalculated separately in PyTorch agree to within 0.0005%.
+
+**What this means for the paper.** The answer to our question gets sharper: on average, seeing corrupted photos adds little that a good
+clean-photo method doesn't already give. It helps when the test images look very different (Sketch) and costs something when they look normal (V2).
 
 ## Parked
 

@@ -18,7 +18,7 @@ shifts it has never seen.
 
 ## Status
 
-- [x] Full pipeline written; unit tests pass on CPU (34 tests, incl. a synthetic end-to-end run)
+- [x] Full pipeline written; unit tests pass on CPU (39 tests, incl. a synthetic end-to-end run)
 - [x] Kaggle datasets chosen and checked (see [Data you need on Kaggle](#data-you-need-on-kaggle))
 - [x] Step 1 runs on an Apple-silicon Mac (MPS) as well as CUDA; Mac is now the main route
 - [x] Smoke test on the Mac (dataset check, corruption check, fp16 vs fp32 check, 512-image extraction)
@@ -30,6 +30,7 @@ shifts it has never seen.
 - [x] Clean vs synthetic training images for the learned detector, equal sizes (`--protocol clean_vs_synth`)
 - [x] Main table, rows A to F, on seven models (`scripts/run_main_table.sh`)
 - [x] How damaged each model's confidence is, next to what the detector gains (`scripts/09_confidence_damage.py`)
+- [x] The closest rival, CANARY, adapted to our fitting set (`ftransfer/canary.py`, rows N, D+ and E+ of the main table)
 - [x] Hand labels for 102 "familiar but wrong" images (`scripts/07_label_sheet.py`, `scripts/08_read_labels.py`)
 - [ ] RQ4 (optional), figures, paper
 
@@ -47,7 +48,7 @@ The numbers are in `results/` (`benchmark.csv`, `transfer_loso.csv`, `transfer_s
 03_benchmark.py CPU           RQ1 table
 04_quadrants.py CPU           RQ2 counts, cross-model overlap, example image lists
 05_transfer.py  CPU           RQ3 leave-one-shift-out, synthetic->natural, clean vs synthetic training, cross-model
-06_main_table.py CPU          main table: MSP, simple repairs, SIRC, detectors trained on clean / corrupted / natural shifts
+06_main_table.py CPU          main table: MSP, simple repairs, SIRC, CANARY, detectors trained on clean / corrupted / natural shifts
 07_label_sheet.py CPU         page for labelling "familiar but wrong" images by hand
 08_read_labels.py CPU         turn the hand labels into results/hand_labels.csv
 09_confidence_damage.py CPU   how damaged each model's confidence is -> results/confidence_damage.csv
@@ -58,7 +59,7 @@ Steps 2–5 run on the CPU:
 
 ```bash
 cd ~/research/failure-transfer
-../.venv/bin/pytest -q                       # 34 tests, including a synthetic end-to-end run
+../.venv/bin/pytest -q                       # 39 tests, including a synthetic end-to-end run
 ../.venv/bin/python scripts/02_score.py --config configs/experiment.json --family imagenet
 ../.venv/bin/python scripts/03_benchmark.py --bootstrap 1000
 ../.venv/bin/python scripts/04_quadrants.py
@@ -169,6 +170,10 @@ saved in each cache file's `meta`).
 14. **Two ResNet-101s as a second case:** `resnet101` (`resnet101.tv2_in1k`, torchvision's newer recipe, like the main
    ResNet-50) and `resnet101_plain` (`resnet101.tv_in1k`, the older recipe). What we expected was written in
    [JOURNAL.md](JOURNAL.md) before running them.
+15. **CANARY as a rival, adapted:** the paper's k = 100 needs more photos per class than we have, so k and the mixing weight are
+   chosen on the clean calib photos; `ftransfer/canary.py` lists every change. D+ and E+ are D and E with CANARY's distance as a
+   tenth score, so that both sides have the same information. The check with 100 photos per class is in
+   `results/100-training-photos-per-class/canary.csv` (`06_main_table.py --canary-fit imagenet_train100`).
 
 ## Data you need on Kaggle
 

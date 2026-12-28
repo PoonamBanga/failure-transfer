@@ -146,6 +146,8 @@ def test_main_table_matches_training_sets(tmp_path):
     assert {k[0] for k in rows} == {"nat_a", "nat_b", "nat_sub", "natural_mean"}
     val = lambda row: float(rows["natural_mean", row]["failure_auroc"])  # noqa: E731
     assert np.isclose(val("E-D"), val("E_corrupted_all") - val("D_clean_all"))
+    assert np.isclose(val("E+-N"), val("E+_corrupted") - val("N_canary"))  # CANARY and the detectors that use its distance
+    assert 0.5 < val("N_canary") <= 1
     assert 0 < float(rows["nat_a", "D_clean_all"]["train_wrong"]) < float(rows["nat_a", "D_clean_all"]["train_images"]) <= 200
     # the matched set must stay out of the benchmark and the transfer protocols
     assert not (tmp_path / "scores" / "toy" / "mix.npz").exists()
