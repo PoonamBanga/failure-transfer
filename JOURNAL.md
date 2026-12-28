@@ -11,7 +11,10 @@ The README explains how to run things; this file explains how the project got he
 - **The closest rival, CANARY, changes the picture.** It uses clean photos only, yet it matches or beats our detector trained on
   corrupted photos on average. What corrupted photos add on top is mixed: a gain on Sketch, a loss on ImageNet-V2 for most models.
 - **What the average hides:** on Sketch the detector also helps the healthy ResNets, by up to 0.02. The older-recipe ones lose about as much again on ImageNet-V2.
-- **Weak spots:** ViT's confidence is somewhat damaged too, but the detector gains nothing there. And both damaged models are ResNets from the same recipe.
+- **How sure are we?** Counting each model and test set separately (21 cases) and correcting for asking 21 times, corrupted photos clearly
+  help in 9, all on ImageNet-R or Sketch, and clearly hurt in 3, all on ImageNet-V2 (section 15).
+- **Weak spots:** ViT's confidence is somewhat damaged too, but the detector gains almost nothing there, and corrupted photos slightly hurt it. Both
+  damaged ResNets come from the same recipe.
 - **Rule:** the question does not change again until the paper is drafted. New ideas go under "Parked".
 
 ## Next steps
@@ -22,6 +25,8 @@ The README explains how to run things; this file explains how the project got he
 - [x] Second case: ResNet-101 in two versions, newer recipe and older recipe
 - [x] Add an adapted CANARY as a rival method
 - [ ] Test the strong-versus-mild pattern on three new sets (section 11; prediction written first)
+- [x] Split the gain in three, stricter statistics, more measures, unseen kinds of damage, which scores matter (section 15)
+- [ ] Look for near-copies between training and test photos
 - [ ] Update the paper outline so that the CANARY comparison is part of the main story
 - [x] Label about 100 "familiar but wrong" images by hand: wrong label, several objects, or a true model error
 - [ ] Figures, then write the paper
@@ -96,6 +101,8 @@ Written down before seeing the ResNet-50 results, so we can't bend the story to 
 | F. Other natural shifts, all scores | 0.835 | 0.858 | 0.831 | 0.847 | 0.811 |
 | **Total gain, E minus A** | **+0.033** | +0.002 | +0.002 | +0.001 | +0.001 |
 
+(Corrected later: a ranking bug made ViT's rows C, D and F too low. The right values are 0.857, 0.857 and 0.850. See section 14.)
+
 - **The gain shrinks on the ResNet-50 without label smoothing**, from +0.033 to +0.002. That is the first outcome in our table: detectors mostly repair damaged confidence.
 - **But label smoothing alone is not the cause.** The A1 model used the same label smoothing (0.1), and its confidence is fine. One clear difference is the loss: A1 used binary cross-entropy, the damaged model used ordinary cross-entropy. The recipes differ in other ways too, so we can't name the cause yet.
 - **For the damaged model,** a simple repair gives about 60% of the gain. Seeing corrupted photos instead of clean ones adds +0.008.
@@ -155,6 +162,8 @@ clearly damaged and gains about seven times as much as the older one.
 | E. Corrupted photos, all scores | 0.862 | 0.847 |
 | F. Other natural shifts, all scores | 0.854 | 0.838 |
 
+(Corrected later, section 14: row C is 0.855.)
+
 All seven models, most damaged first (`results/confidence_damage.csv`):
 
 | Model | Damage | Gain, average | Gain on V2 | Gain on R | Gain on Sketch |
@@ -171,7 +180,7 @@ All seven models, most damaged first (`results/confidence_damage.csv`):
 - **Correction to section 6.** Saying the healthy models gain nothing is true only on average. On Sketch the plain ResNets gain about
   0.02, and seeing corrupted photos is what brings it. The paper must show each shift, not only the average.
 - **ViT doesn't fit neatly.** It has some damage but no gain, so damage alone doesn't guarantee a gain.
-- **For the newer ResNet-101,** a detector trained only on clean photos gives about 76% of the gain (74% for ResNet-50). The simple repair gives 43% (60% for ResNet-50).
+- **For the newer ResNet-101,** a detector trained only on clean photos gives about 76% of the gain (80% after the fix in section 14; 74% for ResNet-50). The simple repair gives 43% (60% for ResNet-50).
 - **A repair chosen on clean photos can backfire.** On the older ResNet-101 it looked harmless on clean photos (+0.0004) but cost 0.014 on the natural shifts.
 - **Limit:** seven models is a small number, and several are related, so we describe the pattern and don't claim a law.
 
@@ -254,6 +263,61 @@ Synthetic Corruptions Understate Class-Wise Conformal Failures (2612.05740). The
 conformal prediction for segmentation. Not finding a paper doesn't prove there is none, so we never write "first".
 - **One finding is not ours to claim.** The CANARY paper already reports that its gain is larger when plain confidence is weaker. That
   overlaps with our "damaged confidence" result, so the main claim must be the clean-versus-corrupted comparison.
+
+**13. A second outside review, and what we took from it.** The full list, in the order we do it:
+- *Must do:* finish the new-photo test; split the gain into simple repair, learning from clean photos and seeing corrupted photos; correct for asking the
+  same question many times; say which differences are too small to matter; check the result on other measures; explain that our "simple repair" changes
+  the order of the photos and not only the probabilities; look for leaks between training and test photos; claim less where others were first.
+- *Should do:* test on kinds of damage the detector never saw; check which scores it relies on; look up how the ViT was trained; ask a professor for feedback.
+- *Nice to have:* a second person labels the same 102 images; one script per figure.
+- *Not doing:* a full matrix of corruptions, five more models, 300 to 500 more labels. They cost a lot and don't change the answer.
+- *Where we disagreed:* the review suggested ImageNet-A instead of ObjectNet. Its photos were picked because an older ResNet-50 gets them wrong, so we kept ObjectNet.
+
+**14. A bug in our own detector scores, found and fixed.** The trained detectors gave a probability between 0 and 1. For the ViT on ImageNet-R it
+rounded to exactly 1.0 for 42% of the photos, and photos with equal scores can't be ranked. Training on clean photos therefore looked worse than it is.
+- **How we found it:** two measures disagreed. AUGRC changed far more than the failure AUROC allows.
+- **Fix:** rank by the detector's score before it becomes a probability. A test now covers this.
+- **Effect:** for the ViT on ImageNet-R, seeing corrupted photos adds +0.002 instead of +0.027, so its average goes from +0.005 to -0.004. For ResNet-101 on
+  ImageNet-R it is +0.0014 instead of +0.0030. Nothing else changes by more than 0.001. All tables were rerun.
+- **Timing:** fixed after the prediction in section 11 was written, but before any result on the new photos existed.
+- **Second catch:** our older leave-one-out script would have trained on ObjectNet once it was scored, which its authors forbid. It now skips the new sets, with a test.
+
+**15. Where the gain comes from, with stricter statistics** (`results/gain_split.csv`, `scripts/10_gain_split.py`). Failure AUROC, average of the three natural shifts:
+
+| Model | Simple repair (B-A) | Learning from clean photos (D-B) | Seeing corrupted photos (E-D) |
+|---|---|---|---|
+| ResNet-50 (newer recipe) | +0.021 | +0.005 | +0.008 |
+| ResNet-101 (newer recipe) | +0.008 | +0.007 | +0.004 |
+| ViT-B/16 | +0.001 | +0.004 | -0.004 |
+| ResNet-50 A1 | -0.004 | +0.001 | +0.005 |
+| CLIP B/32 | +0.000 | +0.001 | -0.000 |
+| ResNet-50 plain | -0.002 | -0.002 | +0.007 |
+| ResNet-101 plain | -0.014 | +0.007 | +0.010 |
+
+Seeing corrupted photos (E-D) on each set. * = still clear after correcting for 21 comparisons (Holm, 10,000 resamples):
+
+| Model | ImageNet-V2 (mild) | ImageNet-R (strong) | Sketch (strong) |
+|---|---|---|---|
+| ResNet-50 (newer recipe) | -0.001 | +0.006 | +0.019* |
+| ResNet-101 (newer recipe) | -0.003 | +0.001* | +0.014* |
+| ViT-B/16 | -0.009* | +0.002 | -0.004 |
+| ResNet-50 A1 | +0.000 | +0.006* | +0.009* |
+| CLIP B/32 | -0.001 | -0.000 | +0.001 |
+| ResNet-50 plain | -0.011* | +0.014* | +0.017* |
+| ResNet-101 plain | -0.010* | +0.022* | +0.018* |
+
+- **The pattern survives:** 9 clear gains, all on the strong shifts; 3 clear losses, all on the mild one. It does not hold for the ViT or CLIP.
+- **Too small to matter?** We call a difference negligible if its whole 95% range is within 0.01. That is true in 9 of the 21 cases. We chose 0.01 after seeing the main table, and the paper must say so.
+- **Other measures:** AURC and AUGRC agree with it: both clearly improve on Sketch for the same five ResNets, and clearly worsen on V2 for five models (AURC) and three (AUGRC).
+  If the detector may refuse 20% of the answers, the errors that remain fall clearly on Sketch for three models, by 0.3 points at most, and rise for the ViT. On V2 nothing clear changes. So the practical effect is small.
+- **The simple repair makes ImageNet-R worse on all seven models,** although it was chosen because it helps on clean photos. "Repair" here means the
+  version with the best ranking on clean photos. It changes the order of the photos, not only the probabilities.
+- **Unseen kinds of damage** (`results/heldout_corruptions.csv`): we trained without one group of corruptions (noise, blur, weather or digital) and tested on
+  that group, with other photos. Corrupted training clearly helped in 16 of 28 cases and never clearly hurt. So our way of training works. CLIP gains nothing here either.
+- **Which scores matter** (`results/which_scores.csv`): after corrupted training the detector gives the unfamiliarity scores more weight, on six of seven models. They add 0.006 to 0.014 on Sketch
+  for those six, and little on V2 and ImageNet-R. But the confidence scores alone already show most of the pattern.
+- **Why is the ViT's confidence somewhat damaged?** Its model page doesn't say how it was trained. A recipe its author shared uses label smoothing, mixup and CutMix, as the damaged
+  ResNets do. That is a likely reason, not a proven one.
 
 ## Parked
 
