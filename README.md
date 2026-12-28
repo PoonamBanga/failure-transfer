@@ -41,7 +41,8 @@ and [report/NEXT_TASKS.md](report/NEXT_TASKS.md) the open checks.
 - [x] Prediction written first, then tested on ObjectNet and two more ImageNet-V2 sets (`scripts/run_new_shifts.sh`): one part failed, one held
 - [x] Gain split in three with stricter statistics, unseen corruptions, score importance, near-copies (steps 10–12)
 - [x] Paper outline and four figures (`report/`, `scripts/13_figures.py`)
-- [ ] Compare our CANARY with the published numbers, finish the literature search (`report/NEXT_TASKS.md`)
+- [x] Literature search (`report/LITERATURE.md`)
+- [ ] Compare our CANARY with the published numbers (`report/NEXT_TASKS.md`)
 - [ ] Paper
 
 ## Results

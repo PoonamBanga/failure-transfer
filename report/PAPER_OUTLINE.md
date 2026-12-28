@@ -23,8 +23,8 @@ settings, and hurts on normal photos; a good method that uses only clean photos 
 
 **We don't claim:**
 - that the other five models gain *nothing*. For ResNet-50 A1 and ResNet-101 plain the gain is tiny (0.002 and 0.003), but its range excludes zero.
-- to be first. We found no paper with this comparison, but the search was short.
-- that gains are larger when confidence is weaker. CANARY's authors already report that. Claim 3 supports it and cites them.
+- to be first. We found no paper with this exact comparison, but ShiftProbe comes close and we have only seen its abstract.
+- that gains are larger when confidence is weaker. CANARY's authors already report that, and Kalita & Singh see a related pattern. Claim 3 supports them and cites both.
 - that label smoothing causes the damage. ResNet-50 A1 also used it and is fine.
 - a general law. Seven models, several of them related.
 - that corrupted photos help on "strong shifts". That was our prediction, and it failed.
@@ -37,12 +37,15 @@ settings, and hurts on normal photos; a good method that uses only clean photos 
 - End with claims 1 to 4, including the failed prediction.
 
 ## 2. Related work (about ¾ page)
-Read each paper yourself before citing it.
-- **OOD scores as failure detectors:** Jaeger et al. (2211.15259), Xia & Bouganis (2022), Guérin et al. (2023), Averly & Chao (2023), ImageNet-OOD (2024)
-- **Fixing confidence:** Cattelan & Silva; Xia et al. on label smoothing
+Read each paper yourself before citing it. Notes, sections and numbers are in `report/LITERATURE.md`.
+- **OOD scores as failure detectors:** Jaeger et al. (2211.15259): no tested method beats plain confidence overall, and trained detectors such as ConfidNet don't carry over to corruptions or sub-class shifts. Also Xia & Bouganis (2022), Guérin et al. (2023), Averly & Chao (2023), ImageNet-OOD (2024)
+- **Fixing confidence:** Cattelan & Silva (2305.15508); Xia et al. on label smoothing (2403.14715)
 - **Closest rival:** CANARY (2610.33063)
+- **Closest to our question:** ShiftProbe (SSRN 7552640) trains an error detector on ImageNet-C and tests it on ImageNet-R and Sketch. Kalita & Singh (2610.36640) fit a detector on clean and on corrupted data, but test only on CIFAR-10-C. **Read ShiftProbe in full before writing this section**
+- **The same idea for calibration:** Tomani et al. (2012.10988) and Salvador et al. (2106.03762) tune on perturbed photos and test on natural shifts, but they measure calibration error, not ranking
+- **The same idea for text:** Kamath et al. (2006.09462): a calibrator that has seen another shifted dataset does better on unseen shifted questions
 - **Failure detection under shift:** Know When to Abstain (2505.15008), Selective Classification Under Distribution Shifts (2405.05160)
-- **What corruptions teach about real shifts:** Laugros et al. (2107.12052), Synthetic Corruptions Understate Class-Wise Conformal Failures (2612.05740)
+- **What corruptions teach about real shifts:** Laugros et al. (2107.12052), Vegur & Bhasme (2612.05740)
 - **Measures:** Traub et al. (2024, AUGRC)
 
 ## 3. Setup (about 1½ pages)
@@ -91,7 +94,7 @@ Read each paper yourself before citing it.
 - Only two sets of art and drawings, and they are the only place where the help is consistent.
 - CANARY is our own version, with 20 photos per class. There was no official code to compare with. The check against the published numbers is still open (`report/NEXT_TASKS.md`).
 - On ImageNet-R and ObjectNet we let the models choose only among the classes in the set. Other papers may not, so our numbers there are not directly comparable with theirs.
-- On ImageNet-V2, the model's answer was acceptable in 17 of the 34 "mistakes" we labelled by hand. One labeller, 102 images.
+- On ImageNet-V2, the model's answer was acceptable in 17 of the 34 "mistakes" we labelled by hand. One labeller, 102 images. Another study finds a wrong label in 27% of the V2 images that a ResNet-50 gets wrong (Guo, 2611.19044).
 - A bug in how scores were ranked was found and fixed after the prediction was written, but before any result on the new sets.
 - The main pattern was first noticed after looking at the results. That is why section 4.3 exists.
 

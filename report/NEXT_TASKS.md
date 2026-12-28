@@ -1,4 +1,4 @@
-# Two open tasks: check CANARY, finish the literature search
+# Two tasks: check CANARY (open), finish the literature search (done)
 
 This file explains the project and both tasks from the start, so that a person or an AI assistant who has never seen the repo can do them.
 Task A needs the saved model outputs in `cache/`, which are not on GitHub. Run it in the project folder on the Mac. Task B can be done anywhere.
@@ -116,6 +116,8 @@ The direction agrees with the paper. The size is not a fair comparison yet.
 ---
 
 ## Task B. Has someone done this already?
+
+**Done on 28 and 29 December 2026. The answer is in `report/LITERATURE.md`.** One thing is left: read ShiftProbe (SSRN 7552640) in full.
 
 ### What is unknown
 We searched once, on 28 December 2026, and found no paper that does what we do. Five close papers were read only in part. That is too little to rely on.

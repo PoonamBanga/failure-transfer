@@ -33,7 +33,8 @@ The README explains how to run things; this file explains how the project got he
 - [x] Label about 100 "familiar but wrong" images by hand: wrong label, several objects, or a true model error
 - [x] Four figures (`scripts/13_figures.py`, section 18)
 - [ ] Compare our CANARY with the published numbers (`report/NEXT_TASKS.md`, task A)
-- [ ] Finish the literature search (`report/NEXT_TASKS.md`, task B)
+- [x] Literature search (`report/LITERATURE.md`, section 20)
+- [ ] Read ShiftProbe in full: does it also train on clean photos?
 - [ ] Show Figure 1 to a professor and ask for feedback
 - [ ] Write the paper, starting with the results section
 - [x] Merge `mac-mps` into `main`
@@ -374,6 +375,14 @@ a proper literature search, a second person for the hand labels, and a professor
 - **Why our numbers differ from the CANARY paper.** For ResNet-50 A1 on ImageNet-R they report 0.824 for plain confidence and we report 0.877. The likely reason: we let the model
   choose among the 200 classes of ImageNet-R only. With all 1,000 classes we get 0.816, close to theirs. The paper doesn't state its rule, so this is our reading.
 - **It doesn't change our comparisons,** because every method in our tables follows the same rule.
+
+**20. The literature search** (`report/LITERATURE.md`). The deciding question was: has anyone trained the same failure detector on clean and on corrupted photos and compared the two on natural shifts?
+- **We found no paper that does exactly this.** The search had two rounds, and the key numbers were checked in the papers themselves.
+- **Two come close.** ShiftProbe trains an error detector on ImageNet-C and tests it on ImageNet-R and Sketch, but we could only read its abstract, which doesn't mention a detector trained on clean photos.
+  Kalita & Singh use clean and corrupted training data, but test only on corrupted CIFAR-10.
+- **The idea exists for calibration and for text.** Those papers measure something else, and we cite them.
+- **A reviewer's claim, now checked:** Jaeger et al. do show that trained detectors such as ConfidNet don't carry over to corruptions and sub-class shifts. They were trained on clean data, and not tested on our ImageNet shifts.
+- **Still open:** if ShiftProbe did compare with a clean-trained detector, we have to change how we present our work.
 
 **The main sentence for the paper now:** training a failure detector on corrupted photos helps on art and drawings, does little on ordinary photos in unusual settings, and
 hurts on normal photos; a good method that uses only clean photos matches or beats it on average.
