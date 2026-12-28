@@ -1,7 +1,8 @@
 import numpy as np
 import pytest
 
-from ftransfer.metrics import aurc, augrc, e_aurc, failure_auroc, fpr_at_95_tpr, ood_auroc, optimal_aurc
+from ftransfer.metrics import (Ranked, augrc, aurc, bootstrap_p, e_aurc, error_at_coverage, failure_auroc, fpr_at_95_tpr, holm,
+                               ood_auroc, optimal_aurc)
 
 
 def _data(n=1000, err_rate=0.3, seed=0):
@@ -70,3 +71,19 @@ def test_bootstrap_is_paired_and_centred():
     boot = bootstrap_failure_auroc({"a": u, "same": u.copy()}, correct, n_boot=200)
     assert np.allclose(boot["a"], boot["same"])  # same resamples for every score
     assert abs(np.median(boot["a"]) - failure_auroc(u, correct)) < 0.01
+
+
+def test_ranked_metrics_match_the_plain_ones_on_a_resample():
+    rng = np.random.RandomState(0)
+    u, ok = rng.randint(0, 40, 300) / 40, rng.rand(300) < 0.7  # with many ties
+    idx = rng.randint(0, 300, 300)
+    got = Ranked(u, ok).metrics(np.bincount(idx, minlength=300).astype(float))
+    want = [f(u[idx], ok[idx]) for f in (failure_auroc, aurc, augrc, error_at_coverage)]
+    assert np.allclose(got, want)
+
+
+def test_error_at_coverage_and_holm():
+    assert error_at_coverage([1, 2, 3, 4, 5], [True, False, True, True, False]) == 0.25
+    assert np.allclose(holm([0.01, 0.04, 0.03]), [0.03, 0.06, 0.06])
+    assert bootstrap_p(np.r_[-np.ones(50), np.ones(50)]) == 1.0
+    assert np.isclose(bootstrap_p(np.ones(999)), 0.002)

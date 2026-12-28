@@ -138,6 +138,56 @@ def percentile_ci(values, alpha: float = 0.05):
     return float(np.quantile(v, alpha / 2)), float(np.quantile(v, 1 - alpha / 2))
 
 
+def error_at_coverage(uncertainty, correct, coverage: float = 0.8) -> float:
+    """Error rate among the most confident `coverage` of the inputs. Lower is better."""
+    _, cum_n, cum_err, _ = _risk_coverage(uncertainty, correct)
+    i = np.searchsorted(cum_n, coverage * len(correct) - 1e-9)
+    return float(cum_err[i] / cum_n[i])
+
+
+class Ranked:
+    """A score sorted once, so that all metrics on a bootstrap resample (one weight per image) cost O(n)."""
+
+    def __init__(self, uncertainty, correct):
+        u = np.asarray(uncertainty, dtype=np.float64)
+        self.order = np.argsort(u, kind="stable")
+        us = u[self.order]
+        self.ends = np.r_[np.nonzero(us[1:] != us[:-1])[0], len(u) - 1]
+        self.err = (~np.asarray(correct, dtype=bool))[self.order].astype(np.float64)
+
+    def metrics(self, w, coverage: float = 0.8) -> np.ndarray:
+        """failure AUROC, AURC, AUGRC and error rate at `coverage`, in the order of RANKED_METRICS."""
+        w = w[self.order]
+        cum_n, cum_err = np.cumsum(w)[self.ends], np.cumsum(w * self.err)[self.ends]
+        n, n_err = cum_n[-1], cum_err[-1]
+        d_n, d_err = np.diff(cum_n, prepend=0.0), np.diff(cum_err, prepend=0.0)
+        right = cum_n - cum_err
+        d_right = d_n - d_err
+        auroc = (d_err * (right - 0.5 * d_right)).sum() / (n_err * (n - n_err))
+        i = np.searchsorted(cum_n, coverage * n - 1e-9)
+        return np.array([auroc, (d_n * cum_err / np.maximum(cum_n, 1.0)).sum() / n, (d_n * cum_err).sum() / n**2,
+                         cum_err[i] / cum_n[i]])
+
+
+RANKED_METRICS = ("failure_auroc", "aurc", "augrc", "error_at_80")
+
+
+def bootstrap_p(differences) -> float:
+    """Two-sided p-value for "no difference" from bootstrap differences (never below 2 / (resamples + 1))."""
+    d = np.asarray(differences)
+    return float(min(1.0, 2 * (1 + min((d <= 0).sum(), (d >= 0).sum())) / (len(d) + 1)))
+
+
+def holm(p_values) -> np.ndarray:
+    """Holm's correction for testing many things at once."""
+    p = np.asarray(p_values, dtype=np.float64)
+    order = np.argsort(p)
+    stepped = np.maximum.accumulate(p[order] * (len(p) - np.arange(len(p))))
+    out = np.empty(len(p))
+    out[order] = np.minimum(stepped, 1.0)
+    return out
+
+
 FAILURE_METRICS = {
     "failure_auroc": failure_auroc,
     "aurc": aurc,
