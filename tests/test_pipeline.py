@@ -153,7 +153,8 @@ def test_main_table_matches_training_sets(tmp_path):
                  ["06_main_table.py", "--id-dataset", "idset", "--corrupted", "mix", "--photos", "200", "--draws", "3", "--bootstrap", "30"],
                  ["02_score.py", "--config", "cfg.json", "--family", "toy", "--shifts", "new"],
                  ["06_main_table.py", "--id-dataset", "idset", "--corrupted", "mix", "--photos", "200", "--draws", "3", "--bootstrap", "30",
-                  "--test-kind", "new_natural", "--out", "results/new.csv"]):
+                  "--test-kind", "new_natural", "--out", "results/new.csv"],
+                 ["05_transfer.py", "--protocol", "loso", "--groups", "conf=msp,entropy", "--out", "results/loso.csv"]):
         r = subprocess.run([sys.executable, str(ROOT / "scripts" / args[0]), *args[1:]], cwd=tmp_path, capture_output=True, text=True)
         assert r.returncode == 0, r.stderr
     with open(tmp_path / "results" / "main_table.csv") as fh:
@@ -169,5 +170,8 @@ def test_main_table_matches_training_sets(tmp_path):
         new = {(r["heldout"], r["row"]): r for r in csv.DictReader(fh)}
     assert {k[0] for k in new} == {"new"} and not any("F" in k[1] for k in new)
     assert new["new", "D_clean_all"]["train_wrong"] == rows["nat_a", "D_clean_all"]["train_wrong"]
+    # nothing may train on the new sets (ObjectNet forbids it)
+    with open(tmp_path / "results" / "loso.csv") as fh:
+        assert {r["heldout"] for r in csv.DictReader(fh)} == {"nat_a", "nat_b", "nat_sub"}
     # the matched set must stay out of the benchmark and the transfer protocols
     assert not (tmp_path / "scores" / "toy" / "mix.npz").exists()
