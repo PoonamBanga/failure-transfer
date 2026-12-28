@@ -18,7 +18,7 @@ shifts it has never seen.
 
 ## Status
 
-- [x] Full pipeline written; unit tests pass on CPU (33 tests, incl. a synthetic end-to-end run)
+- [x] Full pipeline written; unit tests pass on CPU (34 tests, incl. a synthetic end-to-end run)
 - [x] Kaggle datasets chosen and checked (see [Data you need on Kaggle](#data-you-need-on-kaggle))
 - [x] Step 1 runs on an Apple-silicon Mac (MPS) as well as CUDA; Mac is now the main route
 - [x] Smoke test on the Mac (dataset check, corruption check, fp16 vs fp32 check, 512-image extraction)
@@ -29,7 +29,7 @@ shifts it has never seen.
   results in `results/100-training-photos-per-class/` and `results/20-training-photos-per-class/`)
 - [x] Clean vs synthetic training images for the learned detector, equal sizes (`--protocol clean_vs_synth`)
 - [x] Main table, rows A to F, on five models (`scripts/run_main_table.sh`)
-- [ ] Hand labels for about 100 "familiar but wrong" images (`scripts/07_label_sheet.py`)
+- [x] Hand labels for 102 "familiar but wrong" images (`scripts/07_label_sheet.py`, `scripts/08_read_labels.py`)
 - [ ] RQ4 (optional), figures, paper
 
 ## Results
@@ -48,6 +48,7 @@ The numbers are in `results/` (`benchmark.csv`, `transfer_loso.csv`, `transfer_s
 05_transfer.py  CPU           RQ3 leave-one-shift-out, synthetic->natural, clean vs synthetic training, cross-model
 06_main_table.py CPU          main table: MSP, simple repairs, SIRC, detectors trained on clean / corrupted / natural shifts
 07_label_sheet.py CPU         page for labelling "familiar but wrong" images by hand
+08_read_labels.py CPU         turn the hand labels into results/hand_labels.csv
 ```
 
 Only step 1 needs a GPU, and an Apple-silicon Mac is enough (see [Running step 1 on a Mac](#running-step-1-on-a-mac)).
@@ -55,7 +56,7 @@ Steps 2–5 run on the CPU:
 
 ```bash
 cd ~/research/failure-transfer
-../.venv/bin/pytest -q                       # 33 tests, including a synthetic end-to-end run
+../.venv/bin/pytest -q                       # 34 tests, including a synthetic end-to-end run
 ../.venv/bin/python scripts/02_score.py --config configs/experiment.json --family imagenet
 ../.venv/bin/python scripts/03_benchmark.py --bootstrap 1000
 ../.venv/bin/python scripts/04_quadrants.py

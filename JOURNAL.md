@@ -17,7 +17,7 @@ The README explains how to run things; this file explains how the project got he
 - [x] First reading of the result, using the table under "How we will decide"
 - [ ] Second case: ResNet-101 in two versions, newer recipe and older recipe
 - [ ] Add an adapted CANARY as a rival method
-- [ ] Label about 100 "familiar but wrong" images by hand: wrong label, several objects, or a true model error
+- [x] Label about 100 "familiar but wrong" images by hand: wrong label, several objects, or a true model error
 - [ ] Figures, then write the paper
 - [ ] Merge `mac-mps` into `main`
 
@@ -109,6 +109,26 @@ Our prediction, written down before running it:
 
 If both rows hold, the claim stands on two cases. If the newer version shows damage but no gain, or a gain without
 damage, the claim is wrong or incomplete and we say so.
+
+**8. What are the "familiar but wrong" images?** (`results/hand_labels.csv`) We labelled 102 images by hand that the
+original ResNet-50 got wrong although they looked familiar (Mahalanobis), 34 from each natural shift. The page showed two
+names, A and B, without saying which one was the dataset's label.
+
+| | ImageNet-V2 | ImageNet-R | Sketch | All |
+|---|---|---|---|---|
+| True model error (only the dataset's label fits) | 12 | 31 | 24 | 67 |
+| Both names fit | 13 | 0 | 3 | 16 |
+| Only the model's answer fits | 4 | 0 | 2 | 6 |
+| Neither fits | 0 | 1 | 1 | 2 |
+| Couldn't tell | 5 | 2 | 4 | 11 |
+
+- **About two thirds are true model errors** (66%, 95% range 56 to 74%). So OOD scores really do miss mistakes; it is not only bad labels.
+- **ImageNet-V2 is different.** In half of its images (17 of 34) the model's answer was acceptable. Many of the "mistakes"
+  we ask detectors to find there are not clearly mistakes. This may be part of why seeing corrupted photos didn't help on V2, but we haven't tested that.
+- **All 11 "couldn't tell" images were look-alikes,** mostly dog breeds.
+- **Limits:** one labeller, who is not a breed expert and could look up breed features; some early images were redone after the
+  rules were made clearer; only 34 images per shift, so the ranges are wide. The 15 repeated images all got the same answer,
+  but they were seen again on the same day and none was a "couldn't tell", so this is a mild check.
 
 ## Parked
 
