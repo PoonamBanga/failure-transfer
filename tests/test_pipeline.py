@@ -1,4 +1,5 @@
 """End-to-end check of the CPU pipeline on synthetic caches (no images or GPU needed)."""
+import csv
 import json
 import subprocess
 import sys
@@ -94,6 +95,16 @@ def test_cpu_pipeline_end_to_end(tmp_path):
     assert "learned_gbm[both]" in out and "delta[conf-ood]" in out and "sirc_msp_maha" in out
     assert (tmp_path / "results" / "benchmark.csv").exists()
     assert (tmp_path / "results" / "transfer_synth2nat_gbm.csv").exists()
+
+    # same number of clean and synthetic training images
+    run("05_transfer.py", "--protocol", "clean_vs_synth", "--train-sizes", "100", "300", "--draws", "2", "--bootstrap", "20")
+    with open(tmp_path / "results" / "transfer_clean_vs_synth_logreg.csv") as fh:
+        rows = {(r["heldout"], r["method"], r["train_images"]): r for r in csv.DictReader(fh)}
+    val = lambda method, n: float(rows["natural_mean", method, n]["failure_auroc"])  # noqa: E731
+    for n in ("100", "300"):
+        gap = val("learned_logreg[both]<-synthetic", n) - val("learned_logreg[both]<-clean", n)
+        assert np.isclose(gap, val("delta[synthetic-clean][both]", n))
+    assert {k[0] for k in rows} == {"nat_a", "nat_b", "nat_sub", "natural_mean"}
 
     # a separate fitting set (like 100 ImageNet training images per class): calib/test unchanged
     _fake_cache(cache / "extra_fit.npz", 1500, n_classes, 0.0, 42)

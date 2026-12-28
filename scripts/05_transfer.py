@@ -8,10 +8,15 @@ Protocols:
   cross             train on one model's shifts, test on another's, e.g. CIFAR-10-C on a CIFAR
                     ResNet-18 -> natural ImageNet shifts on ResNet-50. Use --train-* / --test-* flags.
 
+  clean_vs_synth    does the detector need shifted training images at all? Train once on clean ID images and
+                    once on synthetic shifts, with the same number of images, and test both on each natural
+                    shift. Repeated over --draws random training samples and averaged.
+
     python scripts/05_transfer.py --protocol loso
     python scripts/05_transfer.py --protocol synth2nat --groups default --bootstrap 1000
     python scripts/05_transfer.py --protocol cross --train-model resnet18_sn_seed0 --train-kind synthetic \
         --test-model resnet50 --test-kind natural
+    python scripts/05_transfer.py --protocol clean_vs_synth --train-sizes 5000 30000 --bootstrap 1000
 
 --groups trains one learned detector per group of scores, on the same data, in one run:
   default           conf (6 logit scores), ood (Mahalanobis, kNN, GDA) and both
@@ -35,11 +40,12 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import numpy as np  # noqa: E402
+from joblib import Parallel, delayed  # noqa: E402
 
 from ftransfer.cache import load_scores, reference_path  # noqa: E402
 from ftransfer.detectors import SIRC_PAIRS  # noqa: E402
 from ftransfer.metrics import aurc, augrc, bootstrap_failure_auroc, failure_auroc, percentile_ci  # noqa: E402
-from ftransfer.transfer import fit_and_predict  # noqa: E402
+from ftransfer.transfer import feature_matrix, fit_and_predict, make_learner  # noqa: E402
 
 CONF = ["msp", "max_logit", "energy", "entropy", "doctor", "margin"]
 OOD = ["mahalanobis", "knn", "gda"]
@@ -104,9 +110,76 @@ def evaluate(rows, protocol, model_desc, test_name, test_set, preds, n_boot):
                          "aurc": "", "augrc": "", "failure_auroc_lo": lo, "failure_auroc_hi": hi})
 
 
+def clean_vs_synth(scores_dir, m, groups, sizes, draws, n_boot, learner, norm):
+    """Learned detectors trained on n clean images vs n synthetic-shift images. The clean pool is the ID
+    calib + test images: the feature detectors were not fitted on them. AUROCs are averaged over the draws;
+    intervals resample the test images, and draw_sd is the spread over the training draws."""
+    shifts, calibs = load_model_scores(scores_dir, m)
+    id_calib, id_test = (load_scores(scores_dir / m / f"id_{x}.npz") for x in ("calib", "test"))
+    synth = [n for n, s in shifts.items() if s.meta.get("kind") == "synthetic"]
+    natural = [n for n, s in shifts.items() if s.meta.get("kind") == "natural"]
+    pools = {"clean": [(id_calib, id_calib), (id_test, id_calib)], "synthetic": [(shifts[n], calibs[n]) for n in synth]}
+    size_of = {k: sum(len(s) for s, _ in v) for k, v in pools.items()}
+    for n in sizes:
+        if n > min(size_of.values()):
+            raise SystemExit(f"--train-sizes {n}: only {size_of} images available")
+
+    preds, share = {name: {"msp": shifts[name].scores["msp"]} for name in natural}, {}
+    for src, sets in pools.items():
+        y = np.concatenate([~s.correct for s, _ in sets]).astype(int)
+        for tag, dets in groups.items():
+            x = np.vstack([feature_matrix(s, c, dets, norm) for s, c in sets])
+            x_test = {name: feature_matrix(shifts[name], calibs[name], dets, norm) for name in natural}
+            for n in sizes:
+                for d in range(draws):
+                    idx = np.random.RandomState(d).choice(len(y), size=n, replace=False)
+                    share.setdefault((src, n), []).append(y[idx].mean())
+                    model = make_learner(learner, d).fit(x[idx], y[idx])
+                    for name in natural:
+                        preds[name][src, tag, n, d] = model.predict_proba(x_test[name])[:, 1]
+
+    # per shift: point estimates [draws] and bootstrap samples [n_boot], one entry per method
+    point, boot = {}, {}
+    for i, name in enumerate(natural):
+        ok = shifts[name].correct
+        b = bootstrap_failure_auroc(preds[name], ok, n_boot, seed=i) if n_boot else None
+        a = {k: failure_auroc(u, ok) for k, u in preds[name].items()}
+        keys = {k[:3] for k in a if k != "msp"}
+        point[name] = {"msp": np.full(draws, a["msp"]), **{k: np.array([a[(*k, d)] for d in range(draws)]) for k in keys}}
+        if b is not None:
+            boot[name] = {"msp": b["msp"], **{k: np.mean([b[(*k, d)] for d in range(draws)], axis=0) for k in keys}}
+    point["natural_mean"] = {k: np.mean([point[n][k] for n in natural], axis=0) for k in point[natural[0]]}
+    if n_boot:
+        boot["natural_mean"] = {k: np.mean([boot[n][k] for n in natural], axis=0) for k in boot[natural[0]]}
+
+    rows = []
+    for name in [*natural, "natural_mean"]:
+        def row(method, value, samples, **extra):
+            r = {"protocol": "clean_vs_synth", "model": m, "heldout": name, "kind": "natural", "method": method,
+                 "failure_auroc": value.mean(), "draw_sd": value.std(ddof=1) if draws > 1 else "", "draws": draws, **extra}
+            if n_boot:
+                r["failure_auroc_lo"], r["failure_auroc_hi"] = percentile_ci(samples(boot[name]))
+            rows.append(r)
+
+        pt = point[name]
+        row("msp", pt["msp"], lambda b: b["msp"])
+        for n in sizes:
+            for tag in groups:
+                for src in pools:
+                    k = (src, tag, n)
+                    extra = {"train_images": n, "train_error_rate": np.mean(share[src, n]),
+                             "delta_vs_msp": (pt[k] - pt["msp"]).mean()}
+                    if n_boot:
+                        extra["delta_vs_msp_lo"], extra["delta_vs_msp_hi"] = percentile_ci(boot[name][k] - boot[name]["msp"])
+                    row(f"learned_{learner}[{tag}]<-{src}", pt[k], lambda b, k=k: b[k], **extra)
+                c, s = ("clean", tag, n), ("synthetic", tag, n)
+                row(f"delta[synthetic-clean][{tag}]", pt[s] - pt[c], lambda b, c=c, s=s: b[s] - b[c], train_images=n)
+    return rows
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--protocol", choices=["loso", "synth2nat", "cross"], required=True)
+    p.add_argument("--protocol", choices=["loso", "synth2nat", "cross", "clean_vs_synth"], required=True)
     p.add_argument("--scores", default="scores")
     p.add_argument("--models", nargs="*", help="loso/synth2nat: models to run (default: all)")
     p.add_argument("--train-model")
@@ -119,6 +192,8 @@ def main():
     p.add_argument("--norm", choices=["robust_z", "percentile"], default="robust_z")
     p.add_argument("--max-per-shift", type=int, default=5000)
     p.add_argument("--bootstrap", type=int, default=0)
+    p.add_argument("--train-sizes", type=int, nargs="+", default=[5000, 30000], help="clean_vs_synth: training images")
+    p.add_argument("--draws", type=int, default=10, help="clean_vs_synth: random training samples to average over")
     p.add_argument("--out", default=None)
     args = p.parse_args()
 
@@ -143,6 +218,12 @@ def main():
             evaluate(rows, "cross", f"{args.train_model}->{args.test_model}", name, s, preds, args.bootstrap)
     else:
         models = args.models or sorted(d.name for d in scores_dir.iterdir() if (d / "id_calib.npz").exists())
+        if args.protocol == "clean_vs_synth":
+            done = Parallel(n_jobs=min(3, len(models)))(
+                delayed(clean_vs_synth)(scores_dir, m, groups, args.train_sizes, args.draws, args.bootstrap,
+                                        args.learner, args.norm) for m in models)
+            rows = [r for part in done for r in part]
+            models = []
         for m in models:
             shifts, calibs = load_model_scores(scores_dir, m)
             if args.protocol == "loso":

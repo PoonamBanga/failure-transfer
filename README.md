@@ -27,12 +27,13 @@ shifts it has never seen.
 - [x] SIRC baseline, confidence/OOD/both groups, paired bootstrap intervals
 - [x] Fitting-set comparison: 100 vs 20 training images per class (`scripts/run_fit_comparison.sh`;
   results in `results/100-training-photos-per-class/` and `results/20-training-photos-per-class/`)
+- [x] Clean vs synthetic training images for the learned detector, equal sizes (`--protocol clean_vs_synth`)
 - [ ] RQ4 (optional), figures, paper
 
 ## Results
 
 The numbers are in `results/` (`benchmark.csv`, `transfer_loso.csv`, `transfer_synth2nat.csv`,
-`quadrants/`). Every one comes from a script's output.
+`transfer_clean_vs_synth.csv`, `quadrants/`). Every one comes from a script's output.
 
 ## Pipeline
 
@@ -41,7 +42,7 @@ The numbers are in `results/` (`benchmark.csv`, `transfer_loso.csv`, `transfer_s
 02_score.py     CPU           fit feature detectors on ID data; score everything -> scores/
 03_benchmark.py CPU           RQ1 table
 04_quadrants.py CPU           RQ2 counts, cross-model overlap, example image lists
-05_transfer.py  CPU           RQ3 leave-one-shift-out, synthetic->natural, cross-model
+05_transfer.py  CPU           RQ3 leave-one-shift-out, synthetic->natural, clean vs synthetic training, cross-model
 ```
 
 Only step 1 needs a GPU, and an Apple-silicon Mac is enough (see [Running step 1 on a Mac](#running-step-1-on-a-mac)).
@@ -55,6 +56,7 @@ cd ~/research/failure-transfer
 ../.venv/bin/python scripts/04_quadrants.py
 ../.venv/bin/python scripts/05_transfer.py --protocol loso --bootstrap 1000 --out results/transfer_loso.csv
 ../.venv/bin/python scripts/05_transfer.py --protocol synth2nat --bootstrap 1000 --out results/transfer_synth2nat.csv
+../.venv/bin/python scripts/05_transfer.py --protocol clean_vs_synth --train-sizes 5000 30000 --bootstrap 1000 --out results/transfer_clean_vs_synth.csv
 ```
 
 ## Running step 1 on a Mac
@@ -142,6 +144,12 @@ saved in each cache file's `meta`).
    plus OOD AUROC (shift vs ID test) for contrast. `--bootstrap N` gives 95% intervals on failure
    AUROC and *paired* intervals on differences (each score vs MSP; between transfer groups), all
    scores sharing the same resamples.
+11. **Does the learned detector need shifted images?** `--protocol clean_vs_synth` trains it on clean ID
+   images and on synthetic shifts, with the same number of images (5,000 and 30,000), averaged over 10
+   random training samples. The clean images are the calib and test splits, which the feature detectors
+   were not fitted on. At 30,000 every clean image is used, so its draws are identical (`draw_sd` = 0).
+   Two differences remain: the synthetic set is 20 corrupted versions of 2,000 photos, and it contains
+   more wrong predictions (`train_error_rate`).
 
 ## Data you need on Kaggle
 
