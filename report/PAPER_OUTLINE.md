@@ -1,29 +1,112 @@
 # Paper outline (you write the text; this is the skeleton)
 
-**Title:** Does Failure Detection Transfer? Distinguishing Unfamiliar Inputs from Wrong Predictions under Natural Distribution Shifts
+Rewritten on 28 December 2026, after all experiments. The first version (6 December) had three loose research questions.
+Every number below comes from `results/`. If a table is rerun, check this file again.
 
-## 1. Introduction
-- Deployment needs flags on wrong predictions, but most methods flag unfamiliar inputs.
-- Prior work shows OOD scores are weak failure detectors on average. Read these yourself and cite
-  them accurately: Jaeger et al. (ICLR 2023), ImageNet-OOD (ICLR 2024), Guérin et al. (2023),
-  Averly & Chao (ICCV 2023), Xia & Bouganis (2022), Traub et al. (2024, AUGRC).
-- Open questions: which inputs the scores get wrong, and whether failure detectors transfer to unseen shifts.
-- Contributions: one sentence each for RQ1–RQ3.
+**Working title:** What Does a Failure Detector Gain from Seeing Shifted Images?
 
-## 2. Setup
-Models, datasets, ID splits, detectors, metrics. All "Design decisions" from the README.
+**The question:** what does a failure detector gain from seeing shifted images, beyond a simple confidence fix?
 
-## 3. RQ1: OOD scores vs failure detection
-Main table: failure AUROC and OOD AUROC per detector × shift (averaged over models, with the full table in the appendix).
+**The answer in one sentence:** training on corrupted photos helps on art and drawings, does little on ordinary photos in unusual
+settings, and hurts on normal photos; a good method that uses only clean photos (CANARY) matches or beats it on average.
 
-## 4. RQ2: The two problem quadrants
-Counts, cross-model overlap, example images.
+"Hurts" always means compared with the same detector trained on clean photos. Say this once, early, and keep to it.
 
-## 5. RQ3: Transfer
-Leave-one-shift-out, synthetic → natural, CIFAR-10-C → ImageNet.
+## What we claim, and what we don't
 
-## 6. Limitations
-Small ID fitting set, common preprocessing, zero-shot CLIP prompts, DOCTOR/Mahalanobis without input perturbation, no spectral norm for GDA.
+| Claim | Evidence | Where |
+|---|---|---|
+| 1. What corrupted photos add depends on the test set. After correction they clearly help in 9 of 14 cases on ImageNet-R and Sketch, and clearly hurt in 3 of 7 on ImageNet-V2 | `gain_split.csv` | Figure 1 |
+| 2. On new photos, with the prediction written first, the harm came back (5 of 7 models on both new V2 sets). The help did not carry over to ObjectNet (2 of 7 models by the rule we had fixed, 1 after correction; we had predicted at least 4) | `new_shifts.csv` | Figure 1, Table 2 |
+| 3. Averaged over the three natural shifts, the detector's gain over plain confidence is sizeable only where that confidence is damaged: +0.033 and +0.020, against 0.003 or less on the other five models | `main_table.csv`, `confidence_damage.csv` | Figure 2 |
+| 4. CANARY, with clean photos only, beats our detector on average on six of seven models and ties on CLIP | `main_table.csv` | Figure 3 |
+
+**We don't claim:**
+- that the other five models gain *nothing*. For ResNet-50 A1 and ResNet-101 plain the gain is tiny (0.002 and 0.003), but its range excludes zero.
+- to be first. We found no paper with this comparison, but the search was short.
+- that gains are larger when confidence is weaker. CANARY's authors already report that. Claim 3 supports it and cites them.
+- that label smoothing causes the damage. ResNet-50 A1 also used it and is fine.
+- a general law. Seven models, several of them related.
+- that corrupted photos help on "strong shifts". That was our prediction, and it failed.
+
+## 1. Introduction (about 1 page)
+- A deployed model should warn when its answer is probably wrong. Unfamiliar and wrong are not the same thing.
+- A natural idea: train a small detector on corrupted photos, so that it has seen shift before.
+- The problem: such a detector can win for a boring reason, by repairing bad confidence. Then the corrupted photos get credit they didn't earn.
+- What we do: split the gain into three parts: simple repair, learning from clean photos, seeing corrupted photos.
+- End with claims 1 to 4, including the failed prediction.
+
+## 2. Related work (about ¾ page)
+Read each paper yourself before citing it.
+- **OOD scores as failure detectors:** Jaeger et al. (2211.15259), Xia & Bouganis (2022), Guérin et al. (2023), Averly & Chao (2023), ImageNet-OOD (2024)
+- **Fixing confidence:** Cattelan & Silva; Xia et al. on label smoothing
+- **Closest rival:** CANARY (2610.33063)
+- **Failure detection under shift:** Know When to Abstain (2505.15008), Selective Classification Under Distribution Shifts (2405.05160)
+- **What corruptions teach about real shifts:** Laugros et al. (2107.12052), Synthetic Corruptions Understate Class-Wise Conformal Failures (2612.05740)
+- **Measures:** Traub et al. (2024, AUGRC)
+
+## 3. Setup (about 1½ pages)
+- **Seven models:** ResNet-50 and ResNet-101 (newer and older recipe each), ResNet-50 A1, ViT-B/16, zero-shot CLIP B/32
+- **Test sets:** ImageNet-V2, ImageNet-R, Sketch (main table). ObjectNet and two more V2 sets (prediction test only)
+- **The rows of the main table:** A plain confidence, B simple repair, C and D detector trained on clean photos, E on corrupted photos, F on other natural shifts, N CANARY
+- **The key control:** D and E use the *same* photos, clean or corrupted, in equal numbers
+- **Measure:** failure AUROC. AURC, AUGRC and the errors left after refusing 20% go in the appendix
+- **Statistics:** 95% ranges over photos and training draws; Holm correction, separately for the main sets and the new sets (21 comparisons each)
+- **Say openly:** the 0.01 "too small to matter" limit was chosen after seeing the main table
+
+## 4. Results (about 3 pages)
+
+**4.1 Most of the average gain is repaired confidence.** Figure 2, Figure 4, Table 1.
+- For the damaged ResNet-50, simple repair gives +0.021 of the +0.033 and corrupted photos +0.008.
+- The ViT is the exception: some damage, no gain. Show it, don't hide it.
+- The simple repair is not free. Chosen on clean photos, it makes ImageNet-R and ObjectNet worse on all seven models.
+
+**4.2 What corrupted photos add depends on the test set.** Figure 1.
+- Sketch: clear gains on all five ResNets. ImageNet-R: clear gains on four. ImageNet-V2: clear losses on three models.
+- CLIP gains nothing anywhere, and the ViT gains nothing clear.
+
+**4.3 The prediction test.** Figure 1, Table 2 (predicted, got, held or failed).
+- V2 held on both sets, ObjectNet failed. Report the failed part as failed.
+- Table 2 counts "clear" by the 95% range, because that was the rule written down first. Figure 1 uses the stricter Holm correction, so it shows 1 clear gain on ObjectNet, not 2. Say this in the caption.
+- ObjectNet is a strong shift (accuracy falls by 35.5 points) but still photos. So "strong" was the wrong explanation; "art and drawings" fits what we have.
+- The two new V2 sets share photos, so they are not two separate confirmations.
+
+**4.4 A strong rival needs no shifted photos.** Figure 3.
+- CANARY wins on average and on ObjectNet (all seven models).
+- The average hides two things. Our detector is ahead on Sketch for the two older-recipe ResNets (and by 0.003 for CLIP), and on ImageNet-V2 for the two damaged models.
+- With CANARY's distance added as a tenth score, our detector roughly ties with it: ahead on three models, behind on two, unclear on two.
+
+**4.5 Checks.** Short here, details in the appendix.
+- Corruptions the detector never saw: clear help in 16 of 28 cases, clear harm in none. So the training itself works.
+- Other measures agree on Sketch and V2. In practice the effect is small: 0.3 points fewer errors at most after refusing 20%.
+- Near-copies: 5 of ImageNet-R's 30,000 photos are copies of photos our detectors can train on. Too few to matter.
+
+## 5. Discussion (about ½ page)
+- Why might corrupted photos hurt on normal photos? Part of the reason seems to be that the detector learns to trust the unfamiliarity scores more. Its weights move that way on six of seven models, and without those scores the loss on V2 shrinks from about 0.010 to 0.004 on the two plain ResNets. But the ViT keeps nearly all of its loss (0.009 to 0.008), so this is not the whole story (`which_scores.csv`).
+- Advice for practice: check for damaged confidence first, then try a clean-photo method, and use corrupted photos only if you expect art or drawings.
+
+## 6. Limitations (about ½ page)
+- Seven models, several related. Both damaged ones come from the same recipe.
+- Only two sets of art and drawings, and they are the only place where the help is consistent.
+- CANARY is our own version, with 20 photos per class. There was no official code to compare with.
+- On ImageNet-V2, the model's answer was acceptable in 17 of the 34 "mistakes" we labelled by hand. One labeller, 102 images.
+- A bug in how scores were ranked was found and fixed after the prediction was written, but before any result on the new sets.
+- The main pattern was first noticed after looking at the results. That is why section 4.3 exists.
 
 ## 7. Reproducibility
-Code commit, cached logits/features on Hugging Face, one command per table.
+Code commit, one command per table (`scripts/run_main_table.sh`, `scripts/run_new_shifts.sh`), one script for all figures (`scripts/13_figures.py`).
+
+## Figures and tables
+
+| | Shows | Source |
+|---|---|---|
+| Figure 1 | What corrupted photos add over clean photos, on six test sets | `fig1_corrupted_vs_clean` |
+| Figure 2 | Damage against gain | `fig2_damage_vs_gain` |
+| Figure 3 | Our detector and CANARY, both against plain confidence | `fig3_canary` |
+| Figure 4 | The gain in three parts | `fig4_gain_split` |
+| Table 1 | Main table, average of the three natural shifts, all rows and models | `main_table.csv` |
+| Table 2 | The prediction and what happened | JOURNAL.md, section 16 |
+
+**Appendix:** main table for each test set, other measures, unseen corruptions, which scores matter, hand labels, near-copies, 100 against 20 photos per class.
+
+**Point out in the caption of Figure 1:** the newer-recipe ResNet-50 has a very wide range on ImageNet-R, because the result there depends on which photos were drawn for training.

@@ -34,7 +34,8 @@ shifts it has never seen.
 - [x] Hand labels for 102 "familiar but wrong" images (`scripts/07_label_sheet.py`, `scripts/08_read_labels.py`)
 - [x] Prediction written first, then tested on ObjectNet and two more ImageNet-V2 sets (`scripts/run_new_shifts.sh`): one part failed, one held
 - [x] Gain split in three with stricter statistics, unseen corruptions, score importance, near-copies (steps 10–12)
-- [ ] RQ4 (optional), figures, paper
+- [x] Paper outline and four figures (`report/`, `scripts/13_figures.py`)
+- [ ] RQ4 (optional), paper
 
 ## Results
 
@@ -57,6 +58,7 @@ The numbers are in `results/` (`benchmark.csv`, `transfer_loso.csv`, `transfer_s
 10_gain_split.py CPU          gain split into simple repair / clean photos / corrupted photos, 4 metrics, Holm correction
 11_extra_checks.py CPU        corruptions the detector never saw; which scores it needs
 12_near_duplicates.py GPU/CPU near-copies between the test sets and the photos the detectors learn from
+13_figures.py   CPU           the paper's figures, drawn from results/ -> report/figures/
 ```
 
 Only step 1 needs a GPU, and an Apple-silicon Mac is enough (see [Running step 1 on a Mac](#running-step-1-on-a-mac)).

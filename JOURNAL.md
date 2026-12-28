@@ -6,7 +6,7 @@ The README explains how to run things; this file explains how the project got he
 ## Where we are now
 
 - **Question (locked on 28 Dec 2026):** what does a failure detector gain from seeing shifted images, beyond a simple confidence fix?
-- **Main finding so far:** averaged over the three natural shifts, the detector clearly beats plain confidence (MSP) only on the
+- **Main finding so far:** averaged over the three natural shifts, the detector's gain over plain confidence (MSP) is sizeable only on the
   two models trained with torchvision's newer recipe, whose confidence is damaged: +0.033 and +0.020. On the other five it gains 0.003 or less.
 - **The closest rival, CANARY, changes the picture.** It uses clean photos only, yet it matches or beats our detector trained on
   corrupted photos on average. What corrupted photos add on top is mixed: a gain on Sketch, a loss on ImageNet-V2 for most models.
@@ -29,9 +29,11 @@ The README explains how to run things; this file explains how the project got he
 - [x] Test the strong-versus-mild pattern on three new sets (section 11 has the prediction, section 16 the result)
 - [x] Split the gain in three, stricter statistics, more measures, unseen kinds of damage, which scores matter (section 15)
 - [x] Look for near-copies between training and test photos (section 17)
-- [ ] Update the paper outline so that the CANARY comparison is part of the main story
+- [x] Update the paper outline so that the CANARY comparison is part of the main story (`report/PAPER_OUTLINE.md`)
 - [x] Label about 100 "familiar but wrong" images by hand: wrong label, several objects, or a true model error
-- [ ] Figures, then write the paper
+- [x] Four figures (`scripts/13_figures.py`, section 18)
+- [ ] Show Figure 1 to a professor and ask for feedback
+- [ ] Write the paper, starting with the results section
 - [ ] Merge `mac-mps` into `main`
 
 ### How we will decide
@@ -356,6 +358,14 @@ validation photos, which is where our detectors learn from.
 - Eight photos in ImageNet-R are exact copies, five of them from the part the detectors train on. That is 5 of 30,000 photos, far too few to matter.
 - No copies in the V2 sets, Sketch or ObjectNet. One V2 pair passed the limit but only shows two similar fields.
 - **Limits:** a copy that was heavily cropped or edited could be missed. We also didn't check the photos the seven networks themselves were trained on.
+
+**18. The paper outline and the figures** (`report/PAPER_OUTLINE.md`, `report/figures/`, `scripts/13_figures.py`). The outline from 6 December still had the three
+old research questions, so we rewrote it around the locked question, with the failed prediction and CANARY in the main story. The four figures are drawn
+straight from the result tables: corrupted against clean photos on six test sets, damage against gain, our detector against CANARY, and the gain in three parts.
+- **A claim we corrected on the way.** We had written that the detector "clearly beats" plain confidence only on the two damaged models. By our own rule that
+  is wrong: for ResNet-50 A1 (+0.002) and ResNet-101 plain (+0.003) the range excludes zero too. Those gains are tiny, so we now say the gain is *sizeable* only on the damaged two.
+- **What the CANARY average also hides:** on ImageNet-V2 our detector E is ahead of CANARY on the two damaged models (by 0.024 and 0.006).
+- **Part of why corrupted photos hurt on V2:** without the unfamiliarity scores the loss shrinks from about 0.010 to 0.004 on the two plain ResNets. The ViT keeps nearly all of its loss, so this is not the whole story.
 
 **The main sentence for the paper now:** training a failure detector on corrupted photos helps on art and drawings, does little on ordinary photos in unusual settings, and
 hurts on normal photos; a good method that uses only clean photos matches or beats it on average.

@@ -1,8 +1,9 @@
-# CPU analysis (steps 2-5): numpy scipy scikit-learn
+# CPU analysis (steps 2-5): numpy scipy scikit-learn; figures (step 13): matplotlib
 # GPU extraction (step 1) also needs: torch torchvision timm open_clip_torch imagecorruptions
 numpy
 scipy
 scikit-learn
+matplotlib
 pytest
 torch>=2.0
 torchvision>=0.15
