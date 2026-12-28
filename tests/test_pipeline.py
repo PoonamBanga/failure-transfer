@@ -38,15 +38,15 @@ def test_normalisers():
     assert percentile_rank(np.array([1000.0]), ref)[0] == 1.0
 
 
-def _fake_cache(path, n, n_classes, shift, seed, subset=None):
+def _fake_cache(path, n, n_classes, shift, seed, subset=None, labels=None, names=None):
     """Synthetic model outputs whose features drift and logits flatten with `shift`."""
     rng = np.random.RandomState(seed)
-    labels = rng.randint(0, n_classes, n)
+    labels = rng.randint(0, n_classes, n) if labels is None else labels
     logits = rng.randn(n, n_classes) * (1 + shift)
     logits[np.arange(n), labels] += 4.0 / (1 + shift)
     feats = rng.randn(n, 16) + shift
     feats[np.arange(n), labels] += 3.0  # class-informative feature, plus a drift that grows with the shift
-    save_cache(path, logits, feats, labels, [f"img{i}" for i in range(n)], subset, {})
+    save_cache(path, logits, feats, labels, names or [f"img{i}" for i in range(n)], subset, {})
 
 
 def test_cpu_pipeline_end_to_end(tmp_path):
@@ -118,3 +118,34 @@ def test_cpu_pipeline_end_to_end(tmp_path):
         "--fit-per-class", "20", "--out", "scores_fit20")
     s3 = load_scores(tmp_path / "scores_fit20" / "toy" / "nat_a.npz")
     assert s3.meta["n_fit"] == 20 * n_classes and (s3.correct == s.correct).all()
+
+
+def test_main_table_matches_training_sets(tmp_path):
+    entry = lambda role, kind=None: {"type": "x", "family": "toy", "role": role, **({"kind": kind} if kind else {})}  # noqa: E731
+    sizes = {"fit": 600, "calib": 200, "test": 400}
+    cfg = {"imagenet_wnids_from": "idset", "models": {"toy": {}},
+           "families": {"toy": {"models": ["toy"], "id": "idset", "split_sizes": sizes, "knn_k": 5}},
+           "datasets": {"idset": entry("id"), "nat_a": entry("shift", "natural"), "nat_b": entry("shift", "natural"),
+                        "nat_sub": entry("shift", "natural"), "mix": entry("matched", "synthetic")}}
+    (tmp_path / "cfg.json").write_text(json.dumps(cfg))
+    cache = tmp_path / "cache" / "toy"
+    labels = np.random.RandomState(0).randint(0, 10, 1200)
+    _fake_cache(cache / "idset.npz", 1200, 10, 0.3, 0, labels=labels)
+    _fake_cache(cache / "nat_a.npz", 500, 10, 0.5, 1)
+    _fake_cache(cache / "nat_b.npz", 500, 10, 1.0, 2)
+    sub_labels = np.random.RandomState(1).choice([0, 2, 4, 6, 8], 500)
+    _fake_cache(cache / "nat_sub.npz", 500, 10, 0.8, 3, subset=[0, 2, 4, 6, 8], labels=sub_labels)
+    test = stratified_splits(labels, sizes, 0)["test"]  # the matched set holds a corrupted version of each
+    _fake_cache(cache / "mix.npz", len(test), 10, 0.7, 4, labels=labels[test], names=[f"img{k}" for k in test])
+    for args in (["02_score.py", "--config", "cfg.json", "--family", "toy"],
+                 ["06_main_table.py", "--id-dataset", "idset", "--corrupted", "mix", "--photos", "200", "--draws", "3", "--bootstrap", "30"]):
+        r = subprocess.run([sys.executable, str(ROOT / "scripts" / args[0]), *args[1:]], cwd=tmp_path, capture_output=True, text=True)
+        assert r.returncode == 0, r.stderr
+    with open(tmp_path / "results" / "main_table.csv") as fh:
+        rows = {(r["heldout"], r["row"]): r for r in csv.DictReader(fh)}
+    assert {k[0] for k in rows} == {"nat_a", "nat_b", "nat_sub", "natural_mean"}
+    val = lambda row: float(rows["natural_mean", row]["failure_auroc"])  # noqa: E731
+    assert np.isclose(val("E-D"), val("E_corrupted_all") - val("D_clean_all"))
+    assert 0 < float(rows["nat_a", "D_clean_all"]["train_wrong"]) < float(rows["nat_a", "D_clean_all"]["train_images"]) <= 200
+    # the matched set must stay out of the benchmark and the transfer protocols
+    assert not (tmp_path / "scores" / "toy" / "mix.npz").exists()

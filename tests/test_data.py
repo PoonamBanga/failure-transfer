@@ -54,6 +54,20 @@ def test_imagenet_v2_numeric_folders(fake_cfg):
     assert sorted(ds.labels.tolist()) == [0, 100, 200]
 
 
+def test_corrupted_mix_covers_every_test_photo_once(fake_cfg):
+    from ftransfer.data import stratified_splits
+    cfg = {**fake_cfg, "datasets": {**fake_cfg["datasets"], "mix": {
+        "type": "imagenet_val_corrupted_mix", "base": "imagenet_val", "family": "imagenet", "role": "matched",
+        "corruptions": ["brightness", "contrast"], "severities": [3, 5]}}}
+    ds, info = build_dataset("mix", cfg)
+    clean, _ = build_dataset("imagenet_val", cfg)
+    test = stratified_splits(clean.labels, cfg["families"]["imagenet"]["split_sizes"], 0)["test"]
+    assert info["base_indices"] == test.tolist() and ds.paths == [clean.paths[i] for i in test]
+    assert set(zip(ds.corruption, ds.severity)) == {(c, s) for c in ("brightness", "contrast") for s in (3, 5)}
+    x, label, _ = ds[100]
+    assert x.shape == (3, 224, 224) and label == clean.labels[test[100]] and not (x == clean[test[100]][0]).all()
+
+
 def test_hidden_folders_are_skipped_but_unknown_classes_still_fail(tmp_path):
     _img(tmp_path / "n1" / "a.JPEG", 1)
     (tmp_path / ".done").mkdir()  # left by scripts/fetch_train_subset.py

@@ -55,6 +55,19 @@ def margin(logits) -> np.ndarray:
     return -(p[:, -1] - p[:, -2])
 
 
+def temperature_msp(logits, temperature: float) -> np.ndarray:
+    """MSP after dividing the logits by a temperature (Guo et al., 2017)."""
+    return -softmax(logits, temperature).max(axis=1)
+
+
+def maxlogit_pnorm(logits, p: float) -> np.ndarray:
+    """MaxLogit-pNorm (Cattelan & Silva, UAI 2024): the largest logit after centring the logits
+    and dividing them by their p-norm."""
+    z = np.asarray(logits, dtype=np.float64)
+    z = z - z.mean(axis=1, keepdims=True)
+    return -z.max(axis=1) / np.maximum((np.abs(z) ** p).sum(axis=1) ** (1.0 / p), 1e-12)
+
+
 LOGIT_DETECTORS = {
     "msp": msp,
     "max_logit": max_logit,

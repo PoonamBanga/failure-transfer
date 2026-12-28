@@ -5,6 +5,8 @@
 
   "models": {
     "resnet50": {"type": "timm", "name": "resnet50.tv2_in1k"},
+    "resnet50_plain": {"type": "timm", "name": "resnet50.tv_in1k"},
+    "resnet50_a1": {"type": "timm", "name": "resnet50.a1_in1k"},
     "vit_b16":  {"type": "timm", "name": "vit_base_patch16_224.augreg2_in21k_ft_in1k"},
     "clip_b32": {"type": "open_clip", "arch": "ViT-B-32-quickgelu", "pretrained": "openai"},
     "resnet18_sn_seed0":   {"type": "ddu_checkpoint", "path": "FILL_ME/ddu-runs/sn_seed0/final.pt"},
@@ -13,7 +15,7 @@
 
   "families": {
     "imagenet": {
-      "models": ["resnet50", "vit_b16", "clip_b32"],
+      "models": ["resnet50", "vit_b16", "clip_b32", "resnet50_plain", "resnet50_a1"],
       "id": "imagenet_val",
       "split_sizes": {"fit": 20000, "calib": 5000, "test": 25000},
       "split_seed": 0,
@@ -39,6 +41,15 @@
     "imagenet_sketch": {"type": "imagenet_folder", "root": "FILL_ME/imagenet-sketch/sketch", "family": "imagenet", "role": "shift", "kind": "natural"},
     "imagenet_train100": {"type": "imagenet_folder", "root": "FILL_ME/imagenet-train-subset", "family": "imagenet", "role": "id_fit",
                           "note": "optional: 100 training images per class from scripts/fetch_train_subset.py; used only with 02_score.py --fit-dataset"},
+    "imagenet_c_mix": {
+      "type": "imagenet_val_corrupted_mix",
+      "base": "imagenet_val",
+      "corruptions": ["gaussian_noise", "shot_noise", "defocus_blur", "motion_blur", "snow", "fog",
+                      "brightness", "contrast", "pixelate", "jpeg_compression"],
+      "severities": [3, 5],
+      "family": "imagenet", "role": "matched", "kind": "synthetic",
+      "note": "all 25,000 clean test photos, one random corruption each; used only by 06_main_table.py"
+    },
     "imagenet_c": {
       "type": "imagenet_val_corrupted_grid",
       "base": "imagenet_val",

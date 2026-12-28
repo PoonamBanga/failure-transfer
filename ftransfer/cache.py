@@ -69,6 +69,7 @@ def save_scores(path, s: Scores) -> None:
 
 
 REF_DIR = "ref"
+MATCHED_DIR = "matched"
 
 
 def reference_path(model_dir, dataset: str, split: str) -> Path:

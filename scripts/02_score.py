@@ -29,7 +29,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import numpy as np  # noqa: E402
 
-from ftransfer.cache import REF_DIR, load_cache, save_scores  # noqa: E402
+from ftransfer.cache import MATCHED_DIR, REF_DIR, load_cache, save_scores  # noqa: E402
 from ftransfer.config import family_datasets, load_config  # noqa: E402
 from ftransfer.data import stratified_splits  # noqa: E402
 from ftransfer.detectors import KNNDetector, build_feature_detectors  # noqa: E402
@@ -99,6 +99,8 @@ def main():
             else:
                 print(f"[{m}] skipping {s}: no cache file")
 
+        matched = [s for s in family_datasets(cfg, args.family, role="matched") if (cdir / f"{s}.npz").exists()]
+
         def meta_for(name):
             entry = cfg["datasets"].get(name, {"kind": "id", "group": name})
             return {"model": m, "dataset": name, "family": args.family, "kind": entry.get("kind", "id"),
@@ -125,6 +127,10 @@ def main():
             add_sirc(s, ref)
             save_scores(Path(args.out) / m / f"{name}.npz", s)
             print(f"[{m}] {name}: n={len(s)}, accuracy={s.correct.mean():.4f}")
+        for name in matched:
+            s = score_cache(load_cache(cdir / f"{name}.npz"), detectors, meta_for(name))
+            save_scores(Path(args.out) / m / MATCHED_DIR / f"{name}.npz", s)
+            print(f"[{m}] {name} (matched to id_test): n={len(s)}, accuracy={s.correct.mean():.4f}")
 
 
 if __name__ == "__main__":

@@ -14,6 +14,7 @@ Supported `type`s:
     imagenet_v2             class subfolders named 0..999
     imagenet_val_corrupted  a fixed subset of the ImageNet val *test split*, corrupted
                             on the fly with the `imagecorruptions` package
+    imagenet_val_corrupted_mix  every photo of that test split once, each with one random corruption
     cifar10                 torchvision CIFAR-10 (train or test)
     cifar10c                CIFAR-10-C .npy files (one file per corruption, 5 severities)
 """
@@ -109,7 +110,8 @@ def imagenet_wnids(val_root) -> List[str]:
 
 class FolderDataset(Dataset):
     def __init__(self, root, samples: List[Tuple[str, int]], geometry=None,
-                 corruption: Optional[str] = None, severity: Optional[int] = None, seed: int = 0):
+                 corruption=None, severity=None, seed: int = 0):
+        """corruption and severity: one value for all images, or one per image (lists)."""
         self.root = Path(root)
         self.samples = samples
         self.geometry = geometry
@@ -132,7 +134,10 @@ class FolderDataset(Dataset):
         if self.geometry is not None:
             img = self.geometry(img)
         if self.corruption:
-            img = corrupt_pil(img, self.corruption, self.severity, seed=self.seed * 1_000_003 + i)
+            c, s = self.corruption, self.severity
+            if not isinstance(c, str):
+                c, s = c[i], s[i]
+            img = corrupt_pil(img, c, s, seed=self.seed * 1_000_003 + i)
         return pil_to_uint8_tensor(img), label, i
 
 
@@ -165,7 +170,7 @@ def build_dataset(name: str, cfg: dict) -> Tuple[Dataset, dict]:
     t = entry["type"]
     info = {"class_subset": None}
 
-    if t in ("imagenet_folder", "imagenet_val_corrupted"):
+    if t in ("imagenet_folder", "imagenet_val_corrupted", "imagenet_val_corrupted_mix"):
         wnids = imagenet_wnids(cfg["datasets"][cfg["imagenet_wnids_from"]]["root"])
         wnid_to_idx = {w: i for i, w in enumerate(wnids)}
 
@@ -191,6 +196,18 @@ def build_dataset(name: str, cfg: dict) -> Tuple[Dataset, dict]:
         samples = [base_samples[i] for i in chosen]
         return FolderDataset(base["root"], samples, imagenet_geometry(), entry["corruption"],
                              entry["severity"], seed=entry.get("noise_seed", 0)), info
+
+    if t == "imagenet_val_corrupted_mix":
+        base = cfg["datasets"][entry["base"]]
+        base_samples = list_folder_samples(base["root"], wnid_to_idx)
+        fam = cfg["families"][entry["family"]]
+        splits = stratified_splits([s[1] for s in base_samples], fam["split_sizes"], fam.get("split_seed", 0))
+        combos = [(c, s) for c in entry["corruptions"] for s in entry["severities"]]
+        picked = np.random.RandomState(entry.get("mix_seed", 0)).randint(0, len(combos), len(splits["test"]))
+        info["base_indices"] = splits["test"].tolist()
+        return FolderDataset(base["root"], [base_samples[i] for i in splits["test"]], imagenet_geometry(),
+                             [combos[k][0] for k in picked], [combos[k][1] for k in picked],
+                             seed=entry.get("noise_seed", 1)), info
 
     if t == "cifar10":
         from torchvision.datasets import CIFAR10

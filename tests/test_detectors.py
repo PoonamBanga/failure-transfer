@@ -89,3 +89,12 @@ def test_feature_norm_and_residual():
     inside = rng.randn(50, 4) @ basis.T * 3
     off = inside + rng.randn(50, 16)            # pushed out of the subspace
     assert det.score(inside).max() < 0.2 < det.score(off).mean()
+
+
+def test_simple_repairs():
+    from ftransfer.detectors import maxlogit_pnorm, msp, temperature_msp
+    z = np.random.RandomState(0).normal(size=(50, 8))
+    assert np.allclose(temperature_msp(z, 1.0), msp(z))
+    c = z[0] - z[0].mean()
+    assert np.isclose(maxlogit_pnorm(z, 3)[0], -c.max() / (np.abs(c) ** 3).sum() ** (1 / 3))
+    assert np.allclose(maxlogit_pnorm(5 * z + 2, 4), maxlogit_pnorm(z, 4))  # ignores scale and offset
