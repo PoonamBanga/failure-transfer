@@ -126,7 +126,7 @@ def test_main_table_matches_training_sets(tmp_path):
     cfg = {"imagenet_wnids_from": "idset", "models": {"toy": {}},
            "families": {"toy": {"models": ["toy"], "id": "idset", "split_sizes": sizes, "knn_k": 5}},
            "datasets": {"idset": entry("id"), "nat_a": entry("shift", "natural"), "nat_b": entry("shift", "natural"),
-                        "nat_sub": entry("shift", "natural"), "mix": entry("matched", "synthetic")}}
+                        "nat_sub": entry("shift", "natural"), "new": entry("shift", "new_natural"), "mix": entry("matched", "synthetic")}}
     (tmp_path / "cfg.json").write_text(json.dumps(cfg))
     cache = tmp_path / "cache" / "toy"
     labels = np.random.RandomState(0).randint(0, 10, 1200)
@@ -135,10 +135,14 @@ def test_main_table_matches_training_sets(tmp_path):
     _fake_cache(cache / "nat_b.npz", 500, 10, 1.0, 2)
     sub_labels = np.random.RandomState(1).choice([0, 2, 4, 6, 8], 500)
     _fake_cache(cache / "nat_sub.npz", 500, 10, 0.8, 3, subset=[0, 2, 4, 6, 8], labels=sub_labels)
+    _fake_cache(cache / "new.npz", 500, 10, 0.8, 5, subset=[0, 2, 4, 6, 8], labels=sub_labels)
     test = stratified_splits(labels, sizes, 0)["test"]  # the matched set holds a corrupted version of each
     _fake_cache(cache / "mix.npz", len(test), 10, 0.7, 4, labels=labels[test], names=[f"img{k}" for k in test])
     for args in (["02_score.py", "--config", "cfg.json", "--family", "toy"],
-                 ["06_main_table.py", "--id-dataset", "idset", "--corrupted", "mix", "--photos", "200", "--draws", "3", "--bootstrap", "30"]):
+                 ["06_main_table.py", "--id-dataset", "idset", "--corrupted", "mix", "--photos", "200", "--draws", "3", "--bootstrap", "30"],
+                 ["02_score.py", "--config", "cfg.json", "--family", "toy", "--shifts", "new"],
+                 ["06_main_table.py", "--id-dataset", "idset", "--corrupted", "mix", "--photos", "200", "--draws", "3", "--bootstrap", "30",
+                  "--test-kind", "new_natural", "--out", "results/new.csv"]):
         r = subprocess.run([sys.executable, str(ROOT / "scripts" / args[0]), *args[1:]], cwd=tmp_path, capture_output=True, text=True)
         assert r.returncode == 0, r.stderr
     with open(tmp_path / "results" / "main_table.csv") as fh:
@@ -149,5 +153,10 @@ def test_main_table_matches_training_sets(tmp_path):
     assert np.isclose(val("E+-N"), val("E+_corrupted") - val("N_canary"))  # CANARY and the detectors that use its distance
     assert 0.5 < val("N_canary") <= 1
     assert 0 < float(rows["nat_a", "D_clean_all"]["train_wrong"]) < float(rows["nat_a", "D_clean_all"]["train_images"]) <= 200
+    # new test sets get their own table, with the same training and no row F or average
+    with open(tmp_path / "results" / "new.csv") as fh:
+        new = {(r["heldout"], r["row"]): r for r in csv.DictReader(fh)}
+    assert {k[0] for k in new} == {"new"} and not any("F" in k[1] for k in new)
+    assert new["new", "D_clean_all"]["train_wrong"] == rows["nat_a", "D_clean_all"]["train_wrong"]
     # the matched set must stay out of the benchmark and the transfer protocols
     assert not (tmp_path / "scores" / "toy" / "mix.npz").exists()

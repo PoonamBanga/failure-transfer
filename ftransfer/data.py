@@ -12,6 +12,7 @@ a little below published numbers. Report this.
 Supported `type`s:
     imagenet_folder         class subfolders named by WordNet ID (val, -R, -Sketch)
     imagenet_v2             class subfolders named 0..999
+    objectnet               the same, but only some classes, and photos with a red border to cut off
     imagenet_val_corrupted  a fixed subset of the ImageNet val *test split*, corrupted
                             on the fly with the `imagecorruptions` package
     imagenet_val_corrupted_mix  every photo of that test split once, each with one random corruption
@@ -110,12 +111,14 @@ def imagenet_wnids(val_root) -> List[str]:
 
 class FolderDataset(Dataset):
     def __init__(self, root, samples: List[Tuple[str, int]], geometry=None,
-                 corruption=None, severity=None, seed: int = 0):
-        """corruption and severity: one value for all images, or one per image (lists)."""
+                 corruption=None, severity=None, seed: int = 0, border: int = 0):
+        """corruption and severity: one value for all images, or one per image (lists).
+        border: pixels to cut off every side of the original image first."""
         self.root = Path(root)
         self.samples = samples
         self.geometry = geometry
         self.corruption, self.severity, self.seed = corruption, severity, seed
+        self.border = border
 
     def __len__(self):
         return len(self.samples)
@@ -131,6 +134,9 @@ class FolderDataset(Dataset):
     def __getitem__(self, i):
         rel, label = self.samples[i]
         img = Image.open(self.root / rel).convert("RGB")
+        if self.border:
+            b = self.border
+            img = img.crop((b, b, img.width - b, img.height - b))
         if self.geometry is not None:
             img = self.geometry(img)
         if self.corruption:
@@ -184,6 +190,12 @@ def build_dataset(name: str, cfg: dict) -> Tuple[Dataset, dict]:
     if t == "imagenet_v2":
         samples = list_folder_samples(entry["root"], {str(i): i for i in range(1000)})
         return FolderDataset(entry["root"], samples, imagenet_geometry()), info
+
+    if t == "objectnet":  # unpacked by scripts/fetch_new_shifts.py into ImageNet class numbers
+        samples = list_folder_samples(entry["root"], {str(i): i for i in range(1000)})
+        info["class_subset"] = sorted({lbl for _, lbl in samples})
+        # ObjectNet marks its photos with a 1-pixel red border. In this copy the red has spread 3 pixels in.
+        return FolderDataset(entry["root"], samples, imagenet_geometry(), border=4), info
 
     if t == "imagenet_val_corrupted":
         base = cfg["datasets"][entry["base"]]

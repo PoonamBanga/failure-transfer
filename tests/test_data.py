@@ -1,4 +1,7 @@
 """Checks the image loaders on a fake ImageNet folder tree (1000 WordNet-ID folders, tiny images)."""
+import json
+from pathlib import Path
+
 import numpy as np
 import pytest
 
@@ -52,6 +55,25 @@ def test_imagenet_r_gets_class_subset(fake_cfg):
 def test_imagenet_v2_numeric_folders(fake_cfg):
     ds, _ = build_dataset("imagenet_v2", fake_cfg)
     assert sorted(ds.labels.tolist()) == [0, 100, 200]
+
+
+def test_objectnet_keeps_its_classes_and_loses_its_border(fake_cfg, tmp_path):
+    a = np.full((300, 400, 3), 90, dtype=np.uint8)
+    a[:3], a[-3:], a[:, :3], a[:, -3:] = [255, 0, 0], [255, 0, 0], [255, 0, 0], [255, 0, 0]
+    for c in ("7", "409"):
+        (tmp_path / c).mkdir()
+        Image.fromarray(a).save(tmp_path / c / "x.png")
+    cfg = {**fake_cfg, "datasets": {"o": {"type": "objectnet", "root": str(tmp_path), "family": "imagenet", "role": "shift"}}}
+    ds, info = build_dataset("o", cfg)
+    assert info["class_subset"] == [7, 409] and sorted(ds.labels.tolist()) == [7, 409]
+    assert (ds[0][0] == 90).all()  # no red left
+
+
+def test_objectnet_class_list():
+    listed = json.loads((Path(__file__).resolve().parents[1] / "configs/objectnet_classes.json").read_text())
+    ids = list(listed["classes"].values())
+    assert len(ids) == len(set(ids)) == 104 and len(listed["left_out"]) == 9
+    assert all(0 <= i < 1000 for i in ids)
 
 
 def test_corrupted_mix_covers_every_test_photo_once(fake_cfg):

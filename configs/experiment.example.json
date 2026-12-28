@@ -41,6 +41,10 @@
     "imagenet_v2":     {"type": "imagenet_v2", "root": "FILL_ME/imagenetv2-matched-frequency-format-val", "family": "imagenet", "role": "shift", "kind": "natural"},
     "imagenet_r":      {"type": "imagenet_folder", "root": "FILL_ME/imagenet-r", "family": "imagenet", "role": "shift", "kind": "natural"},
     "imagenet_sketch": {"type": "imagenet_folder", "root": "FILL_ME/imagenet-sketch/sketch", "family": "imagenet", "role": "shift", "kind": "natural"},
+    "objectnet":       {"type": "objectnet", "root": "FILL_ME/objectnet", "family": "imagenet", "role": "shift", "kind": "new_natural",
+                        "note": "optional: scripts/fetch_new_shifts.py. Test only: its authors don't allow training or tuning on it"},
+    "imagenet_v2_threshold": {"type": "imagenet_v2", "root": "FILL_ME/imagenetv2-threshold0.7-format-val", "family": "imagenet", "role": "shift", "kind": "new_natural"},
+    "imagenet_v2_top": {"type": "imagenet_v2", "root": "FILL_ME/imagenetv2-top-images-format-val", "family": "imagenet", "role": "shift", "kind": "new_natural"},
     "imagenet_train100": {"type": "imagenet_folder", "root": "FILL_ME/imagenet-train-subset", "family": "imagenet", "role": "id_fit",
                           "note": "optional: 100 training images per class from scripts/fetch_train_subset.py; used only with 02_score.py --fit-dataset"},
     "imagenet_c_mix": {

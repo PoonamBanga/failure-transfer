@@ -29,7 +29,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import numpy as np  # noqa: E402
 
-from ftransfer.cache import MATCHED_DIR, REF_DIR, load_cache, save_scores  # noqa: E402
+from ftransfer.cache import MATCHED_DIR, REF_DIR, load_cache, load_scores, save_scores  # noqa: E402
 from ftransfer.config import family_datasets, load_config  # noqa: E402
 from ftransfer.data import stratified_splits  # noqa: E402
 from ftransfer.detectors import KNNDetector, build_feature_detectors  # noqa: E402
@@ -62,11 +62,12 @@ def main():
                    "instead of the family's default; calib and test splits stay the same")
     p.add_argument("--fit-per-class", type=int, default=0, help="use only the first N fitting images of each class "
                    "(to compare fitting-set sizes from the same source)")
+    p.add_argument("--shifts", nargs="*", help="score only these shifts and leave the other score files alone")
     args = p.parse_args()
 
     cfg = load_config(args.config)
     fam = cfg["families"][args.family]
-    shifts = family_datasets(cfg, args.family, role="shift")
+    shifts = args.shifts or family_datasets(cfg, args.family, role="shift")
 
     for m in args.models or fam["models"]:
         cdir = Path(args.cache) / m
@@ -110,6 +111,11 @@ def main():
                     "fit_source": fit_name or "id_split_fit"}
 
         calib_scores = score_cache(calib_cache, detectors, meta_for("id_calib"))
+        if args.shifts:  # the clean scores and the matched set stay as they are, so they must still be the same
+            saved = load_scores(Path(args.out) / m / "id_calib.npz")
+            if not all(np.allclose(v, saved.scores[k], rtol=1e-4) for k, v in calib_scores.scores.items()):
+                raise SystemExit(f"[{m}] the saved clean scores were made differently: score everything again without --shifts")
+            targets, matched = {k: v for k, v in targets.items() if k in shifts}, []
         for name, c in targets.items():
             s = calib_scores if name == "id_calib" else score_cache(c, detectors, meta_for(name))
             ref = calib_scores

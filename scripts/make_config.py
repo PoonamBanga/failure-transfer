@@ -22,6 +22,9 @@ sys.path.insert(0, str(ROOT))
 
 from ftransfer.kaggle_paths import check_roots, find_roots  # noqa: E402
 
+# optional test sets from scripts/fetch_new_shifts.py
+NEW_SHIFTS = {"objectnet": "objectnet", "imagenet_v2_threshold": "imagenetv2-threshold0.7-format-val",
+              "imagenet_v2_top": "imagenetv2-top-images-format-val"}
 REQUIRED = ["imagenet_val", "imagenet_v2", "imagenet_r", "imagenet_sketch"]
 
 
@@ -48,6 +51,12 @@ def main():
         cfg["datasets"]["imagenet_train100"]["root"] = str(train)
     else:
         cfg["datasets"].pop("imagenet_train100", None)
+    for key, folder in NEW_SHIFTS.items():
+        path = Path(args.base).expanduser().resolve() / folder
+        if path.is_dir():
+            cfg["datasets"][key]["root"] = str(path)
+        else:
+            cfg["datasets"].pop(key, None)
     Path(args.out).write_text(json.dumps(cfg, indent=1) + "\n")
     print(f"wrote {args.out}")
 

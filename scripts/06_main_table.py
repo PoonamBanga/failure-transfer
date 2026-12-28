@@ -20,6 +20,9 @@ version of the same photos. Corrupted photos are answered wrongly far more often
 unfair advantage, so within a draw both sets are cut to the same number of wrong and of right answers.
 F gets the same numbers, half from each of the other two natural shifts.
 
+--test-kind picks other test sets with the same training (scripts/run_new_shifts.sh). Row F and the average over the
+shifts exist only for the three main shifts.
+
 Everything is averaged over --draws training draws. Each bootstrap resample of the test images uses
 one draw, so the 95% intervals cover both the test images and which photos were drawn for training.
 """
@@ -98,11 +101,15 @@ def canary_score(canary, calib_cache, shift_cache, s, ref):
     return canary.score(s.scores["msp"], d, ref.scores["msp"][ok], d_ref[ok])
 
 
-def run_model(scores_dir, cache_dir, id_name, mix_name, m, photos, draws, n_boot, learner, canary_fit=None):
+def run_model(scores_dir, cache_dir, id_name, mix_name, m, photos, draws, n_boot, learner, canary_fit=None, test_kind="natural"):
     mdir, cdir = Path(scores_dir) / m, Path(cache_dir) / m
     load = lambda n: (load_scores(mdir / f"{n}.npz"), load_scores(reference_path(mdir, n, "calib")))  # noqa: E731
     shifts = {f.stem: load(f.stem) for f in sorted(mdir.glob("*.npz")) if f.stem not in ("id_calib", "id_test")}
-    natural = [n for n, (s, _) in shifts.items() if s.meta["kind"] == "natural"]
+    natural = [n for n, (s, _) in shifts.items() if s.meta["kind"] == test_kind]
+    if not natural:
+        raise SystemExit(f"[{m}] no scored shifts of kind {test_kind}")
+    main_shifts = test_kind == "natural"
+    trained = [k for k in TRAINED if main_shifts or k != "F_natural_all"]
     calib, clean = load_scores(mdir / "id_calib.npz"), load_scores(mdir / "id_test.npz")
     mix = load_scores(mdir / MATCHED_DIR / f"{mix_name}.npz")
 
@@ -161,6 +168,8 @@ def run_model(scores_dir, cache_dir, id_name, mix_name, m, photos, draws, n_boot
             for k, model in models.items():
                 x = x_nat[n][:, :n_conf] if k == "C_clean_conf" else x_nat10[n] if "+" in k else x_nat[n]
                 preds[n][k, d] = model.predict_proba(x)[:, 1]
+            if not main_shifts:
+                continue
             others = [o for o in natural if o != n]  # half from each of the other two shifts
             xs, ys = [], []
             for lab, total in ((True, n_wrong), (False, n_right)):
@@ -172,7 +181,7 @@ def run_model(scores_dir, cache_dir, id_name, mix_name, m, photos, draws, n_boot
                     ys.append(np.full(k, lab))
             preds[n]["F_natural_all", d] = fit(np.vstack(xs), np.concatenate(ys)).predict_proba(x_nat[n])[:, 1]
 
-    methods = ["A_msp", "B_temperature", "B_pnorm", "B_repair", "S_sirc", "N_canary", *TRAINED]
+    methods = ["A_msp", "B_temperature", "B_pnorm", "B_repair", "S_sirc", "N_canary", *trained]
     for j, n in enumerate(natural):
         ok = shifts[n][0].correct
         get = lambda k, d: preds[n][k, d] if k in TRAINED else fixed[n][k]  # noqa: E731
@@ -185,11 +194,12 @@ def run_model(scores_dir, cache_dir, id_name, mix_name, m, photos, draws, n_boot
             w = np.bincount(rng.randint(0, len(ok), len(ok)), minlength=len(ok)).astype(np.float64)
             for k in methods:
                 boots[n][k][b] = _weighted_auroc(*groups[k, b % draws if k in TRAINED else 0], w * ~ok, w * ok)
-    points["natural_mean"] = {"auroc": {k: np.mean([points[n]["auroc"][k] for n in natural], axis=0) for k in methods},
-                              "aurc": {k: np.mean([points[n]["aurc"][k] for n in natural]) for k in methods}}
-    boots["natural_mean"] = {k: np.mean([boots[n][k] for n in natural], axis=0) for k in methods}
+    if main_shifts:
+        points["natural_mean"] = {"auroc": {k: np.mean([points[n]["auroc"][k] for n in natural], axis=0) for k in methods},
+                                  "aurc": {k: np.mean([points[n]["aurc"][k] for n in natural]) for k in methods}}
+        boots["natural_mean"] = {k: np.mean([boots[n][k] for n in natural], axis=0) for k in methods}
 
-    for n in [*natural, "natural_mean"]:
+    for n in points:
         a, b = points[n]["auroc"], boots[n]
         common = {"model": m, "heldout": n}
         for k in methods:
@@ -203,6 +213,8 @@ def run_model(scores_dir, cache_dir, id_name, mix_name, m, photos, draws, n_boot
                          "S_sirc": best_sirc, "N_canary": f"k={canary.k} w={canary.w:.2f}"}.get(k, "")
             out.append(r)
         for x, y in GAPS:
+            if x not in methods:
+                continue
             r = {**common, "row": f"{x.split('_')[0]}-{y.split('_')[0]}", "failure_auroc": (a[x] - a[y]).mean(),
                  "draw_sd": (a[x] - a[y]).std(ddof=1) if draws > 1 else ""}
             if n_boot:
@@ -221,13 +233,14 @@ def main():
     p.add_argument("--photos", type=int, default=12500, help="photos per training draw, out of the clean test photos")
     p.add_argument("--draws", type=int, default=20)
     p.add_argument("--canary-fit", help="fit CANARY on this cached dataset instead (e.g. imagenet_train100)")
+    p.add_argument("--test-kind", default="natural", help="test on the shifts with this kind in the config")
     p.add_argument("--learner", choices=["logreg", "gbm"], default="logreg")
     p.add_argument("--bootstrap", type=int, default=1000)
     p.add_argument("--out", default="results/main_table.csv")
     args = p.parse_args()
     models = args.models or sorted(d.name for d in Path(args.scores).iterdir() if (d / "id_calib.npz").exists())
     done = Parallel(n_jobs=min(3, len(models)))(
-        delayed(run_model)(args.scores, args.cache, args.id_dataset, args.corrupted, m, args.photos, args.draws, args.bootstrap, args.learner, args.canary_fit) for m in models)
+        delayed(run_model)(args.scores, args.cache, args.id_dataset, args.corrupted, m, args.photos, args.draws, args.bootstrap, args.learner, args.canary_fit, args.test_kind) for m in models)
     rows = [r for part in done for r in part]
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
