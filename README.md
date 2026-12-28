@@ -1,20 +1,26 @@
 # Does Failure Detection Transfer?
 
-*Distinguishing unfamiliar inputs from wrong predictions under natural distribution shifts.*
+**What does a failure detector gain from seeing shifted images, beyond a simple confidence fix?**
 
-OOD detectors flag inputs that look unfamiliar. Deployment needs something
-different: flags on predictions that are wrong. This project measures where the
-two diverge, and whether a failure detector trained on some shifts still works on
-shifts it has never seen.
+An image classifier can be wrong and still sound sure. A failure detector flags the answers that are probably wrong. A common idea is to train it on
+corrupted photos (noise, blur, fog) so that it copes with new kinds of images. We train the same detector on the same photos, clean and corrupted, and test
+both on real shifts, with seven ImageNet models.
 
-| RQ | Question | Script | Output |
-|---|---|---|---|
-| 1 | How well do OOD/confidence scores separate correct from wrong predictions under shift? | `03_benchmark.py` | `results/benchmark.csv` |
-| 2 | What do "unfamiliar but correct" and "familiar but wrong" cases look like; are they the same across models? | `04_quadrants.py` | `results/quadrants/` |
-| 3 | Does a learned failure detector transfer to unseen shifts, and do synthetic corruptions teach anything about natural shifts? | `05_transfer.py` | `results/transfer_*.csv` |
-| 4 | (optional) Do combined signals transfer better? | not built yet | |
+![What training on corrupted photos adds, on six test sets](report/figures/fig1_corrupted_vs_clean.png)
 
-**Minimum viable paper:** RQ1–3 on the ImageNet family alone.
+*Each dot is one model. Right of zero, corrupted training photos help; left of zero, they hurt. Lines are 95% ranges.*
+
+## Main findings
+
+- **Corrupted photos help on art and drawings and hurt on normal photos.** The clear gains are on ImageNet-R and Sketch. On all three ImageNet-V2 sets, every clear result is a loss.
+- **Part of our own prediction failed.** We wrote it down before testing on new photos. The harm on normal photos came back, but the help did not carry over to
+  ObjectNet, a strong shift made of real photos.
+- **Much of the gain is repaired confidence.** Averaged over three natural shifts, the detector gains 0.033 and 0.020 failure AUROC over plain confidence on two models whose
+  confidence is damaged, and 0.003 or less on the other five.
+- **A rival that uses clean photos only does as well or better on average** (our adapted version of CANARY, arXiv 2610.33063).
+
+The paper is not written yet. [report/PAPER_OUTLINE.md](report/PAPER_OUTLINE.md) has the plan, [JOURNAL.md](JOURNAL.md) the full history with the decisions and mistakes,
+and [report/NEXT_TASKS.md](report/NEXT_TASKS.md) the open checks.
 
 ## Status
 
@@ -35,7 +41,8 @@ shifts it has never seen.
 - [x] Prediction written first, then tested on ObjectNet and two more ImageNet-V2 sets (`scripts/run_new_shifts.sh`): one part failed, one held
 - [x] Gain split in three with stricter statistics, unseen corruptions, score importance, near-copies (steps 10–12)
 - [x] Paper outline and four figures (`report/`, `scripts/13_figures.py`)
-- [ ] RQ4 (optional), paper
+- [ ] Compare our CANARY with the published numbers, finish the literature search (`report/NEXT_TASKS.md`)
+- [ ] Paper
 
 ## Results
 
@@ -48,9 +55,9 @@ The numbers are in `results/` (`benchmark.csv`, `transfer_loso.csv`, `transfer_s
 ```
 01_extract.py   GPU (Mac/CUDA) run each model once per dataset -> cache/<model>/<dataset>.npz
 02_score.py     CPU           fit feature detectors on ID data; score everything -> scores/
-03_benchmark.py CPU           RQ1 table
-04_quadrants.py CPU           RQ2 counts, cross-model overlap, example image lists
-05_transfer.py  CPU           RQ3 leave-one-shift-out, synthetic->natural, clean vs synthetic training, cross-model
+03_benchmark.py CPU           how well each score finds wrong answers
+04_quadrants.py CPU           familiar or not x right or wrong: counts, cross-model overlap, example image lists
+05_transfer.py  CPU           does the detector transfer: leave-one-shift-out, synthetic->natural, clean vs synthetic training, cross-model
 06_main_table.py CPU          main table: MSP, simple repairs, SIRC, CANARY, detectors trained on clean / corrupted / natural shifts
 07_label_sheet.py CPU         page for labelling "familiar but wrong" images by hand
 08_read_labels.py CPU         turn the hand labels into results/hand_labels.csv
@@ -208,11 +215,10 @@ use `--datasets` to split the work across sessions. The cache is about 3–4 GB.
 
 ## Not built yet
 
-- **RQ4 / Step 6:** augmentation consistency (needs extra flipped/cropped forward passes in
+- **Agreement signals (parked):** augmentation consistency (needs extra flipped/cropped forward passes in
   `01_extract.py`) and 3-model disagreement (can be computed from existing caches).
 - **Camelyon17-WILDS:** optional; needs a trained model. Add a `wilds` dataset type and a
   checkpoint loader if you include it.
-- **Figures:** plot from the CSVs in a notebook of your own. The analysis and its interpretation are yours to write.
 
 ## Problems & fixes log
 
