@@ -28,7 +28,8 @@ shifts it has never seen.
 - [x] Fitting-set comparison: 100 vs 20 training images per class (`scripts/run_fit_comparison.sh`;
   results in `results/100-training-photos-per-class/` and `results/20-training-photos-per-class/`)
 - [x] Clean vs synthetic training images for the learned detector, equal sizes (`--protocol clean_vs_synth`)
-- [x] Main table, rows A to F, on five models (`scripts/run_main_table.sh`)
+- [x] Main table, rows A to F, on seven models (`scripts/run_main_table.sh`)
+- [x] How damaged each model's confidence is, next to what the detector gains (`scripts/09_confidence_damage.py`)
 - [x] Hand labels for 102 "familiar but wrong" images (`scripts/07_label_sheet.py`, `scripts/08_read_labels.py`)
 - [ ] RQ4 (optional), figures, paper
 
@@ -49,6 +50,7 @@ The numbers are in `results/` (`benchmark.csv`, `transfer_loso.csv`, `transfer_s
 06_main_table.py CPU          main table: MSP, simple repairs, SIRC, detectors trained on clean / corrupted / natural shifts
 07_label_sheet.py CPU         page for labelling "familiar but wrong" images by hand
 08_read_labels.py CPU         turn the hand labels into results/hand_labels.csv
+09_confidence_damage.py CPU   how damaged each model's confidence is -> results/confidence_damage.csv
 ```
 
 Only step 1 needs a GPU, and an Apple-silicon Mac is enough (see [Running step 1 on a Mac](#running-step-1-on-a-mac)).
@@ -164,6 +166,9 @@ saved in each cache file's `meta`).
 13. **Two extra ResNet-50s:** `resnet50_plain` (`resnet50.tv_in1k`: cross-entropy, no label smoothing, mixup or
    CutMix) and `resnet50_a1` (`resnet50.a1_in1k`: label smoothing 0.1, mixup and CutMix as in the main ResNet-50,
    but binary cross-entropy).
+14. **Two ResNet-101s as a second case:** `resnet101` (`resnet101.tv2_in1k`, torchvision's newer recipe, like the main
+   ResNet-50) and `resnet101_plain` (`resnet101.tv_in1k`, the older recipe). What we expected was written in
+   [JOURNAL.md](JOURNAL.md) before running them.
 
 ## Data you need on Kaggle
 

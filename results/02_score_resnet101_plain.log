@@ -1,0 +1,33 @@
+[resnet101_plain] kNN k chosen on calib: 1  (calib failure AUROC by k: 1=0.685, 2=0.680, 5=0.659, 10=0.621, 20=0.536, 50=0.456, 100=0.434, 200=0.424)
+[resnet101_plain] fitted mahalanobis on 20000 images
+[resnet101_plain] fitted knn on 20000 images
+[resnet101_plain] fitted gda on 20000 images
+[resnet101_plain] fitted feature_l1 on 20000 images
+[resnet101_plain] fitted residual on 20000 images
+[resnet101_plain] skipping imagenet_c-gaussian_noise-s3: no cache file
+[resnet101_plain] skipping imagenet_c-gaussian_noise-s5: no cache file
+[resnet101_plain] skipping imagenet_c-shot_noise-s3: no cache file
+[resnet101_plain] skipping imagenet_c-shot_noise-s5: no cache file
+[resnet101_plain] skipping imagenet_c-defocus_blur-s3: no cache file
+[resnet101_plain] skipping imagenet_c-defocus_blur-s5: no cache file
+[resnet101_plain] skipping imagenet_c-motion_blur-s3: no cache file
+[resnet101_plain] skipping imagenet_c-motion_blur-s5: no cache file
+[resnet101_plain] skipping imagenet_c-snow-s3: no cache file
+[resnet101_plain] skipping imagenet_c-snow-s5: no cache file
+[resnet101_plain] skipping imagenet_c-fog-s3: no cache file
+[resnet101_plain] skipping imagenet_c-fog-s5: no cache file
+[resnet101_plain] skipping imagenet_c-brightness-s3: no cache file
+[resnet101_plain] skipping imagenet_c-brightness-s5: no cache file
+[resnet101_plain] skipping imagenet_c-contrast-s3: no cache file
+[resnet101_plain] skipping imagenet_c-contrast-s5: no cache file
+[resnet101_plain] skipping imagenet_c-pixelate-s3: no cache file
+[resnet101_plain] skipping imagenet_c-pixelate-s5: no cache file
+[resnet101_plain] skipping imagenet_c-jpeg_compression-s3: no cache file
+[resnet101_plain] skipping imagenet_c-jpeg_compression-s5: no cache file
+[resnet101_plain] id_calib: n=5000, accuracy=0.7656
+[resnet101_plain] id_test: n=25000, accuracy=0.7712
+[resnet101_plain] imagenet_v2: n=10000, accuracy=0.6565
+[resnet101_plain] imagenet_r: matched ID reference with 200 classes (calib n=1000, test n=5000)
+[resnet101_plain] imagenet_r: n=30000, accuracy=0.3873
+[resnet101_plain] imagenet_sketch: n=50889, accuracy=0.2645
+[resnet101_plain] imagenet_c_mix (matched to id_test): n=25000, accuracy=0.4016

@@ -6,8 +6,10 @@ The README explains how to run things; this file explains how the project got he
 ## Where we are now
 
 - **Question (locked on 28 Dec 2026):** what does a failure detector gain from seeing shifted images, beyond a simple confidence fix?
-- **Main finding so far:** the detector clearly beats plain confidence (MSP) only on the one model whose confidence is damaged. On the other four it gains 0.002 or less.
-- **Weak spot:** that is one damaged model. The claim needs a second one.
+- **Main finding so far:** averaged over the three natural shifts, the detector clearly beats plain confidence (MSP) only on the
+  two models trained with torchvision's newer recipe, whose confidence is damaged: +0.033 and +0.020. On the other five it gains 0.003 or less.
+- **What the average hides:** on Sketch the detector also helps the healthy ResNets, by up to 0.02. The older-recipe ones lose about as much again on ImageNet-V2.
+- **Weak spots:** ViT's confidence is somewhat damaged too, but the detector gains nothing there. And both damaged models are ResNets from the same recipe.
 - **Rule:** the question does not change again until the paper is drafted. New ideas go under "Parked".
 
 ## Next steps
@@ -15,7 +17,7 @@ The README explains how to run things; this file explains how the project got he
 - [x] Main table, rows A to F, on the three original models
 - [x] The ResNet-50 test: the same table on two ResNet-50s trained differently
 - [x] First reading of the result, using the table under "How we will decide"
-- [ ] Second case: ResNet-101 in two versions, newer recipe and older recipe
+- [x] Second case: ResNet-101 in two versions, newer recipe and older recipe
 - [ ] Add an adapted CANARY as a rival method
 - [x] Label about 100 "familiar but wrong" images by hand: wrong label, several objects, or a true model error
 - [ ] Figures, then write the paper
@@ -129,6 +131,45 @@ names, A and B, without saying which one was the dataset's label.
 - **Limits:** one labeller, who is not a breed expert and could look up breed features; some early images were redone after the
   rules were made clearer; only 34 images per shift, so the ranges are wide. The 15 repeated images all got the same answer,
   but they were seen again on the same day and none was a "couldn't tell", so this is a mild check.
+
+**9. The ResNet-101 result.** Three of our four predictions held, and one missed narrowly.
+
+| | Newer recipe | Older recipe |
+|---|---|---|
+| Damage: best simple repair minus MSP, clean calib photos | predicted at least +0.03, got **+0.0285** (range 0.021 to 0.037): **just missed** | predicted less than +0.01, got +0.0004: held |
+| Total gain: E minus A, natural shifts | predicted at least +0.015, got **+0.0196** (range 0.017 to 0.022): held | predicted less than +0.01, got +0.0029: held |
+
+We don't move the threshold afterwards, so by our own rule this is strong support, not a clean pass. The newer version is
+clearly damaged and gains about seven times as much as the older one.
+
+| Row | ResNet-101 (newer) | ResNet-101 plain (older) |
+|---|---|---|
+| A. MSP | 0.843 | 0.845 |
+| B. Simple repair, chosen on clean photos | 0.851 | 0.830 |
+| C. Clean photos, confidence only | 0.854 | 0.830 |
+| D. Clean photos, all scores | 0.858 | 0.837 |
+| E. Corrupted photos, all scores | 0.862 | 0.847 |
+| F. Other natural shifts, all scores | 0.854 | 0.838 |
+
+All seven models, most damaged first (`results/confidence_damage.csv`):
+
+| Model | Damage | Gain, average | Gain on V2 | Gain on R | Gain on Sketch |
+|---|---|---|---|---|---|
+| ResNet-50 (newer recipe) | +0.073 | +0.033 | +0.052 | +0.004 | +0.045 |
+| ResNet-101 (newer recipe) | +0.029 | +0.020 | +0.022 | +0.002 | +0.034 |
+| ViT-B/16 | +0.018 | +0.001 | +0.001 | +0.002 | +0.001 |
+| ResNet-50 A1 | +0.004 | +0.002 | -0.002 | +0.000 | +0.008 |
+| CLIP B/32 | +0.002 | +0.001 | -0.001 | +0.000 | +0.003 |
+| ResNet-50 plain | +0.001 | +0.002 | -0.015 | +0.002 | +0.020 |
+| ResNet-101 plain | +0.000 | +0.003 | -0.011 | +0.001 | +0.018 |
+
+- **ImageNet-V2 shows the pattern most clearly.** On this mild shift only the two damaged models gain. The two older-recipe ResNets lose.
+- **Correction to section 6.** Saying the healthy models gain nothing is true only on average. On Sketch the plain ResNets gain about
+  0.02, and seeing corrupted photos is what brings it. The paper must show each shift, not only the average.
+- **ViT doesn't fit neatly.** It has some damage but no gain, so damage alone doesn't guarantee a gain.
+- **For the newer ResNet-101,** a detector trained only on clean photos gives about 76% of the gain (74% for ResNet-50). The simple repair gives 43% (60% for ResNet-50).
+- **A repair chosen on clean photos can backfire.** On the older ResNet-101 it looked harmless on clean photos (+0.0004) but cost 0.014 on the natural shifts.
+- **Limit:** seven models is a small number, and several are related, so we describe the pattern and don't claim a law.
 
 ## Parked
 
