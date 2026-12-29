@@ -1,0 +1,9 @@
+dataset,question,same,out_of,share,low,high,kappa
+all,five answers,77,102,0.755,0.663,0.828,0.563
+all,true model error or not,82,102,0.804,0.716,0.869,0.582
+imagenet_r,five answers,27,34,0.794,0.632,0.897,0.074
+imagenet_r,true model error or not,28,34,0.824,0.665,0.917,0.157
+imagenet_sketch,five answers,28,34,0.824,0.665,0.917,0.617
+imagenet_sketch,true model error or not,29,34,0.853,0.699,0.936,0.635
+imagenet_v2,five answers,22,34,0.647,0.479,0.785,0.496
+imagenet_v2,true model error or not,25,34,0.735,0.569,0.854,0.360
