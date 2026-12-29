@@ -487,6 +487,79 @@ Counted now: 3,186 of the 10,000 photos in "threshold 0.7" and 3,070 in "top ima
 - **Two small corrections to my notes.** Going from 20 to 100 photos per class (28 December, point 1) changed the unfamiliarity scores by less than 0.01 on average over the three shifts, but by up to 0.014 on a single shift (CLIP, kNN, Sketch). And `LITERATURE.md` said temperature scaling cannot reorder images; it can, which is why the paper calls the simple repair more than calibration.
 - **Still open:** the TODOs at the top of the draft (my own words, papers to open, author names, why five corruption types were left out, the commit).
 
+**27. Five more checks, written down before running any of them.** Written on 29 December, before any run and before computing any statistic for the new groups, labels or sets. The rules don't change afterwards. If I find a bug
+later, I fix it, add a test and write it here, and the rules stay as they are.
+
+*Statistics, the same as in the paper.* "Clear" means p < 0.05 after a Holm correction within the family given for each check, with 10,000 resamples over the photos and the 20 training draws. "Too small to matter" means that the whole 95%
+range lies within ±0.01; this limit is now fixed. "Hurts" means compared with the same detector trained on clean photos (E minus D). "The five ResNets" are ResNet-50 and ResNet-101 (newer recipe), ResNet-50 A1, ResNet-50 plain and ResNet-101 plain.
+The drawn sets, like ObjectNet, are never used for training or for choosing a setting.
+
+**A. ImageNet-R split by type of picture** (no new photos). The type is in each file name.
+- **Group P, photos of physical objects:** toy, sculpture, origami (3,257 photos).
+- **Group D, drawn or painted pictures:** art, cartoon, deviantart, graffiti, graphic, painting, sketch, sticker, tattoo (18,926 photos).
+- **Left out as unclear:** misc, videogame and embroidery (7,817 photos). They are reported by type, outside the rule.
+- **Measured:** for each model and group, the accuracy drop against the clean test photos of the same 200 classes, and E minus D. Holm family: 7 models × 2 groups = 14.
+- **"Help"** on a group: E minus D is clearly positive on at least 3 of the five ResNets. **"No help":** the upper end of the 95% range is below +0.01 on at least 3 of the five. Anything else is "unclear". If a group meets both (clear gains
+  that are too small to matter), it is also "unclear".
+
+| Outcome | What it means |
+|---|---|
+| Help on D, no help on P, and P's average drop within 10 points of D's | The help follows "not a photo" |
+| Help on D, no help on P, and P's drop more than 10 points smaller | Style and strength can't be separated |
+| Help on both | The help is not about drawings |
+| No help on D | I have to rethink what drives the help on ImageNet-R |
+| Anything else | Unclear |
+
+- The average drop in this rule is over the five ResNets, because the rule is about them. The average over all seven models is reported too.
+- **Caveat:** the type is a search tag from the collection of the dataset, not a checked label.
+
+**B. ImageNet-V2 with several valid labels** (no new photos).
+- **Labels:** Anzaku et al., "Leveraging Human-Machine Interactions for Computer Vision Dataset Quality Enhancement", from the GitHub repository `esla/Multilabelfy`. Known before this check, without running any model: all 10,000 photos are
+  covered, 47.88% have more than one valid label, 129 have none, and 8,797 keep their original label.
+- **Rescoring:** an answer is right if it is any valid label. The 129 photos without a valid label are left out. The original labels are used on the same 9,871 photos for comparison. The detector scores don't change, only right and wrong. Holm family: 7 models.
+- With the original labels, three models clearly lose on ImageNet-V2: ViT, ResNet-50 plain and ResNet-101 plain.
+- **"The harm holds"** if at least 2 of these 3 are still clear losses. **"Mostly a label effect"** if at most 1 is, and the average of E minus D over the seven models is above -0.002. Anything else is **"partly"**.
+
+**C1. A second type of detector.** The main table and the three new sets again with gradient-boosted trees (`--learner gbm`: depth 3, learning rate 0.05, 300 rounds, seed 0), nothing tuned. Holm families: 21 for the main sets and 21 for the new sets.
+**"The pattern holds"** if all three parts hold; otherwise I report which parts fail:
+1. clear help on Sketch for at least 4 of the five ResNets;
+2. a clear loss on ImageNet-V2 for at least 2 of ViT, ResNet-50 plain and ResNet-101 plain;
+3. on each of the two new V2 sets, at least 3 clear losses and at most 1 clear gain.
+
+**C2. The number of training photos.** The main sets again with 1,000, 2,500, 5,000 and 25,000 drawn photos (the main table uses 12,500), logistic regression, 20 draws each. This check is descriptive, with 95% ranges.
+- **"The sign holds"** if, at every size from 2,500 up, the average of E minus D over the five ResNets is above 0 on Sketch and at or below 0 on ImageNet-V2.
+- **"The help needs scarce data"** if the Sketch average at 25,000 is less than half the average at 2,500.
+- Row F is left out here: at 25,000 it would need more right answers from ImageNet-V2 than some models give. This doesn't touch the clean- and corruption-trained detectors.
+
+**D. Drawn versions of the ImageNet-V2 photos** (new images). The same 10,000 photos become four test-only sets: a cartoon with 12 colours, and line drawings at σ = 0.7, 1.4 and 2.8. I fixed the settings of the transform by looking at 8 photos,
+without running any model.
+- **Measured:** the accuracy drop against the clean test photos, and E minus D for the seven main models. Holm family: 7 × 4 = 28.
+- **"Help"** on a set: E minus D is clearly positive for at least 3 of the five ResNets. **"No help":** for at most 1.
+
+| Outcome | Rule |
+|---|---|
+| Style | Help on the cartoon and on all three line sets |
+| Strength | No help on the cartoon, help on σ = 2.8, and the five-ResNet average of E minus D rises with the average drop over the four sets (Spearman at least 0.8) |
+| Neither | No help on any of the four sets |
+| Mixed | Anything else |
+
+- The average drop is over the five ResNets, as in check A.
+- **Caveat:** the cartoon's smoothing and its few colours are a little like blur and JPEG, which are among the training corruptions. The line drawings are not like any training corruption.
+
+**E. A pair of recipes outside the ResNets** (new model outputs). torchvision's `regnet_y_3_2gf` with two sets of weights:
+- **V1, the simple recipe:** 100 epochs, without label smoothing, mixup or CutMix (torchvision's recipe for "medium models"); 78.9% top-1.
+- **V2, the newer recipe:** label smoothing 0.1, mixup and CutMix, among other changes (torchvision issue 3995, "New Recipe (without FixRes mitigations)"); 82.0% top-1.
+- The pair stays out of the main table and its averages. Holm families: 2 models × 3 main sets, and 2 × 3 for the new sets. The drawn sets are reported for the RegNets too, outside the rule of check D.
+
+| | Prediction |
+|---|---|
+| E1 | Damage (best simple repair minus MSP, clean calibration photos) is at least +0.015 for V2 and below +0.010 for V1 |
+| E2 | The total gain (E minus A, average of V2, R and Sketch) is at least +0.010 for V2 and below +0.005 for V1 |
+| E3 | Corrupted photos clearly help both models on Sketch |
+| E4 | Corrupted photos clearly hurt V1 on ImageNet-V2 |
+
+- **"The recipe causes the damage, outside ResNets too"** holds if E1 holds for both weights. **"The corrupted-photo pattern replicates"** holds if E3 and E4 both hold.
+
 **The main sentence for the paper now:** training a failure detector on corrupted photos helps the ResNets on art and drawings, does little on ordinary photos in unusual settings, and
 hurts on normal photos; a good method that uses only clean photos matches or beats it on average.
 
