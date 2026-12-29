@@ -7,7 +7,7 @@ Every number below comes from `results/`. If a table is rerun, check this file a
 
 **The question:** what does a failure detector gain from seeing shifted images, beyond a simple confidence fix?
 
-**The answer in one sentence:** training on corrupted photos helps on art and drawings, does little on ordinary photos in unusual
+**The answer in one sentence:** training on corrupted photos helps the ResNets on art and drawings, does little on ordinary photos in unusual
 settings, and hurts on normal photos; a good method that uses only clean photos (CANARY) matches or beats it on average.
 
 "Hurts" always means compared with the same detector trained on clean photos. Say this once, early, and keep to it.
@@ -17,7 +17,7 @@ settings, and hurts on normal photos; a good method that uses only clean photos 
 | Claim | Evidence | Where |
 |---|---|---|
 | 1. What corrupted photos add depends on the test set. After correction they clearly help in 9 of 14 cases on ImageNet-R and Sketch, and clearly hurt in 3 of 7 on ImageNet-V2 | `gain_split.csv` | Figure 1 |
-| 2. On new photos, with the prediction written first, the harm came back (5 of 7 models on both new V2 sets). The help did not carry over to ObjectNet (2 of 7 models by the rule I had fixed, 1 after correction; I had predicted at least 4) | `new_shifts.csv` | Figure 1, Table 2 |
+| 2. On new photos, with the prediction written first, the harm came back (5 of 7 models on both new V2 sets). The help did not carry over to ObjectNet (2 of 7 models by the rule I had fixed, 1 after correction; I had predicted at least 4) | `new_shifts.csv` | Figure 1, Table 3 |
 | 3. Averaged over the three natural shifts, the detector's gain over plain confidence is sizeable only where that confidence is damaged: +0.034 and +0.020, against 0.003 or less on the other five models | `main_table.csv`, `confidence_damage.csv` | Figure 2 |
 | 4. CANARY, with clean photos only, beats my detector on average on six of seven models and ties on CLIP | `main_table.csv` | Figure 3 |
 
@@ -27,6 +27,8 @@ settings, and hurts on normal photos; a good method that uses only clean photos 
 - that gains are larger when confidence is weaker. CANARY's authors already report that, and Kalita & Singh see a related pattern. Claim 3 supports them and cites both.
 - that label smoothing causes the damage. ResNet-50 A1 also used it and is fine.
 - a general law. Seven models, several of them related.
+- that corrupted photos help on art and drawings for every model. Every clear gain is on a ResNet; the ViT and CLIP never gain clearly.
+- that "art and drawings" rather than shift strength is the cause. ObjectNet's drop (35.5 points) is smaller than ImageNet-R's (47.1) and Sketch's (45.6), so a stronger threshold can't be ruled out.
 - that corrupted photos help on "strong shifts". That was my prediction, and it failed.
 
 ## 1. Introduction (about 1 page)
@@ -52,14 +54,14 @@ I am reading each paper myself before citing it. Notes, sections and numbers are
 - **Seven models:** ResNet-50 and ResNet-101 (newer and older recipe each), ResNet-50 A1, ViT-B/16, zero-shot CLIP B/32
 - **Test sets:** ImageNet-V2, ImageNet-R, Sketch (main table). ObjectNet and two more V2 sets (prediction test only)
 - **The rows of the main table:** A plain confidence, B simple repair, C and D detector trained on clean photos, E on corrupted photos, F on other natural shifts, N CANARY
-- **The key control:** D and E use the *same* photos, clean or corrupted, in equal numbers
+- **The key control:** D and E start from the *same* 12,500 drawn photos, clean or corrupted, and are cut to the same number of right and wrong answers. After the cut they share 70 to 86% of their photos (`matched_sets.csv`), so don't write "the same photos"
 - **Measure:** failure AUROC. AURC, AUGRC and the errors left after refusing 20% go in the appendix
 - **Statistics:** 95% ranges over photos and training draws; Holm correction, separately for the main sets and the new sets (21 comparisons each)
 - **Say openly:** the 0.01 "too small to matter" limit was chosen after seeing the main table
 
 ## 4. Results (about 3 pages)
 
-**4.1 Most of the average gain is repaired confidence.** Figure 2, Figure 4, Table 1.
+**4.1 Most of the average gain is repaired confidence.** Figure 2, Figure 4, Table 2.
 - For the damaged ResNet-50, simple repair gives +0.020 of the +0.034 and corrupted photos +0.008.
 - The ViT is the exception: some damage, no gain. Show it, don't hide it.
 - The simple repair changes the *order* of the photos, not only the probabilities: it is chosen for the best ranking on clean photos. So it is more than calibration. Say this where row B is introduced.
@@ -70,9 +72,9 @@ I am reading each paper myself before citing it. Notes, sections and numbers are
 - On ImageNet-R much of the help is recovery: the clean-trained detector is worse than plain confidence on three ResNets, and against plain confidence the corruption-trained one gains at most 0.004.
 - CLIP gains nothing anywhere, and the ViT gains nothing clear.
 
-**4.3 The prediction test.** Figure 1, Table 2 (predicted, got, held or failed).
+**4.3 The prediction test.** Figure 1, Table 3 (predicted, got, held or failed).
 - V2 held on both sets, ObjectNet failed. Report the failed part as failed.
-- Table 2 counts "clear" by the 95% range, because that was the rule written down first. Figure 1 uses the stricter Holm correction, so it shows 1 clear gain on ObjectNet, not 2. Say this in the caption.
+- Table 3 counts "clear" by the 95% range, because that was the rule written down first. Figure 1 uses the stricter Holm correction, so it shows 1 clear gain on ObjectNet, not 2. Say this in the caption.
 - ObjectNet is a strong shift (accuracy falls by 35.5 points) but still photos. So "strong" was the wrong explanation; "art and drawings" fits what I have.
 - The two new V2 sets share about half their photos, so they are not two separate confirmations. About a third of each is also in the main V2 set; without those photos the harm stays clear on the same five models (`v2_unshared_photos.csv`). Say both.
 
@@ -99,7 +101,10 @@ I am reading each paper myself before citing it. Notes, sections and numbers are
 - A bug in how scores were ranked was found and fixed after the prediction was written, but before any result on the new sets.
 - The main pattern was first noticed after looking at the results. That is why section 4.3 exists.
 
-## 7. Reproducibility
+## 7. Conclusion (a few sentences)
+- Most of the gain is repaired confidence; what corrupted photos add depends on the test set; a clean-photo method matches or beats it. Seeing shifted images is a bet on what the shift will look like.
+
+## Reproducibility (unnumbered)
 Code commit, one command per table (`scripts/run_main_table.sh`, `scripts/run_new_shifts.sh`), one script for all figures (`scripts/13_figures.py`).
 
 ## Figures and tables
@@ -110,9 +115,10 @@ Code commit, one command per table (`scripts/run_main_table.sh`, `scripts/run_ne
 | Figure 2 | Damage against gain | `fig2_damage_vs_gain` |
 | Figure 3 | My detector and CANARY, both against plain confidence | `fig3_canary` |
 | Figure 4 | The gain in three parts | `fig4_gain_split` |
-| Table 1 | Main table, average of the three natural shifts, all rows and models | `main_table.csv` |
-| Table 2 | The prediction and what happened | JOURNAL.md, section 16 |
+| Table 1 | The seven models and their accuracy | `accuracy.csv` |
+| Table 2 | Main table, average of the three natural shifts, all rows and models | `main_table.csv` |
+| Table 3 | The prediction and what happened | `new_shifts.csv`, `gain_split_new_shifts.csv`; the prediction itself: JOURNAL.md, section 11 (section 16 has older rounding) |
 
-**Appendix:** main table for each test set, other measures, unseen corruptions, which scores matter, hand labels, near-copies, 100 against 20 photos per class.
+**Appendix** (`report/PAPER_APPENDIX.md`, written by `scripts/18_appendix_tables.py`): main table for each test set, other measures, unseen corruptions, which scores matter, hand labels, near-copies, 100 against 20 photos per class.
 
 **Point out in the caption of Figure 1:** the newer-recipe ResNet-50 has a very wide range on ImageNet-R, because the result there depends on which photos were drawn for training.

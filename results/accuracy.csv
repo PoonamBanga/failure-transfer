@@ -1,0 +1,64 @@
+model,photos_from,photos,accuracy
+resnet50,id_calib,5000,0.792200
+resnet50,id_test,25000,0.799600
+resnet50,imagenet_v2,10000,0.695900
+resnet50,imagenet_r,30000,0.411667
+resnet50,imagenet_sketch,50889,0.279746
+resnet50,objectnet,17261,0.456115
+resnet50,imagenet_v2_threshold,10000,0.766400
+resnet50,imagenet_v2_top,10000,0.811900
+resnet50,"id_test, corrupted",25000,0.466720
+resnet101,id_calib,5000,0.800800
+resnet101,id_test,25000,0.816320
+resnet101,imagenet_v2,10000,0.705800
+resnet101,imagenet_r,30000,0.437933
+resnet101,imagenet_sketch,50889,0.301774
+resnet101,objectnet,17261,0.480853
+resnet101,imagenet_v2_threshold,10000,0.784200
+resnet101,imagenet_v2_top,10000,0.827300
+resnet101,"id_test, corrupted",25000,0.547520
+vit_b16,id_calib,5000,0.840400
+vit_b16,id_test,25000,0.853800
+vit_b16,imagenet_v2,10000,0.756900
+vit_b16,imagenet_r,30000,0.588700
+vit_b16,imagenet_sketch,50889,0.448348
+vit_b16,objectnet,17261,0.561845
+vit_b16,imagenet_v2_threshold,10000,0.824000
+vit_b16,imagenet_v2_top,10000,0.856600
+vit_b16,"id_test, corrupted",25000,0.706000
+resnet50_a1,id_calib,5000,0.787400
+resnet50_a1,id_test,25000,0.802200
+resnet50_a1,imagenet_v2,10000,0.686300
+resnet50_a1,imagenet_r,30000,0.398033
+resnet50_a1,imagenet_sketch,50889,0.287724
+resnet50_a1,objectnet,17261,0.422571
+resnet50_a1,imagenet_v2_threshold,10000,0.766900
+resnet50_a1,imagenet_v2_top,10000,0.813300
+resnet50_a1,"id_test, corrupted",25000,0.483160
+clip_b32,id_calib,5000,0.586200
+clip_b32,id_test,25000,0.589320
+clip_b32,imagenet_v2,10000,0.528100
+clip_b32,imagenet_r,30000,0.625133
+clip_b32,imagenet_sketch,50889,0.386331
+clip_b32,objectnet,17261,0.445976
+clip_b32,imagenet_v2_threshold,10000,0.598200
+clip_b32,imagenet_v2_top,10000,0.645700
+clip_b32,"id_test, corrupted",25000,0.345560
+resnet50_plain,id_calib,5000,0.741600
+resnet50_plain,id_test,25000,0.758960
+resnet50_plain,imagenet_v2,10000,0.632600
+resnet50_plain,imagenet_r,30000,0.354333
+resnet50_plain,imagenet_sketch,50889,0.229834
+resnet50_plain,objectnet,17261,0.374833
+resnet50_plain,imagenet_v2_threshold,10000,0.722700
+resnet50_plain,imagenet_v2_top,10000,0.778800
+resnet50_plain,"id_test, corrupted",25000,0.349720
+resnet101_plain,id_calib,5000,0.765600
+resnet101_plain,id_test,25000,0.771200
+resnet101_plain,imagenet_v2,10000,0.656500
+resnet101_plain,imagenet_r,30000,0.387300
+resnet101_plain,imagenet_sketch,50889,0.264537
+resnet101_plain,objectnet,17261,0.403221
+resnet101_plain,imagenet_v2_threshold,10000,0.742000
+resnet101_plain,imagenet_v2_top,10000,0.787700
+resnet101_plain,"id_test, corrupted",25000,0.401640

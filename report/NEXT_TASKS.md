@@ -11,7 +11,7 @@ But the detector may win for a simpler reason: it only repairs a model whose con
 
 **Question (locked).** What does a failure detector gain from seeing shifted images, beyond a simple confidence fix?
 
-**Setup.** Seven ImageNet models. The same small detector (logistic regression on 9 scores) is trained on the same photos, once clean and once corrupted.
+**Setup.** Seven ImageNet models. The same small detector (logistic regression on 9 scores) is trained on matched sets of the same drawn photos, once clean and once corrupted.
 It is tested on real shifts: ImageNet-V2 (new normal photos), ImageNet-R (art, toys, cartoons), Sketch (drawings) and, later, ObjectNet and two more V2 sets.
 
 **Measure.** Failure AUROC: take one wrong and one right answer at random. How often does the wrong one get the higher warning score? 0.5 is guessing, 1.0 is perfect.

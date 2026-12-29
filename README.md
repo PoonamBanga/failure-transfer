@@ -3,7 +3,7 @@
 **What does a failure detector gain from seeing shifted images, beyond a simple confidence fix?**
 
 An image classifier can be wrong and still sound sure. A failure detector flags the answers that are probably wrong. A common idea is to train it on
-corrupted photos (noise, blur, fog) so that it copes with new kinds of images. I train the same detector on the same photos, clean and corrupted, and test
+corrupted photos (noise, blur, fog) so that it copes with new kinds of images. I train the same detector on matched sets of clean and corrupted photos, and test
 both on real shifts, with seven ImageNet models.
 
 ![What training on corrupted photos adds, on six test sets](report/figures/fig1_corrupted_vs_clean.png)
@@ -12,14 +12,14 @@ both on real shifts, with seven ImageNet models.
 
 ## Main findings
 
-- **Corrupted photos help on art and drawings and hurt on normal photos.** The clear gains are on ImageNet-R and Sketch. On all three ImageNet-V2 sets, every clear result is a loss.
+- **Corrupted photos help on art and drawings and hurt on normal photos.** The clear gains are on ImageNet-R and Sketch, all of them for ResNets. On all three ImageNet-V2 sets, every clear result is a loss.
 - **Part of my own prediction failed.** I wrote it down before testing on new photos. The harm on normal photos came back, but the help did not carry over to
   ObjectNet, a strong shift made of real photos.
 - **Much of the gain is repaired confidence.** Averaged over three natural shifts, the detector gains 0.034 and 0.020 failure AUROC over plain confidence on two models whose
   confidence is damaged, and 0.003 or less on the other five.
 - **A rival that uses clean photos only does as well or better on average** (my adapted version of CANARY, arXiv 2610.33063).
 
-The paper is in progress. [report/PAPER_DRAFT.md](report/PAPER_DRAFT.md) has a first draft of the results section, [report/PAPER_OUTLINE.md](report/PAPER_OUTLINE.md) the plan, [JOURNAL.md](JOURNAL.md) the full history with the decisions and mistakes,
+The paper is in progress. [report/PAPER_DRAFT.md](report/PAPER_DRAFT.md) has a first draft of every section (the appendix is [report/PAPER_APPENDIX.md](report/PAPER_APPENDIX.md)), [report/PAPER_OUTLINE.md](report/PAPER_OUTLINE.md) the plan, [JOURNAL.md](JOURNAL.md) the full history with the decisions and mistakes,
 and [report/NEXT_TASKS.md](report/NEXT_TASKS.md) the open checks.
 
 ## Status
@@ -43,7 +43,7 @@ and [report/NEXT_TASKS.md](report/NEXT_TASKS.md) the open checks.
 - [x] Paper outline and four figures (`report/`, `scripts/13_figures.py`)
 - [x] Literature search (`report/LITERATURE.md`)
 - [x] My CANARY compared with the published numbers: all three gains within 0.001 (`scripts/14_canary_published.py`, `results/canary_vs_published.csv`)
-- [ ] Paper
+- [ ] Paper: every section has a first draft (`report/PAPER_DRAFT.md`); still to do: my own words and the TODOs at its top
 
 ## Results
 
@@ -70,6 +70,8 @@ The numbers are in `results/` (`benchmark.csv`, `transfer_loso.csv`, `transfer_s
 14_canary_published.py CPU    my CANARY against the numbers in its paper
 15_compare_labellers.py CPU   how often two people agree on the hand labels
 16_v2_unshared_photos.py CPU  the new V2 results without the photos shared with the main V2 set
+17_setup_numbers.py CPU       accuracies, training-set sizes and accuracy drops for the paper's setup section
+18_appendix_tables.py CPU     the paper's appendix tables, from results/ -> report/PAPER_APPENDIX.md
 ```
 
 Only step 1 needs a GPU, and an Apple-silicon Mac is enough (see [Running step 1 on a Mac](#running-step-1-on-a-mac)).
@@ -85,6 +87,29 @@ cd ~/research/failure-transfer
 ../.venv/bin/python scripts/05_transfer.py --protocol synth2nat --bootstrap 1000 --out results/transfer_synth2nat.csv
 ../.venv/bin/python scripts/05_transfer.py --protocol clean_vs_synth --train-sizes 5000 30000 --bootstrap 1000 --out results/transfer_clean_vs_synth.csv
 ```
+
+## Reproduce the paper
+
+Every table and figure comes from one script. The order, once the data are in `data/` (each command is taken from the script's own docstring; the list has not been run in one go):
+
+```bash
+caffeinate -i bash scripts/run_main_table.sh    # features, scores, results/main_table.csv
+caffeinate -i bash scripts/run_new_shifts.sh    # ObjectNet and two more V2 sets: results/new_shifts.csv
+../.venv/bin/python scripts/06_main_table.py --bootstrap 0 --out /tmp/main.csv --save-to scores_detectors
+../.venv/bin/python scripts/06_main_table.py --test-kind new_natural --bootstrap 0 --out /tmp/new.csv --save-to scores_detectors
+../.venv/bin/python scripts/10_gain_split.py --out results/gain_split.csv                                   # Figures 1 and 4
+../.venv/bin/python scripts/10_gain_split.py --kind new_natural --out results/gain_split_new_shifts.csv
+../.venv/bin/python scripts/09_confidence_damage.py                                                         # Figure 2
+../.venv/bin/python scripts/11_extra_checks.py --out-dir results
+../.venv/bin/python scripts/12_near_duplicates.py --out results/near_duplicates.csv
+../.venv/bin/python scripts/14_canary_published.py --models resnet50_a1 vit_b16
+../.venv/bin/python scripts/16_v2_unshared_photos.py
+../.venv/bin/python scripts/17_setup_numbers.py                                                            # Table 1
+../.venv/bin/python scripts/13_figures.py
+../.venv/bin/python scripts/18_appendix_tables.py
+```
+
+Appendix F also needs `scripts/run_fit_comparison.sh` and `06_main_table.py --canary-fit imagenet_train100` (design decisions 3 and 15), and the hand labels need steps 7, 8 and 15. The two new ImageNet-V2 sets come from the ImageNetV2 authors' Hugging Face page and ObjectNet from a WebDataset copy on Hugging Face (`scripts/fetch_new_shifts.py`).
 
 ## Running step 1 on a Mac
 
@@ -154,7 +179,7 @@ saved in each cache file's `meta`).
    held-out one.
 8. **Detectors:** MSP, max logit, energy, entropy, DOCTOR (no input perturbation), Mahalanobis
    (penultimate layer, tied covariance, no input preprocessing), kNN (k chosen on the ID calib
-   split from 1–50, because the fitting set has 20 images per class; the paper used k=1000 on all
+   split from 1–200, because the fitting set has 20 images per class; the paper used k=1000 on all
    of ImageNet train), and DDU-style GDA (tied covariance on
    ImageNet, full on CIFAR; no spectral norm, so not full DDU). The top-2 margin is included as an
    extra cheap feature. **SIRC** (Xia & Bouganis, 2022) is a fixed-rule baseline that mixes a softmax
@@ -236,7 +261,7 @@ Every problem I hit, what caused it and how it was fixed. Newest first.
 | 28 Dec 2026 | Extraction would have stopped on the training photos with `KeyError: '.done'` | `fetch_train_subset.py` keeps its progress in a `.done` folder next to the class folders, and the loader rejects any folder that is not a class | The loader skips hidden folders; unknown class folders still raise an error. Covered by a test | Fixed |
 | 28 Dec 2026 | The training-photo download stopped after 20 of 176 shards | It was tied to the session that started it, which ended | Restarted as its own process; it resumes from the finished shards | Fixed |
 | 27 Dec 2026 | On ImageNet-R, the learned confidence-only detector fell far below MSP (ResNet-50 0.795 vs 0.865) | ImageNet-R scores use 200-class outputs, but were standardised against 1,000-class calib scores, so entropy, energy and the rest sat on a different scale from training | Matched references: ID images of the same 200 classes, scored the same way, used for normalisation, thresholds, SIRC and OOD AUROC | Fixed |
-| 27 Dec 2026 | kNN ranked errors *below* correct answers on ImageNet val (failure AUROC 0.32–0.35) | `knn_k` was 50 but the fit split has only 20 images per class, so the 50th neighbour is always another class and the score measured how crowded a class region is | `"knn_k": "auto"`: `02_score.py` picks k from [1, 2, 5, 10, 20, 50] by failure AUROC on the ID *calib* split (no shift data). Chosen: ResNet-50 1, ViT 2, CLIP 1; failure AUROC on ID test now 0.69 / 0.74 / 0.59 | Fixed |
+| 27 Dec 2026 | kNN ranked errors *below* correct answers on ImageNet val (failure AUROC 0.32–0.35) | `knn_k` was 50 but the fit split has only 20 images per class, so the 50th neighbour is always another class and the score measured how crowded a class region is | `"knn_k": "auto"`: `02_score.py` picks k from [1, 2, 5, 10, 20, 50, 100, 200] by failure AUROC on the ID *calib* split (no shift data). Chosen: ResNet-50 1, ViT 2, CLIP 1; failure AUROC on ID test now 0.69 / 0.74 / 0.59 | Fixed |
 | 27 Dec 2026 | Scoring run took 1 h 43 min instead of 2 min | The Mac went to sleep: only the extraction was wrapped in `caffeinate` | Run long CPU steps with `caffeinate -i` too | Fixed |
 | 27 Dec 2026 | On the Mac, 512 images took 395 s instead of ~13 s | macOS starts DataLoader workers with `spawn`; spawned workers loaded images ~50x slower than the main process (cause inside macOS not pinned down) | `--worker-start auto` uses `fork` on macOS: 512 images in 13.4 s, outputs bit-identical to the spawn run (checked with `compare_caches.py`) | Fixed |
 | 27 Dec 2026 | fp16 on MPS is not exactly fp32 | Half-precision rounding flips near-tie predictions | Measured: up to 1.2% of predictions differ (CLIP, Gaussian noise s5). Full run uses fp32 | Decided: fp32 |

@@ -7,7 +7,7 @@ The README explains how to run things; this file explains how the project got he
 
 - **Question (locked on 28 Dec 2026):** what does a failure detector gain from seeing shifted images, beyond a simple confidence fix?
 - **Main finding so far:** averaged over the three natural shifts, the detector's gain over plain confidence (MSP) is sizeable only on the
-  two models trained with torchvision's newer recipe, whose confidence is damaged: +0.033 and +0.020. On the other five it gains 0.003 or less.
+  two models trained with torchvision's newer recipe, whose confidence is damaged: +0.034 and +0.020. On the other five it gains 0.003 or less.
 - **The closest rival, CANARY, changes the picture.** It uses clean photos only, yet it matches or beats my detector trained on
   corrupted photos on average. What corrupted photos add on top is mixed: a gain on Sketch, a loss on ImageNet-V2 for most models.
 - **What the average hides:** on Sketch the detector also helps the healthy ResNets, by up to 0.02. The older-recipe ones lose about as much again on ImageNet-V2.
@@ -36,7 +36,7 @@ The README explains how to run things; this file explains how the project got he
 - [x] Literature search (`report/LITERATURE.md`, section 20)
 - [x] Read ShiftProbe in full: it never trains on clean photos (section 20)
 - [ ] Show Figure 1 to a professor and ask for feedback
-- [ ] Write the paper: the results section has a first draft (`report/PAPER_DRAFT.md`)
+- [ ] Write the paper: every section has a first draft (`report/PAPER_DRAFT.md`, appendix in `report/PAPER_APPENDIX.md`); still to do: my own words and the TODOs at its top (section 26)
 - [x] Merge `mac-mps` into `main`
 
 ### How I will decide
@@ -473,7 +473,21 @@ Counted now: 3,186 of the 10,000 photos in "threshold 0.7" and 3,070 in "top ima
 - **This check was not planned before the results were known,** and the paper says so.
 - **Also today:** all write-ups now say "I" instead of "we". In the sections with predictions and rules, only the wording about who did it changed, not the numbers or conditions; the original text is in the git history.
 
-**The main sentence for the paper now:** training a failure detector on corrupted photos helps on art and drawings, does little on ordinary photos in unusual settings, and
+**25. First draft of the setup section** (`report/PAPER_DRAFT.md`, `scripts/17_setup_numbers.py`), 29 December. Written from the code, the config and the result files.
+- **"The same photos" was too strong.** The clean and the corrupted training set start from the same 12,500 drawn photos, but both are then cut to the same number of right and of wrong answers. A photo can be answered
+  correctly when clean and wrongly when corrupted, so the final sets share only 70 to 86% of their photos (`results/matched_sets.csv`). The results don't change; the paper and the notes now say "matched sets".
+- **Tables renumbered:** Table 1 is now the seven models with their accuracy (`results/accuracy.csv`), Table 2 the main table, Table 3 the prediction.
+
+**26. A check of the whole project, and a first draft of every section** (`report/PAPER_DRAFT.md`, `report/PAPER_APPENDIX.md`, `scripts/18_appendix_tables.py`), 29 December.
+- **The numbers hold.** Every number in Sections 3 and 4 matches `results/`. Accuracy and plain confidence recomputed from the saved model outputs give the same values. The clean- and corruption-trained detectors, trained again on a second computer (Linux, ARM CPU) for a sample of models and draws, give the saved scores to within 10⁻⁸. All 47 tests pass there too.
+- **ObjectNet is a strong shift, but weaker than ImageNet-R and Sketch.** Accuracy falls by 35.5 points on ObjectNet, by 47.1 on ImageNet-R and by 45.6 on Sketch (`results/accuracy_drop.csv`, now written by `scripts/17_setup_numbers.py`). So my data can't separate "not a photograph" from "a very strong shift". The prediction still failed by the rule I fixed (at least 20 points), and the paper now says both.
+- **Every clear gain from corrupted photos is on a ResNet.** The ViT and CLIP never gain clearly, so the abstract, the introduction and the main sentence below now say so.
+- **Corrections in the draft.** Table 1 called the detectors' training photos "the test part" of the validation set. ImageNet-C has fifteen corruption types and I use ten. The check without the shared V2 photos uses 2,000 resamples. One of the four clear gains on ImageNet-R (+0.001, ResNet-101 newer recipe) is also too small to matter. The three copied photos in the fitting split also set up CANARY.
+- **New in the appendix:** every method on every test set, with SIRC (it stays below CANARY on every model on average); the other measures; how many cases count as too small to matter with other limits (6, 9, 13 and 15 of 21 for 0.005, 0.01, 0.015 and 0.02); unseen corruptions; which scores matter; the hand labels; 20 against 100 photos per class; how strong each shift is; and the CANARY check.
+- **Two small corrections to my notes.** Going from 20 to 100 photos per class (28 December, point 1) changed the unfamiliarity scores by less than 0.01 on average over the three shifts, but by up to 0.014 on a single shift (CLIP, kNN, Sketch). And `LITERATURE.md` said temperature scaling cannot reorder images; it can, which is why the paper calls the simple repair more than calibration.
+- **Still open:** the TODOs at the top of the draft (my own words, papers to open, author names, why five corruption types were left out, the commit).
+
+**The main sentence for the paper now:** training a failure detector on corrupted photos helps the ResNets on art and drawings, does little on ordinary photos in unusual settings, and
 hurts on normal photos; a good method that uses only clean photos matches or beats it on average.
 
 ## Parked
