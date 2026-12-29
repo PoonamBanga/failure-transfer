@@ -5,7 +5,7 @@
 # results/ to make it again.
 #
 #   caffeinate -i bash scripts/run_extra_checks.sh                 # everything, in order
-#   caffeinate -i bash scripts/run_extra_checks.sh cpu             # only some stages: cpu smoke drawn regnet summary
+#   caffeinate -i bash scripts/run_extra_checks.sh cpu             # only some stages: cpu smoke drawn regnet labels_after summary
 set -euo pipefail
 cd "$(dirname "$0")/.."
 PY="${PY:-../.venv/bin/python} -W ignore"
@@ -45,6 +45,7 @@ cpu() {
     run gain_split_photos_$n.csv scripts/10_gain_split.py --detectors scores_detectors_n$n --average $RESNETS
   done
   run gain_split_photos_12500.csv scripts/10_gain_split.py --average $RESNETS
+  run gain_split_new_shifts_resnets.csv scripts/10_gain_split.py --kind new_natural --average $RESNETS   # for Figure 5
 }
 
 smoke() {
@@ -84,7 +85,15 @@ regnet() {
   $PY scripts/17_setup_numbers.py --scores $S --models $REGNET --shifts $NATURAL $NEW $DRAWN --prefix regnet_ >> "$LOG" 2>&1
 }
 
+# every valid label for the new V2 versions, the headline numbers, the drawn sets and the RegNets. Decided after seeing check B, so outside the rules
+labels_after() {
+  run v2_multilabel_new_versions.csv scripts/20_v2_multilabel.py --sets imagenet_v2_threshold imagenet_v2_top --models $SEVEN
+  run v2_multilabel_headline.csv scripts/23_v2_multilabel_headline.py
+  run v2_multilabel_drawn.csv scripts/20_v2_multilabel.py --sets $DRAWN --models $SEVEN
+  run v2_multilabel_regnet.csv scripts/20_v2_multilabel.py --sets imagenet_v2 $DRAWN --models $REGNET --scores scores_regnet --detectors scores_detectors_regnet
+}
+
 summary() { $PY scripts/21_new_checks_summary.py; }
 
-for stage in "${@:-cpu smoke drawn regnet summary}"; do for s in $stage; do echo "$(date +%T) $s"; $s; done; done
+for stage in "${@:-cpu smoke drawn regnet labels_after summary}"; do for s in $stage; do echo "$(date +%T) $s"; $s; done; done
 echo "$(date +%T) ALL DONE"

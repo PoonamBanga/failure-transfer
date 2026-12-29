@@ -100,6 +100,9 @@ def test_any_valid_label_counts():
     valid = {"a": {1, 2}, "b": {3}, "c": set()}
     ok, keep = script("20_v2_multilabel").rescore(np.array([2, 1, 0]), ["a", "b", "c"], valid)
     assert ok.tolist() == [True, False, False] and keep.tolist() == [True, True, False]
+    # a photo that is not in the label file (most of the two new ImageNet-V2 sets) is left out as well
+    ok, keep = script("20_v2_multilabel").rescore(np.array([2, 5]), ["a", "not listed"], valid)
+    assert ok.tolist() == [True, False] and keep.tolist() == [True, False]
 
 
 def test_summary_reads_the_result_files(tmp_path, monkeypatch):
