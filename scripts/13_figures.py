@@ -4,7 +4,7 @@
 
 fig1_corrupted_vs_clean   What seeing corrupted photos adds over clean photos (E minus D), on all six test sets
 fig2_damage_vs_gain       How damaged a model's confidence is, against what the detector gains over MSP
-fig3_canary               Our detector and CANARY, both as the gain over MSP
+fig3_canary               This study's detector and CANARY, both as the gain over MSP
 fig4_gain_split           The gain in three parts: simple repair, learning from clean photos, seeing corrupted photos
 
 Everything is failure AUROC with 95% ranges. Writes a PDF (for the paper) and a PNG (for reading) to report/figures/.
@@ -150,7 +150,7 @@ def fig3() -> None:
             dot(ax, y + 0.19, g[m, s, "N-A"], "failure_auroc", BLUE, marker="D", size=3.4)
     axes[0, 2].tick_params(labelbottom=True)
     axes[1, 2].axis("off")
-    axes[1, 2].legend(handles=[key(ORANGE, "Our detector,\ntrained on corrupted photos"),
+    axes[1, 2].legend(handles=[key(ORANGE, "This study's detector,\ntrained on corrupted photos"),
                                key(BLUE, "CANARY,\nclean photos only", marker="D")],
                       loc="center left", frameon=False, fontsize=8, labelspacing=1.2)
     fig.supxlabel("Gain in failure AUROC over plain confidence (MSP)", fontsize=8, color=INK2)
