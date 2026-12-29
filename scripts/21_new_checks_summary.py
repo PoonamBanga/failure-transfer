@@ -5,7 +5,8 @@
 Reads the result files of checks A to E (scripts/run_extra_checks.sh writes them), applies ftransfer/rules.py and writes
 results/new_checks.csv: one row per rule, with what was written down before, what came out, and pass or fail. Checks A and D
 had no prediction, only a table that says what each outcome means, so their result is "outcome". Checks without result
-files yet are left out.
+files yet are left out. The column "every_valid_label" shows the same comparison when every valid label of ImageNet-V2 counts, for the
+checks that use its photos (D and E4). I added it after seeing check B: it never changes a result.
 """
 from __future__ import annotations
 
@@ -41,6 +42,11 @@ def split(name, metric="failure_auroc"):
 
 def show(g):
     return f"{g['gain']:+.4f} [{g['lo']:+.4f}, {g['hi']:+.4f}]"
+
+
+def valid(name):
+    """(model, test set) -> E minus D with every valid label, from a file of 20_v2_multilabel.py"""
+    return {(r["model"], r["heldout"]): gain(r) for r in read(name) if r["labels"] == "all valid"}
 
 
 def tally(gains):
@@ -110,7 +116,17 @@ def check_d():
     out, rho = R.check_d(state[DRAWN[0]], [state[s] for s in DRAWN[1:]], avg, drops)
     yield ("D", "Drawn versions of the ImageNet-V2 photos", "no prediction, a table of outcomes",
            f"{out}. " + "; ".join(f"{s.replace('imagenet_v2_', '')}: {state[s]} ({tally(gains[s])} ResNets, average {show(g['average', s])}, "
-                                  f"drop {d:.1f} points)" for s, d in zip(DRAWN, drops)) + f"; Spearman {rho:.2f}", "outcome")
+                                  f"drop {d:.1f} points)" for s, d in zip(DRAWN, drops)) + f"; Spearman {rho:.2f}", "outcome",
+           drawn_valid(drops))
+
+
+def drawn_valid(drops):
+    v = valid("v2_multilabel_drawn.csv")
+    gains = {s: [v[m, s] for m in R.RESNETS] for s in DRAWN}
+    state = [R.drawn_state(gains[s]) for s in DRAWN]
+    out, _ = R.check_d(state[0], state[1:], [v["average, five ResNets", s]["gain"] for s in DRAWN], drops)
+    return f"{out}. " + "; ".join(f"{s.replace('imagenet_v2_', '')}: {x} ({tally(gains[s])} ResNets, average {show(v['average, five ResNets', s])})"
+                                  for s, x in zip(DRAWN, state))
 
 
 def check_e():
@@ -121,13 +137,15 @@ def check_e():
     damage, total = pick(damage), pick(total)
     sketch, v2 = ({k: g[m, s] for k, m in REGNET.items()} for s in ("imagenet_sketch", "imagenet_v2"))
     out = R.check_e(damage, total, sketch, v2)
+    vl = {k: valid("v2_multilabel_regnet.csv")[m, "imagenet_v2"] for k, m in REGNET.items()}
     holm = lambda x: f"{show(x)}, p_holm {x['p_holm']:.4f}"  # noqa: E731
     yield "E1", "Damage, V2 weights (newer recipe)", "at least +0.015", f"{damage['V2']:+.4f}", verdict(out["E1 V2"])
     yield "E1", "Damage, V1 weights (simple recipe)", "below +0.010", f"{damage['V1']:+.4f}", verdict(out["E1 V1"])
     yield "E2", "Total gain, V2 weights", "at least +0.010", f"{total['V2']:+.4f}", verdict(out["E2 V2"])
     yield "E2", "Total gain, V1 weights", "below +0.005", f"{total['V1']:+.4f}", verdict(out["E2 V1"])
     yield "E3", "Corrupted photos help on Sketch", "clear gain for both weights", f"V1 {holm(sketch['V1'])}; V2 {holm(sketch['V2'])}", verdict(out["E3"])
-    yield "E4", "Corrupted photos hurt on ImageNet-V2", "clear loss for V1", f"V1 {holm(v2['V1'])}; V2 {holm(v2['V2'])}", verdict(out["E4"])
+    yield "E4", "Corrupted photos hurt on ImageNet-V2", "clear loss for V1", f"V1 {holm(v2['V1'])}; V2 {holm(v2['V2'])}", verdict(out["E4"]), \
+        "; ".join(f"{k} {holm(v)}" for k, v in vl.items())
     recipe, pattern = out["E1 V1"] and out["E1 V2"], out["E3"] and out["E4"]
     yield "E", "The recipe causes the damage, outside ResNets too", "E1 holds for both weights", str(recipe), verdict(recipe)
     yield "E", "The corrupted-photo pattern replicates", "E3 and E4 hold", str(pattern), verdict(pattern)
@@ -142,8 +160,8 @@ def main() -> None:
             print(f"{check.__name__}: not run yet ({Path(e.filename).name} is missing)")
     with open(RES / "new_checks.csv", "w", newline="") as f:
         w = csv.writer(f)
-        w.writerow(["check", "rule", "written_before", "found", "result"])
-        w.writerows(rows)
+        w.writerow(["check", "rule", "written_before", "found", "result", "every_valid_label"])
+        w.writerows([*r, ""][:6] for r in rows)
     for r in rows:
         print(" | ".join(r))
 

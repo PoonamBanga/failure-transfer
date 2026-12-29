@@ -1,0 +1,27 @@
+model,photos_from,photos,accuracy
+regnety032_v1,id_calib,5000,0.774800
+regnety032_v1,id_test,25000,0.788520
+regnety032_v1,imagenet_v2,10000,0.671600
+regnety032_v1,imagenet_r,30000,0.376967
+regnety032_v1,imagenet_sketch,50889,0.246989
+regnety032_v1,objectnet,17261,0.411622
+regnety032_v1,imagenet_v2_threshold,10000,0.754500
+regnety032_v1,imagenet_v2_top,10000,0.804000
+regnety032_v1,imagenet_v2_cartoon,10000,0.092000
+regnety032_v1,imagenet_v2_lines1,10000,0.011900
+regnety032_v1,imagenet_v2_lines2,10000,0.015800
+regnety032_v1,imagenet_v2_lines3,10000,0.009100
+regnety032_v1,"id_test, corrupted",25000,0.381720
+regnety032_v2,id_calib,5000,0.804600
+regnety032_v2,id_test,25000,0.818480
+regnety032_v2,imagenet_v2,10000,0.703300
+regnety032_v2,imagenet_r,30000,0.442167
+regnety032_v2,imagenet_sketch,50889,0.304938
+regnety032_v2,objectnet,17261,0.474712
+regnety032_v2,imagenet_v2_threshold,10000,0.783400
+regnety032_v2,imagenet_v2_top,10000,0.823200
+regnety032_v2,imagenet_v2_cartoon,10000,0.219500
+regnety032_v2,imagenet_v2_lines1,10000,0.063100
+regnety032_v2,imagenet_v2_lines2,10000,0.050700
+regnety032_v2,imagenet_v2_lines3,10000,0.022200
+regnety032_v2,"id_test, corrupted",25000,0.531760

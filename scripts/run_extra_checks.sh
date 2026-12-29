@@ -18,7 +18,7 @@ REGNET="regnety032_v1 regnety032_v2"
 NATURAL="imagenet_v2 imagenet_r imagenet_sketch"
 NEW="objectnet imagenet_v2_threshold imagenet_v2_top"
 DRAWN="imagenet_v2_cartoon imagenet_v2_lines1 imagenet_v2_lines2 imagenet_v2_lines3"
-LOG=results/run_extra_checks.log
+LOG=data/run_extra_checks.log
 
 # run <result file> <command...>: skipped when the result file is already there. The file gets its name only at the end.
 run() {
