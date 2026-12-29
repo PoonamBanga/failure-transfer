@@ -11,6 +11,8 @@
     "resnet101_plain": {"type": "timm", "name": "resnet101.tv_in1k"},
     "vit_b16":  {"type": "timm", "name": "vit_base_patch16_224.augreg2_in21k_ft_in1k"},
     "clip_b32": {"type": "open_clip", "arch": "ViT-B-32-quickgelu", "pretrained": "openai"},
+    "regnety032_v1": {"type": "torchvision", "name": "regnet_y_3_2gf", "weights": "IMAGENET1K_V1"},
+    "regnety032_v2": {"type": "torchvision", "name": "regnet_y_3_2gf", "weights": "IMAGENET1K_V2"},
     "resnet18_sn_seed0":   {"type": "ddu_checkpoint", "path": "FILL_ME/ddu-runs/sn_seed0/final.pt"},
     "resnet18_nosn_seed0": {"type": "ddu_checkpoint", "path": "FILL_ME/ddu-runs/nosn_seed0/final.pt"}
   },
@@ -45,6 +47,11 @@
                         "note": "optional: scripts/fetch_new_shifts.py. Test only: its authors don't allow training or tuning on it"},
     "imagenet_v2_threshold": {"type": "imagenet_v2", "root": "FILL_ME/imagenetv2-threshold0.7-format-val", "family": "imagenet", "role": "shift", "kind": "new_natural"},
     "imagenet_v2_top": {"type": "imagenet_v2", "root": "FILL_ME/imagenetv2-top-images-format-val", "family": "imagenet", "role": "shift", "kind": "new_natural"},
+    "imagenet_v2_cartoon": {"type": "imagenet_v2_drawn", "base": "imagenet_v2", "style": "cartoon", "level": 12, "family": "imagenet", "role": "shift", "kind": "drawn",
+                            "note": "test only, like the three line drawings: JOURNAL.md, section 27, check D"},
+    "imagenet_v2_lines1": {"type": "imagenet_v2_drawn", "base": "imagenet_v2", "style": "lines", "level": 0.7, "family": "imagenet", "role": "shift", "kind": "drawn"},
+    "imagenet_v2_lines2": {"type": "imagenet_v2_drawn", "base": "imagenet_v2", "style": "lines", "level": 1.4, "family": "imagenet", "role": "shift", "kind": "drawn"},
+    "imagenet_v2_lines3": {"type": "imagenet_v2_drawn", "base": "imagenet_v2", "style": "lines", "level": 2.8, "family": "imagenet", "role": "shift", "kind": "drawn"},
     "imagenet_train100": {"type": "imagenet_folder", "root": "FILL_ME/imagenet-train-subset", "family": "imagenet", "role": "id_fit",
                           "note": "optional: 100 training images per class from scripts/fetch_train_subset.py; used only with 02_score.py --fit-dataset"},
     "imagenet_c_mix": {

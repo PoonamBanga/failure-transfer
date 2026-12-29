@@ -3,6 +3,7 @@
 Model specs come from the config, for example:
     "resnet50": {"type": "timm", "name": "resnet50.tv2_in1k"}
     "vit_b16":  {"type": "timm", "name": "vit_base_patch16_224.augreg2_in21k_ft_in1k"}
+    "regnety032_v2": {"type": "torchvision", "name": "regnet_y_3_2gf", "weights": "IMAGENET1K_V2"},
     "clip_b32": {"type": "open_clip", "arch": "ViT-B-32-quickgelu", "pretrained": "openai"}
     "resnet18_sn_seed0": {"type": "ddu_checkpoint", "path": ".../final.pt"}
 Record the exact timm/open_clip versions you used in the paper.
@@ -15,6 +16,8 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
+IMAGENET_MEAN = (0.485, 0.456, 0.406)
+IMAGENET_STD = (0.229, 0.224, 0.225)
 CLIP_MEAN = (0.48145466, 0.4578275, 0.40821073)
 CLIP_STD = (0.26862954, 0.26130258, 0.27577711)
 CIFAR10_MEAN = (0.4914, 0.4822, 0.4465)
@@ -46,6 +49,21 @@ class TimmModel(FeatureModel):
         tokens = self.net.forward_features(self.normalise(x_uint8))
         feats = self.net.forward_head(tokens, pre_logits=True)
         return self.net.get_classifier()(feats), feats
+
+
+class TorchvisionModel(FeatureModel):
+    """A torchvision classifier that ends in `fc`, for weights that timm doesn't have."""
+
+    def __init__(self, name: str, weights: str = None):
+        import torchvision
+        super().__init__(IMAGENET_MEAN, IMAGENET_STD)
+        net = torchvision.models.get_model(name, weights=weights).eval()
+        self.fc, net.fc = net.fc, nn.Identity()
+        self.net = net
+
+    def forward(self, x_uint8):
+        feats = self.net(self.normalise(x_uint8))
+        return self.fc(feats), feats
 
 
 def imagenet_class_names() -> List[str]:
@@ -95,6 +113,8 @@ def build_model(spec: dict) -> FeatureModel:
     t = spec["type"]
     if t == "timm":
         return TimmModel(spec["name"])
+    if t == "torchvision":
+        return TorchvisionModel(spec["name"], spec.get("weights"))
     if t == "open_clip":
         return ClipZeroShot(spec["arch"], spec["pretrained"], spec.get("templates", ("a photo of a {}.",)))
     if t == "ddu_checkpoint":

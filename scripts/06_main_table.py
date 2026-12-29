@@ -101,7 +101,7 @@ def canary_score(canary, calib_cache, shift_cache, s, ref):
     return canary.score(s.scores["msp"], d, ref.scores["msp"][ok], d_ref[ok])
 
 
-def run_model(scores_dir, cache_dir, id_name, mix_name, m, photos, draws, n_boot, learner, canary_fit=None, test_kind="natural", save_to=None):
+def run_model(scores_dir, cache_dir, id_name, mix_name, m, photos, draws, n_boot, learner, canary_fit=None, test_kind="natural", save_to=None, skip_natural_row=False):
     mdir, cdir = Path(scores_dir) / m, Path(cache_dir) / m
     load = lambda n: (load_scores(mdir / f"{n}.npz"), load_scores(reference_path(mdir, n, "calib")))  # noqa: E731
     shifts = {f.stem: load(f.stem) for f in sorted(mdir.glob("*.npz")) if f.stem not in ("id_calib", "id_test")}
@@ -109,7 +109,8 @@ def run_model(scores_dir, cache_dir, id_name, mix_name, m, photos, draws, n_boot
     if not natural:
         raise SystemExit(f"[{m}] no scored shifts of kind {test_kind}")
     main_shifts = test_kind == "natural"
-    trained = [k for k in TRAINED if main_shifts or k != "F_natural_all"]
+    with_f = main_shifts and not skip_natural_row
+    trained = [k for k in TRAINED if with_f or k != "F_natural_all"]
     calib, clean = load_scores(mdir / "id_calib.npz"), load_scores(mdir / "id_test.npz")
     mix = load_scores(mdir / MATCHED_DIR / f"{mix_name}.npz")
 
@@ -164,7 +165,7 @@ def run_model(scores_dir, cache_dir, id_name, mix_name, m, photos, draws, n_boot
             for k, model in models.items():
                 x = x_nat[n][:, :n_conf] if k == "C_clean_conf" else x_nat10[n] if "+" in k else x_nat[n]
                 preds[n][k, d] = wrong_score(model, x)
-            if not main_shifts:
+            if not with_f:
                 continue
             others = [o for o in natural if o != n]  # half from each of the other two shifts
             xs, ys = [], []
@@ -235,13 +236,15 @@ def main():
     p.add_argument("--canary-fit", help="fit CANARY on this cached dataset instead (e.g. imagenet_train100)")
     p.add_argument("--test-kind", default="natural", help="test on the shifts with this kind in the config")
     p.add_argument("--save-to", help="also save every detector's score for every test photo (for 10_gain_split.py)")
+    p.add_argument("--skip-natural-row", action="store_true", help="leave out row F: with many --photos the other natural "
+                   "shifts don't have enough right or wrong answers for it")
     p.add_argument("--learner", choices=["logreg", "gbm"], default="logreg")
     p.add_argument("--bootstrap", type=int, default=1000)
     p.add_argument("--out", default="results/main_table.csv")
     args = p.parse_args()
     models = args.models or sorted(d.name for d in Path(args.scores).iterdir() if (d / "id_calib.npz").exists())
     done = Parallel(n_jobs=min(3, len(models)))(
-        delayed(run_model)(args.scores, args.cache, args.id_dataset, args.corrupted, m, args.photos, args.draws, args.bootstrap, args.learner, args.canary_fit, args.test_kind, args.save_to) for m in models)
+        delayed(run_model)(args.scores, args.cache, args.id_dataset, args.corrupted, m, args.photos, args.draws, args.bootstrap, args.learner, args.canary_fit, args.test_kind, args.save_to, args.skip_natural_row) for m in models)
     rows = [r for part in done for r in part]
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)

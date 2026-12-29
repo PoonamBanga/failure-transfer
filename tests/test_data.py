@@ -97,3 +97,56 @@ def test_hidden_folders_are_skipped_but_unknown_classes_still_fail(tmp_path):
     (tmp_path / "n2").mkdir()
     with pytest.raises(KeyError):
         list_folder_samples(tmp_path, {"n1": 0})
+
+
+def _photo(seed=0, size=224):
+    rng = np.random.RandomState(seed)
+    small = rng.randint(0, 256, (8, 8, 3), dtype=np.uint8)
+    return Image.fromarray(small).resize((size, size), Image.NEAREST)  # sharp edges, so there are lines to find
+
+
+@pytest.mark.parametrize("style,level", [("cartoon", 12), ("lines", 0.7), ("lines", 1.4), ("lines", 2.8)])
+def test_drawings(style, level):
+    from ftransfer.data import draw_pil
+    a, b = (np.asarray(draw_pil(_photo(), style, level)) for _ in range(2))
+    assert a.shape == (224, 224, 3) and a.dtype == np.uint8 and (a == b).all()
+    assert not (a == np.asarray(_photo())).all()
+    if style == "lines":
+        assert (a[..., 0] == a[..., 1]).all() and (a[..., 0] == a[..., 2]).all() and 0 < (a < 128).mean() < 0.9
+    else:
+        assert len(np.unique(a.reshape(-1, 3), axis=0)) > 2 and not (a[..., 0] == a[..., 1]).all()
+
+
+def test_unknown_drawing_style():
+    from ftransfer.data import draw_pil
+    with pytest.raises(ValueError):
+        draw_pil(_photo(), "oil", 1)
+
+
+def test_drawn_set_uses_the_v2_photos(fake_cfg):
+    from ftransfer.data import draw_pil
+    cfg = {**fake_cfg, "datasets": {**fake_cfg["datasets"], "drawn": {
+        "type": "imagenet_v2_drawn", "base": "imagenet_v2", "style": "lines", "level": 1.4, "family": "imagenet", "role": "shift", "kind": "drawn"}}}
+    v2, _ = build_dataset("imagenet_v2", cfg)
+    ds, info = build_dataset("drawn", cfg)
+    assert ds.paths == v2.paths and (ds.labels == v2.labels).all() and info["class_subset"] is None
+    photo = Image.fromarray(v2[1][0].permute(1, 2, 0).numpy())  # drawn after the crop and resize
+    assert (ds[1][0].permute(1, 2, 0).numpy() == np.asarray(draw_pil(photo, "lines", 1.4))).all()
+
+
+def test_example_config_has_the_drawn_sets_for_testing_only():
+    cfg = json.loads((Path(__file__).resolve().parents[1] / "configs/experiment.example.json").read_text())
+    drawn = {k: v for k, v in cfg["datasets"].items() if v["type"] == "imagenet_v2_drawn"}
+    assert {(v["style"], v["level"]) for v in drawn.values()} == {("cartoon", 12), ("lines", 0.7), ("lines", 1.4), ("lines", 2.8)}
+    assert all(v["base"] == "imagenet_v2" and v["role"] == "shift" and v["kind"] == "drawn" for v in drawn.values())
+    assert {"regnety032_v1", "regnety032_v2"} <= set(cfg["models"]) - set(cfg["families"]["imagenet"]["models"])
+
+
+def test_torchvision_model_returns_logits_and_features():
+    import torch
+    from ftransfer.models import build_model
+    model = build_model({"type": "torchvision", "name": "regnet_y_3_2gf", "weights": None})
+    with torch.no_grad():
+        logits, feats = model(torch.randint(0, 256, (2, 3, 224, 224), dtype=torch.uint8))
+    assert logits.shape == (2, 1000) and feats.shape == (2, 1512)
+    assert torch.allclose(model.fc(feats), logits)

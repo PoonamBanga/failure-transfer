@@ -5,7 +5,7 @@ Each dataset entry has:
     family   which in-distribution it belongs to ("imagenet", "cifar10")
     role     "id", "id_fit", "shift", or "matched" (corrupted versions of the clean test photos, one
              per photo; kept out of the benchmark and only used as training data by 06_main_table.py)
-    kind     for shifts: "natural" or "synthetic"
+    kind     for shifts: "natural" or "synthetic"; "new_natural" and "drawn" are for testing only
     group    for shifts: leave-one-shift-out holds out a whole group at once,
              e.g. both severities of one corruption. Defaults to the dataset name.
 

@@ -51,6 +51,7 @@ CONF = ["msp", "max_logit", "energy", "entropy", "doctor", "margin"]
 OOD = ["mahalanobis", "knn", "gda"]
 DEFAULT_DETECTORS = CONF + OOD
 GROUP_PRESETS = {"default": {"conf": CONF, "ood": OOD, "both": CONF + OOD}, "all": {"all": DEFAULT_DETECTORS}}
+TEST_ONLY = ("new_natural", "drawn")  # kinds of shift that nothing may be trained or tuned on
 BASELINES = ["msp", *SIRC_PAIRS]  # MSP and every SIRC variant
 
 
@@ -67,11 +68,11 @@ def parse_groups(specs):
 
 
 def load_model_scores(scores_dir: Path, model: str):
-    """Shift scores and, for each shift, its matching in-distribution calib scores. The sets kept for testing our
-    prediction are left out: leave-one-shift-out would train on them, and ObjectNet may never be used for training."""
+    """Shift scores and, for each shift, its matching in-distribution calib scores. The sets kept for testing a
+    prediction (TEST_ONLY) are left out: leave-one-shift-out would train on them, and ObjectNet may never be used for training."""
     mdir = scores_dir / model
     shifts = {f.stem: load_scores(f) for f in sorted(mdir.glob("*.npz")) if f.stem not in ("id_calib", "id_test")}
-    shifts = {n: s for n, s in shifts.items() if s.meta.get("kind") != "new_natural"}
+    shifts = {n: s for n, s in shifts.items() if s.meta.get("kind") not in TEST_ONLY}
     calib_paths = {name: reference_path(mdir, name, "calib") for name in shifts}
     loaded = {p: load_scores(p) for p in set(calib_paths.values())}
     return shifts, {name: loaded[p] for name, p in calib_paths.items()}

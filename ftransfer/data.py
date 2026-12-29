@@ -16,6 +16,7 @@ Supported `type`s:
     imagenet_val_corrupted  a fixed subset of the ImageNet val *test split*, corrupted
                             on the fly with the `imagecorruptions` package
     imagenet_val_corrupted_mix  every photo of that test split once, each with one random corruption
+    imagenet_v2_drawn       the photos of an imagenet_v2 dataset, turned into a cartoon or a line drawing
     cifar10                 torchvision CIFAR-10 (train or test)
     cifar10c                CIFAR-10-C .npy files (one file per corruption, 5 severities)
 """
@@ -27,7 +28,8 @@ from typing import Dict, List, Optional, Tuple
 
 import numpy as np
 import torch
-from PIL import Image
+from PIL import Image, ImageFilter
+from scipy.ndimage import gaussian_filter
 from torch.utils.data import Dataset
 
 IMG_EXTS = {".jpg", ".jpeg", ".png", ".bmp", ".webp"}
@@ -81,6 +83,37 @@ def corrupt_pil(img: Image.Image, corruption: str, severity: int, seed: int) -> 
     return Image.fromarray(np.uint8(np.clip(out, 0, 255)))
 
 
+# Drawings of photos (JOURNAL.md, section 27, check D). The settings were fixed on 8 photos before any model saw them.
+
+def _gray01(img):
+    return np.asarray(img.convert("L"), dtype=np.float64) / 255.0
+
+
+def _xdog(gray, sigma, k=1.6, tau=0.98, eps=-0.005, phi=200.0):
+    """Line detector of Winnemöller et al. (2012): 1 = paper, 0 = ink."""
+    d = gaussian_filter(gray, sigma) - tau * gaussian_filter(gray, k * sigma)
+    return np.clip(np.where(d >= eps, 1.0, 1.0 + np.tanh(phi * (d - eps))), 0.0, 1.0)
+
+
+def _median(img, size, times):
+    for _ in range(times):
+        img = img.filter(ImageFilter.MedianFilter(size))
+    return img
+
+
+def draw_pil(img: Image.Image, style: str, level) -> Image.Image:
+    """style "lines": level is the sigma of the line detector. style "cartoon": level is the number of colours."""
+    if style == "lines":
+        e = _xdog(_gray01(_median(img, 3, 1)), level)
+        return Image.fromarray(np.stack([np.uint8(np.round(255 * e))] * 3, -1))
+    if style == "cartoon":
+        s = _median(img, 5, 2)
+        flat = s.quantize(colors=level, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).convert("RGB")
+        e = _xdog(_gray01(s), 1.0)
+        return Image.fromarray(np.uint8(np.round(np.asarray(flat, dtype=np.float64) * e[..., None])))
+    raise ValueError(f"unknown drawing style {style!r}")
+
+
 # ---------------------------------------------------------------- datasets
 
 def list_folder_samples(root, folder_to_label: Dict[str, int]) -> List[Tuple[str, int]]:
@@ -111,14 +144,16 @@ def imagenet_wnids(val_root) -> List[str]:
 
 class FolderDataset(Dataset):
     def __init__(self, root, samples: List[Tuple[str, int]], geometry=None,
-                 corruption=None, severity=None, seed: int = 0, border: int = 0):
+                 corruption=None, severity=None, seed: int = 0, border: int = 0, drawing=None):
         """corruption and severity: one value for all images, or one per image (lists).
-        border: pixels to cut off every side of the original image first."""
+        border: pixels to cut off every side of the original image first.
+        drawing: (style, level) for draw_pil, applied after the crop like a corruption."""
         self.root = Path(root)
         self.samples = samples
         self.geometry = geometry
         self.corruption, self.severity, self.seed = corruption, severity, seed
         self.border = border
+        self.drawing = drawing
 
     def __len__(self):
         return len(self.samples)
@@ -144,6 +179,8 @@ class FolderDataset(Dataset):
             if not isinstance(c, str):
                 c, s = c[i], s[i]
             img = corrupt_pil(img, c, s, seed=self.seed * 1_000_003 + i)
+        if self.drawing:
+            img = draw_pil(img, *self.drawing)
         return pil_to_uint8_tensor(img), label, i
 
 
@@ -190,6 +227,11 @@ def build_dataset(name: str, cfg: dict) -> Tuple[Dataset, dict]:
     if t == "imagenet_v2":
         samples = list_folder_samples(entry["root"], {str(i): i for i in range(1000)})
         return FolderDataset(entry["root"], samples, imagenet_geometry()), info
+
+    if t == "imagenet_v2_drawn":
+        root = cfg["datasets"][entry["base"]]["root"]
+        samples = list_folder_samples(root, {str(i): i for i in range(1000)})
+        return FolderDataset(root, samples, imagenet_geometry(), drawing=(entry["style"], entry["level"])), info
 
     if t == "objectnet":  # unpacked by scripts/fetch_new_shifts.py into ImageNet class numbers
         samples = list_folder_samples(entry["root"], {str(i): i for i in range(1000)})
