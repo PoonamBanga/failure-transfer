@@ -1,0 +1,33 @@
+model,test_set,clean_photos,clean_accuracy,accuracy,drop_points
+resnet50,imagenet_v2_cartoon,25000,0.799600,0.139200,66.04
+resnet50,imagenet_v2_lines1,25000,0.799600,0.052300,74.73
+resnet50,imagenet_v2_lines2,25000,0.799600,0.042400,75.72
+resnet50,imagenet_v2_lines3,25000,0.799600,0.014600,78.50
+resnet101,imagenet_v2_cartoon,25000,0.816320,0.202200,61.41
+resnet101,imagenet_v2_lines1,25000,0.816320,0.098100,71.82
+resnet101,imagenet_v2_lines2,25000,0.816320,0.083100,73.32
+resnet101,imagenet_v2_lines3,25000,0.816320,0.029300,78.70
+vit_b16,imagenet_v2_cartoon,25000,0.853800,0.391000,46.28
+vit_b16,imagenet_v2_lines1,25000,0.853800,0.200700,65.31
+vit_b16,imagenet_v2_lines2,25000,0.853800,0.169500,68.43
+vit_b16,imagenet_v2_lines3,25000,0.853800,0.084700,76.91
+resnet50_a1,imagenet_v2_cartoon,25000,0.802200,0.184100,61.81
+resnet50_a1,imagenet_v2_lines1,25000,0.802200,0.101100,70.11
+resnet50_a1,imagenet_v2_lines2,25000,0.802200,0.074200,72.80
+resnet50_a1,imagenet_v2_lines3,25000,0.802200,0.027500,77.47
+clip_b32,imagenet_v2_cartoon,25000,0.589320,0.124000,46.53
+clip_b32,imagenet_v2_lines1,25000,0.589320,0.070400,51.89
+clip_b32,imagenet_v2_lines2,25000,0.589320,0.070100,51.92
+clip_b32,imagenet_v2_lines3,25000,0.589320,0.023400,56.59
+resnet50_plain,imagenet_v2_cartoon,25000,0.758960,0.088200,67.08
+resnet50_plain,imagenet_v2_lines1,25000,0.758960,0.009300,74.97
+resnet50_plain,imagenet_v2_lines2,25000,0.758960,0.013300,74.57
+resnet50_plain,imagenet_v2_lines3,25000,0.758960,0.008400,75.06
+resnet101_plain,imagenet_v2_cartoon,25000,0.771200,0.107000,66.42
+resnet101_plain,imagenet_v2_lines1,25000,0.771200,0.015100,75.61
+resnet101_plain,imagenet_v2_lines2,25000,0.771200,0.021200,75.00
+resnet101_plain,imagenet_v2_lines3,25000,0.771200,0.012400,75.88
+average of the seven,imagenet_v2_cartoon,,0.770200,0.176529,59.37
+average of the seven,imagenet_v2_lines1,,0.770200,0.078143,69.21
+average of the seven,imagenet_v2_lines2,,0.770200,0.067686,70.25
+average of the seven,imagenet_v2_lines3,,0.770200,0.028614,74.16

@@ -2,7 +2,7 @@
 
     python scripts/22_drawn_examples.py
 
-Writes report/figures/fig_drawn_examples.png: 8 photos, picked at random, next to the four drawn versions the models see.
+Writes report/figures/fig_drawn_examples.png: 8 photos, picked at random (see SEED), next to the four drawn versions the models see.
 """
 from __future__ import annotations
 
@@ -23,7 +23,7 @@ from ftransfer.data import build_dataset  # noqa: E402
 
 SETS = {"imagenet_v2": "photo", "imagenet_v2_cartoon": "cartoon", "imagenet_v2_lines1": "lines, σ = 0.7",
         "imagenet_v2_lines2": "lines, σ = 1.4", "imagenet_v2_lines3": "lines, σ = 2.8"}
-SEED = 0
+SEED = 5  # the first seed whose 8 photos show no people
 
 
 def main() -> None:
