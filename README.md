@@ -37,12 +37,12 @@ and [report/NEXT_TASKS.md](report/NEXT_TASKS.md) the open checks.
 - [x] Main table, rows A to F, on seven models (`scripts/run_main_table.sh`)
 - [x] How damaged each model's confidence is, next to what the detector gains (`scripts/09_confidence_damage.py`)
 - [x] The closest rival, CANARY, adapted to our fitting set (`ftransfer/canary.py`, rows N, D+ and E+ of the main table)
-- [x] Hand labels for 102 "familiar but wrong" images (`scripts/07_label_sheet.py`, `scripts/08_read_labels.py`)
+- [x] Hand labels for 102 "familiar but wrong" images by two people (`scripts/07_label_sheet.py`, `scripts/08_read_labels.py`, `scripts/15_compare_labellers.py`)
 - [x] Prediction written first, then tested on ObjectNet and two more ImageNet-V2 sets (`scripts/run_new_shifts.sh`): one part failed, one held
 - [x] Gain split in three with stricter statistics, unseen corruptions, score importance, near-copies (steps 10–12)
 - [x] Paper outline and four figures (`report/`, `scripts/13_figures.py`)
 - [x] Literature search (`report/LITERATURE.md`)
-- [ ] Compare our CANARY with the published numbers (`report/NEXT_TASKS.md`)
+- [x] Our CANARY compared with the published numbers: all three gains within 0.001 (`scripts/14_canary_published.py`, `results/canary_vs_published.csv`)
 - [ ] Paper
 
 ## Results
@@ -67,6 +67,8 @@ The numbers are in `results/` (`benchmark.csv`, `transfer_loso.csv`, `transfer_s
 11_extra_checks.py CPU        corruptions the detector never saw; which scores it needs
 12_near_duplicates.py GPU/CPU near-copies between the test sets and the photos the detectors learn from
 13_figures.py   CPU           the paper's figures, drawn from results/ -> report/figures/
+14_canary_published.py CPU    our CANARY against the numbers in its paper
+15_compare_labellers.py CPU   how often two people agree on the hand labels
 ```
 
 Only step 1 needs a GPU, and an Apple-silicon Mac is enough (see [Running step 1 on a Mac](#running-step-1-on-a-mac)).

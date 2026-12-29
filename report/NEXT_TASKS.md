@@ -1,4 +1,4 @@
-# Two tasks: check CANARY (open), finish the literature search (done)
+# Two tasks: check CANARY (done), finish the literature search (done)
 
 This file explains the project and both tasks from the start, so that a person or an AI assistant who has never seen the repo can do them.
 Task A needs the saved model outputs in `cache/`, which are not on GitHub. Run it in the project folder on the Mac. Task B can be done anywhere.
@@ -38,6 +38,8 @@ Result 4 is why Task A matters. If our version of CANARY is wrong, that result i
 ---
 
 ## Task A. Does our CANARY behave like the published one?
+
+**Done on 29 December 2026: all three gains pass.** The numbers are in `JOURNAL.md`, section 21, and `results/canary_vs_published.csv`. The text below is the task as it was written before the run.
 
 ### What is unknown
 The authors have released no code that we could find, so `ftransfer/canary.py` was written from the paper. We have never compared it with a number they published.
@@ -117,7 +119,7 @@ The direction agrees with the paper. The size is not a fair comparison yet.
 
 ## Task B. Has someone done this already?
 
-**Done on 28 and 29 December 2026. The answer is in `report/LITERATURE.md`.** One thing is left: read ShiftProbe (SSRN 7552640) in full.
+**Done on 28 and 29 December 2026. The answer is in `report/LITERATURE.md`.** ShiftProbe (SSRN 7552640) was read in full on 29 December: it never trains a detector on clean photos.
 
 ### What is unknown
 We searched once, on 28 December 2026, and found no paper that does what we do. Five close papers were read only in part. That is too little to rely on.

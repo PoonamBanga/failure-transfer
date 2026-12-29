@@ -23,7 +23,7 @@ settings, and hurts on normal photos; a good method that uses only clean photos 
 
 **We don't claim:**
 - that the other five models gain *nothing*. For ResNet-50 A1 and ResNet-101 plain the gain is tiny (0.002 and 0.003), but its range excludes zero.
-- to be first. We found no paper with this exact comparison, but ShiftProbe comes close and we have only seen its abstract.
+- to be first. We found no paper with this exact comparison, but never write "first". ShiftProbe comes close; its full text has no detector trained on clean photos.
 - that gains are larger when confidence is weaker. CANARY's authors already report that, and Kalita & Singh see a related pattern. Claim 3 supports them and cites both.
 - that label smoothing causes the damage. ResNet-50 A1 also used it and is fine.
 - a general law. Seven models, several of them related.
@@ -41,7 +41,7 @@ Read each paper yourself before citing it. Notes, sections and numbers are in `r
 - **OOD scores as failure detectors:** Jaeger et al. (2211.15259): no tested method beats plain confidence overall, and trained detectors such as ConfidNet don't carry over to corruptions or sub-class shifts. Also Xia & Bouganis (2022), Guérin et al. (2023), Averly & Chao (2023), ImageNet-OOD (2024)
 - **Fixing confidence:** Cattelan & Silva (2305.15508); Xia et al. on label smoothing (2403.14715)
 - **Closest rival:** CANARY (2610.33063)
-- **Closest to our question:** ShiftProbe (SSRN 7552640) trains an error detector on ImageNet-C and tests it on ImageNet-R and Sketch. Kalita & Singh (2610.36640) fit a detector on clean and on corrupted data, but test only on CIFAR-10-C. **Read ShiftProbe in full before writing this section**
+- **Closest to our question:** ShiftProbe (SSRN 7552640) trains an error detector on ImageNet-C and tests it on ImageNet-R and Sketch. Kalita & Singh (2610.36640) fit a detector on clean and on corrupted data, but test only on CIFAR-10-C. ShiftProbe never trains on clean photos (full text read on 29 December), so it can't say what the corrupted photos themselves add. On ImageNet-R with a ViT-B/16 its detector falls far below plain confidence (0.7226 against 0.8871, Table 4). Ours doesn't (0.897 against 0.895), but the scores, the training photos and possibly the checkpoint differ, so don't compare the numbers directly. Cite it as an SSRN preprint, not peer reviewed
 - **The same idea for calibration:** Tomani et al. (2012.10988) and Salvador et al. (2106.03762) tune on perturbed photos and test on natural shifts, but they measure calibration error, not ranking
 - **The same idea for text:** Kamath et al. (2006.09462): a calibrator that has seen another shifted dataset does better on unseen shifted questions
 - **Failure detection under shift:** Know When to Abstain (2505.15008), Selective Classification Under Distribution Shifts (2405.05160)
@@ -92,9 +92,9 @@ Read each paper yourself before citing it. Notes, sections and numbers are in `r
 ## 6. Limitations (about ½ page)
 - Seven models, several related. Both damaged ones come from the same recipe.
 - Only two sets of art and drawings, and they are the only place where the help is consistent.
-- CANARY is our own version, with 20 photos per class. There was no official code to compare with. The check against the published numbers is still open (`report/NEXT_TASKS.md`).
+- CANARY is our own version, with 20 photos per class. There was no official code to compare with. Run with the paper's settings as far as we could, it comes close to the published gains on the models and test sets we share: +0.0069 against +0.0062, +0.0016 against +0.0018 and +0.0101 against +0.0104 (`canary_vs_published.csv`). The main table uses fewer photos per class and other values of k.
 - On ImageNet-R and ObjectNet we let the models choose only among the classes in the set. Other papers may not, so our numbers there are not directly comparable with theirs.
-- On ImageNet-V2, the model's answer was acceptable in 17 of the 34 "mistakes" we labelled by hand. One labeller, 102 images. Another study finds a wrong label in 27% of the V2 images that a ResNet-50 gets wrong (Guo, 2611.19044).
+- On ImageNet-V2, the model's answer was acceptable in 17 of the 34 "mistakes" we labelled by hand. A second person, working separately, found 20 of 34. Over all 102 images the two gave the same answer on 67, and on 77 after the rule for look-alike animals was made clearer; on "true model error or not" they agreed on 82 both times (kappa 0.59 and 0.58). Report both rounds. Neither is a breed expert. Another study finds a wrong label in 27% of the V2 images that a ResNet-50 gets wrong (Guo, 2611.19044).
 - A bug in how scores were ranked was found and fixed after the prediction was written, but before any result on the new sets.
 - The main pattern was first noticed after looking at the results. That is why section 4.3 exists.
 

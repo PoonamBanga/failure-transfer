@@ -32,9 +32,9 @@ The README explains how to run things; this file explains how the project got he
 - [x] Update the paper outline so that the CANARY comparison is part of the main story (`report/PAPER_OUTLINE.md`)
 - [x] Label about 100 "familiar but wrong" images by hand: wrong label, several objects, or a true model error
 - [x] Four figures (`scripts/13_figures.py`, section 18)
-- [ ] Compare our CANARY with the published numbers (`report/NEXT_TASKS.md`, task A)
+- [x] Compare our CANARY with the published numbers: all three gains pass (section 21)
 - [x] Literature search (`report/LITERATURE.md`, section 20)
-- [ ] Read ShiftProbe in full: does it also train on clean photos?
+- [x] Read ShiftProbe in full: it never trains on clean photos (section 20)
 - [ ] Show Figure 1 to a professor and ask for feedback
 - [ ] Write the paper, starting with the results section
 - [x] Merge `mac-mps` into `main`
@@ -383,6 +383,81 @@ a proper literature search, a second person for the hand labels, and a professor
 - **The idea exists for calibration and for text.** Those papers measure something else, and we cite them.
 - **A reviewer's claim, now checked:** Jaeger et al. do show that trained detectors such as ConfidNet don't carry over to corruptions and sub-class shifts. They were trained on clean data, and not tested on our ImageNet shifts.
 - **Still open:** if ShiftProbe did compare with a clean-trained detector, we have to change how we present our work.
+- **ShiftProbe checked in full, 29 December: it doesn't.** Every learned detector in the paper, theirs and the two learned baselines, is fitted on corrupted photos only:
+  ImageNet-C severity 3 for the ImageNet tests (Sec. 3.4, 5.5, 5.6) and CIFAR-10-C for CIFAR-10.1 and 10.2 (Sec. 4, 5.4). No version is fitted on clean photos, so as far as we
+  know our clean-versus-corrupted comparison is still new. We cite ShiftProbe as the closest work and say what differs: the same photos clean and corrupted, V2 and ObjectNet too.
+- **What ShiftProbe adds for us.** Its ImageNet-C-trained detector falls far below plain confidence for ViT-B/16 on ImageNet-R (0.7226 against 0.8871, Table 4). The authors blame the
+  learned weights moving with the photos, mostly the energy feature, and possibly the 200-class restriction (Sec. 5.6, Fig. 6). It is outside evidence that a detector trained
+  only on corrupted photos can fail badly on art. They restrict ImageNet-R to its 200 classes, as our main tables do.
+- **About the PDF itself:** it names no authors ("Anonymous Author(s)"; the SSRN listing gives Li & Wang), says it hasn't been peer reviewed, and refers to a technical appendix that isn't in it.
+
+**21. Does our CANARY behave like the published one? The rule, written before running** (`report/NEXT_TASKS.md`, task A). Written on 29 December, before any number below existed.
+- **What we compare.** The three gains the paper gives for models we share, as failure AUROC (CANARY minus MSP): ResNet-50 A1 on ImageNet-R +0.0062 (Table 10)
+  and on ObjectNet +0.0018 (Table 14), and our ViT-B/16 (`augreg2`) on ObjectNet +0.0104 (Section 6.2, the within-architecture control). All from version 1 of the paper.
+- **How we run it, as close to the paper as our data allows** (`scripts/14_canary_published.py`). The model may choose any of the 1,000 classes on every set.
+  CANARY is fitted on the 100 training photos per class (it keeps the correctly answered ones), with the paper's rule for the number of directions.
+  k = 50 is the main setting and k = 20 is reported too; the paper's k = 100 is impossible with at most 100 photos per class.
+  w is chosen as in the paper: the best of 0, 0.05, ..., 1 on one random half of `imagenet_val`, five times (random seed 0), then the average.
+  Percentiles are taken against all correctly answered `imagenet_val` photos. Nothing is chosen on ImageNet-R or ObjectNet.
+- **Pass rule.** A gain passes if ours (k = 50) has the same sign as the published one and is within 0.005 of it. k = 20, e-AURC and the 95% ranges are reported but are not part of the rule.
+- **What each outcome means** (from `NEXT_TASKS.md`): all three pass, so we write "our adapted version comes close to the published gains on the models and test sets we share";
+  some pass, so we give the table and call it "adapted CANARY" everywhere; none pass and no bug is found, so we call it a "CANARY-style baseline" and weaken result 4.
+- **Not touched:** `ftransfer/canary.py`, the main table and `new_shifts.csv`.
+- **Result so far (29 December): the ViT passes.** On ObjectNet ours is +0.0101 (95% range +0.0094 to +0.0109) against the published +0.0104; with k = 20 it is +0.0103.
+  MSP 0.8089, CANARY 0.8190 (`results/canary_vs_published.csv`). w came out 0.85 on all five halves; the paper used 0.80. 92,282 of the 100,000 training photos
+  were answered correctly, and the fewest for any class is 41, so for a few classes k = 50 uses the farthest photo. These numbers were first computed step by step in a small
+  sandbox; running `scripts/14_canary_published.py` in one go on the Mac gave the same ones.
+- **Final result (29 December, run on the Mac): all three gains pass.**
+
+  | Model, test set | Published gain | Our gain (95% range) | Difference | |
+  |---|---|---|---|---|
+  | ResNet-50 A1, ImageNet-R | +0.0062 | +0.0069 (+0.0067 to +0.0071) | 0.0007 | passes |
+  | ResNet-50 A1, ObjectNet | +0.0018 | +0.0016 (+0.0014 to +0.0018) | 0.0002 | passes |
+  | ViT-B/16, ObjectNet | +0.0104 | +0.0101 (+0.0094 to +0.0109) | 0.0003 | passes |
+
+- **By the rule above we may write:** "our adapted version comes close to the published gains on the models and test sets we share".
+- For ResNet-50 A1, w came out 0.95 on all five halves, the same as in the paper. With k = 20 the gains are +0.0064 and +0.0016. The e-AURC (x 1000) falls by 6.7 on ImageNet-R (paper: 5.5)
+  and by 1.4 on ObjectNet (paper: 1.7).
+- **Limits.** The 0.005 margin was wide for ObjectNet, where the published gain is only 0.0018, but the actual differences are far smaller than the margin. The check covers two models and two test sets.
+  It uses the paper's settings as far as we can. Our main table uses fewer photos per class and other values of k, so this supports our CANARY code, not every number in that table.
+
+**22. A second person for the hand labels: how it works, written before any answer came in.** A friend labels the same 117 screens (102 images and the same
+15 repeats), in the same order and with the same A and B sides as the first labeller, on a web page that doesn't show the key or the first answers.
+- **The same rules,** but written on the page from the start. The first labeller got them along the way, with help on two breed pairs that the second doesn't get.
+- **One small difference:** one of the three example photos for "bathtub" was swapped, because it showed a baby in a bath. The 102 images themselves are unchanged.
+- **First round, 29 December** (`results/label_agreement_round1.csv`, `scripts/15_compare_labellers.py`). The two people gave the same answer on 67 of 102 images (kappa 0.40, a modest
+  agreement). On the plain question "is this a true model error or not?" they agree on 82 of 102 (kappa 0.59).
+
+  | | First person | Second person |
+  |---|---|---|
+  | True model error | 67 | 57 |
+  | Both names fit | 16 | 36 |
+  | Only the model's answer fits | 6 | 4 |
+  | Neither fits | 2 | 4 |
+  | Couldn't tell | 11 | 1 |
+
+- **Where they differ most:** all 11 images the first person couldn't tell are look-alike animals, and the second person answered "both" on every one. The rules said not to do that for a
+  single animal. He also gave 13 of the 15 repeated images the same answer twice.
+- **What holds for both people:** most of the 102 are true model errors (67 and 57), and on ImageNet-V2 the model's answer was acceptable in at least half of the 34 images (17 and 25).
+  The 25 is probably too high because of the animals: without his "both" on look-alike animals it is 18.
+- These first-round answers are kept and reported, whatever a later re-check of the animals gives.
+- **A short second round, planned before its answers came in.** Asked what he meant, the second person said he couldn't tell the breeds apart. He now answers 15 screens again, with that rule
+  made clearer: every screen where both names are animals and he had answered "both", including the four where the first person didn't answer "can't tell". The paper gives the agreement for both rounds.
+- **Second round, 29 December** (`results/label_agreement_round2.csv`, `results/hand_labels_second_person_round2.csv`). On the 15 animal screens he now chose "can't tell" 8 times and one
+  of the two names 7 times. The two people give the same answer on **77 of 102 images** (kappa 0.56). On "true model error or not?" nothing changes: 82 of 102 (kappa 0.58).
+
+  | | First person | Second person, round 1 | Second person, round 2 |
+  |---|---|---|---|
+  | True model error | 67 | 57 | 61 |
+  | Both names fit | 16 | 36 | 21 |
+  | Only the model's answer fits | 6 | 4 | 7 |
+  | Neither fits | 2 | 4 | 4 |
+  | Couldn't tell | 11 | 1 | 9 |
+
+- **What holds for both people after both rounds:** most of the 102 are true model errors (67 and 61, and the same 54 for both), and on ImageNet-V2 the model's answer was acceptable in at
+  least half of the 34 images (17 and 20, and the same 15 for both).
+- **Limits.** The second round came after we had seen the first, and only for screens where he had answered "both", so its higher agreement is partly the result of a clearer rule. The paper gives
+  both rounds. Neither person is a breed expert. The main disagreement left is 7 images where the first person saw only the dataset's label and the second accepted both names.
 
 **The main sentence for the paper now:** training a failure detector on corrupted photos helps on art and drawings, does little on ordinary photos in unusual settings, and
 hurts on normal photos; a good method that uses only clean photos matches or beats it on average.
