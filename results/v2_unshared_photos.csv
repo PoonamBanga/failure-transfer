@@ -1,0 +1,29 @@
+model,test_set,photos,n,wrong,gain,lo,hi
+clip_b32,imagenet_v2_threshold,all,10000,4018,-0.000572,-0.002191,0.000866
+clip_b32,imagenet_v2_threshold,not in the main V2 set,6814,2746,-0.001191,-0.003100,0.000409
+resnet101,imagenet_v2_threshold,all,10000,2158,-0.005847,-0.009418,-0.003046
+resnet101,imagenet_v2_threshold,not in the main V2 set,6814,1497,-0.004749,-0.008278,-0.001537
+resnet101_plain,imagenet_v2_threshold,all,10000,2580,-0.016781,-0.022524,-0.011182
+resnet101_plain,imagenet_v2_threshold,not in the main V2 set,6814,1768,-0.016330,-0.022541,-0.010273
+resnet50,imagenet_v2_threshold,all,10000,2336,-0.006487,-0.009679,-0.003615
+resnet50,imagenet_v2_threshold,not in the main V2 set,6814,1627,-0.005815,-0.009408,-0.002798
+resnet50_a1,imagenet_v2_threshold,all,10000,2331,-0.000677,-0.002212,0.000711
+resnet50_a1,imagenet_v2_threshold,not in the main V2 set,6814,1596,-0.000288,-0.001974,0.001227
+resnet50_plain,imagenet_v2_threshold,all,10000,2773,-0.016564,-0.023239,-0.011780
+resnet50_plain,imagenet_v2_threshold,not in the main V2 set,6814,1898,-0.015239,-0.021932,-0.009964
+vit_b16,imagenet_v2_threshold,all,10000,1760,-0.015239,-0.022927,-0.009587
+vit_b16,imagenet_v2_threshold,not in the main V2 set,6814,1242,-0.014769,-0.022657,-0.008363
+clip_b32,imagenet_v2_top,all,10000,3543,-0.001341,-0.003106,0.000257
+clip_b32,imagenet_v2_top,not in the main V2 set,6930,2417,-0.001494,-0.003614,0.000402
+resnet101,imagenet_v2_top,all,10000,1727,-0.006328,-0.010298,-0.003267
+resnet101,imagenet_v2_top,not in the main V2 set,6930,1178,-0.004653,-0.008718,-0.001161
+resnet101_plain,imagenet_v2_top,all,10000,2123,-0.017711,-0.024347,-0.011464
+resnet101_plain,imagenet_v2_top,not in the main V2 set,6930,1429,-0.016292,-0.023237,-0.010087
+resnet50,imagenet_v2_top,all,10000,1881,-0.007071,-0.010640,-0.003815
+resnet50,imagenet_v2_top,not in the main V2 set,6930,1286,-0.006647,-0.010436,-0.003002
+resnet50_a1,imagenet_v2_top,all,10000,1867,-0.000629,-0.002347,0.000872
+resnet50_a1,imagenet_v2_top,not in the main V2 set,6930,1258,-0.000240,-0.002126,0.001504
+resnet50_plain,imagenet_v2_top,all,10000,2212,-0.019385,-0.027149,-0.013843
+resnet50_plain,imagenet_v2_top,not in the main V2 set,6930,1492,-0.017354,-0.025426,-0.011679
+vit_b16,imagenet_v2_top,all,10000,1434,-0.014064,-0.022396,-0.007969
+vit_b16,imagenet_v2_top,not in the main V2 set,6930,983,-0.013433,-0.022053,-0.006651
