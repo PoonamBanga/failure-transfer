@@ -8,15 +8,17 @@ The README explains how to run things; this file explains how the project got he
 - **Question (locked on 28 Dec 2026):** what does a failure detector gain from seeing shifted images, beyond a simple confidence fix?
 - **Main finding so far:** averaged over the three natural shifts, the detector's gain over plain confidence (MSP) is sizeable only on the
   two models trained with torchvision's newer recipe, whose confidence is damaged: +0.034 and +0.020. On the other five it gains 0.003 or less.
-- **The closest rival, CANARY, changes the picture.** It uses clean photos only, yet it matches or beats my detector trained on
-  corrupted photos on average. What corrupted photos add on top is mixed: a gain on Sketch, a loss on ImageNet-V2 for most models.
-- **What the average hides:** on Sketch the detector also helps the healthy ResNets, by up to 0.02. The older-recipe ones lose about as much again on ImageNet-V2.
-- **How sure am I?** Counting each model and test set separately (21 cases) and correcting for asking 21 times, corrupted photos clearly
-  help in 9, all on ImageNet-R or Sketch, and clearly hurt in 3, all on ImageNet-V2 (section 15).
-- **Tested on new photos, with the prediction written first** (section 16): the harm on ordinary photos came back on both new V2 sets. The help on strong shifts
-  did **not** carry over to ObjectNet. So corrupted photos help on art and drawings, not on strong shifts in general.
-- **Weak spots:** ViT's confidence is somewhat damaged too, but the detector gains almost nothing there, and corrupted photos slightly hurt it. Both
-  damaged ResNets come from the same recipe.
+  Two RegNets, one per recipe, show the same split (section 28, check E).
+- **What corrupted photos add:** they help the ResNets and RegNets on strong shifts (Sketch, ImageNet-R, drawn photos). They never clearly help the ViT or CLIP, and they
+  clearly hurt the ViT on drawn photos.
+- **The help on ImageNet-R is not about drawings.** Photos of toys, sculptures and origami gain as much as drawings (check A). Whether the help follows the
+  look of the pictures or a very strong shift is open.
+- **The harm on ImageNet-V2 was mostly a label effect.** It came back on both new V2 sets, as I had predicted (section 16), but when every valid label counts, no clear loss
+  is left on ImageNet-V2 and the average turns into a small gain (check B). I no longer claim that corrupted photos hurt on ordinary photos.
+- **The closest rival, CANARY,** uses clean photos only. On average it beats my detector on six of seven models and ties on one. With every valid label it is ahead on four, tied on one and slightly behind on two.
+- **What failed:** the prediction for ObjectNet (section 16), check B, and the check with boosted trees (C1: the help on Sketch stays, the harm on ImageNet-V2 doesn't).
+- **Weak spots:** the ViT's confidence is somewhat damaged too, but the detector gains almost nothing there. All three models with a sizeable gain come from the same recipe. Sketch, ImageNet-R and ObjectNet have no
+  list of every valid label, so I can't check the help there in the same way.
 - **Rule:** the question does not change again until the paper is drafted. New ideas go under "Parked".
 
 ## Next steps
@@ -35,6 +37,7 @@ The README explains how to run things; this file explains how the project got he
 - [x] Compare my CANARY with the published numbers: all three gains pass (section 21)
 - [x] Literature search (`report/LITERATURE.md`, section 20)
 - [x] Read ShiftProbe in full: it never trains on clean photos (section 20)
+- [x] Five more checks with the rules written first (sections 27 and 28)
 - [ ] Show Figure 1 to a professor and ask for feedback
 - [ ] Write the paper: every section has a first draft (`report/PAPER_DRAFT.md`, appendix in `report/PAPER_APPENDIX.md`); still to do: my own words and the TODOs at its top (section 26)
 - [x] Merge `mac-mps` into `main`
@@ -560,8 +563,43 @@ without running any model.
 
 - **"The recipe causes the damage, outside ResNets too"** holds if E1 holds for both weights. **"The corrupted-photo pattern replicates"** holds if E3 and E4 both hold.
 
-**The main sentence for the paper now:** training a failure detector on corrupted photos helps the ResNets on art and drawings, does little on ordinary photos in unusual settings, and
-hurts on normal photos; a good method that uses only clean photos matches or beats it on average.
+**28. What the five checks say** (`results/new_checks.csv`, Tables I1 to I11 in `report/PAPER_APPENDIX.md`), 29 December. The rules in section 27 were public on GitHub at 17:24, before the first run at 17:32. No rule was changed.
+
+| Check | Written before | What came out | Result |
+|---|---|---|---|
+| A. ImageNet-R by type | a table of outcomes | help on drawings (4 of 5 ResNets) and on photos of objects (3 of 5), +0.010 on average for both | the help is not about drawings |
+| B. Every valid label on V2 | at least 2 of the 3 clear losses remain | 0 of 3; the seven-model average goes from -0.005 to +0.005 | **fail**: mostly a label effect |
+| C1. Boosted trees | all three parts hold | help on Sketch: 5 of 5. Harm on V2: 0 of 3. New V2 sets: 2 and 1 clear losses, at least 3 needed on each | **fail**: 1 of 3 parts |
+| C2. Number of photos: the sign | above 0 on Sketch, at or below 0 on V2, from 2,500 photos up | Sketch +0.018 to +0.015, V2 -0.005 at every size | pass |
+| C2. Scarce data | less than half the Sketch help left at 25,000 photos | +0.015 against +0.018 at 2,500 | no, the help doesn't need scarce data |
+| D. Drawn V2 photos | a table of outcomes | clear help on 5, 3, 4 and 3 of the five ResNets | "style" |
+| E1. Damage of the RegNets | at least +0.015 (V2 weights), below +0.010 (V1) | +0.024 and +0.000 | pass, both |
+| E2. Total gain | at least +0.010 (V2 weights), below +0.005 (V1) | +0.015 and +0.004 | pass, both |
+| E3. Help on Sketch | clear on both | +0.008 (V2 weights) and +0.018 (V1) | pass |
+| E4. Harm on ImageNet-V2 | clear on V1 | -0.009 | pass, with the original labels |
+
+- **A.** The average drop in accuracy of the five ResNets is 56.9 points on photos of objects and 54.2 on drawings (51.7 and 46.8 over all seven models). So my old sentence "corrupted photos help on art and drawings" was wrong for ImageNet-R.
+- **B.** This is the most important result. The harm came back when I tested it on new photos, and it was still mostly a label effect: a repeated test with the same kind of labels repeats the same mistake. I checked it with separate code for four
+  of the models and got the same numbers. A likely reason, not tested: the clean photos carry single labels too, so the clean-trained detector learns to warn on photos with several objects, and the original V2 labels reward that.
+- **C1.** The trees vary a lot between training draws on ImageNet-R (ranges of about ±0.1), so they say nothing there.
+- **D.** The rule says "style", but it can't rule out strength: all four drawn sets cost the ResNets 65 to 77 points, more than Sketch (51.7), and the average gain grows with the drop over the four sets (Spearman 1.00). On the
+  coarsest lines the ResNets get 3% or less right, so those ranges are wide. New: the ViT clearly loses on all four sets, by 0.007 to 0.052.
+- **A and D together** point in different directions, unless what counts is a very strong shift. That reading came after the results, so it stays an idea.
+- **E.** The newer recipe damages confidence outside the ResNets too. Accuracy on the whole validation set is 78.7% and 81.7%, 0.2 to 0.3 points below torchvision's numbers, probably because I use one way of resizing for all models.
+
+*Outside the rules, decided after seeing B* (`results/v2_multilabel_*.csv`):
+- **The new V2 sets.** 3,186 and 3,070 of their photos are also in the main set, and 3,172 and 3,060 of these have a valid label. On these photos five models clearly lose with the original labels on each set, and none with every valid label
+  (averages -0.010 and -0.012 become +0.000 and +0.002). The shared photos aren't a random sample, so this is a hint.
+- **The headline numbers.** With every valid label on V2 the two sizeable gains are +0.030 and +0.020, about two thirds of each is there without corrupted photos (three quarters and four fifths with the original labels), and the other five models gain 0.002 to 0.010.
+  CANARY is ahead on four models, tied on ResNet-101 plain, and behind by 0.002 on CLIP and ResNet-50 plain.
+- **The drawn sets and the RegNets.** D gives the same outcome, and the ViT still loses. The loss in E4 becomes a clear gain (+0.008).
+- **Other test sets.** I searched for lists of every valid label for ImageNet-R, Sketch and ObjectNet and found none (`report/LITERATURE.md`). One study estimates about 13% wrong labels on Sketch, more than on ImageNet-V2 (11%).
+
+*Notes on the runs.* Row F was left out for C2, as planned. `results/confidence_damage.csv` is slightly out of date: a rerun changes the gains of ResNet-50 A1 by 0.0001 to 0.0002. I left it as it is, and no number in the paper changes. The RegNet run was stopped once and continued later; finished
+image sets were kept.
+
+**The main sentence for the paper now:** most of what a failure detector gains from training on corrupted photos is repaired confidence; the corrupted photos themselves help convolutional networks on strong shifts, never clearly help the ViT or CLIP, and
+the harm I first saw on ImageNet-V2 is mostly a label effect; a good method that uses only clean photos does as well or better on average for most models.
 
 ## Parked
 
