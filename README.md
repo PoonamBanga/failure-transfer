@@ -3,7 +3,7 @@
 **What does a failure detector gain from seeing shifted images, beyond a simple confidence fix?**
 
 An image classifier can be wrong and still sound sure. A failure detector flags the answers that are probably wrong. A common idea is to train it on
-corrupted photos (noise, blur, fog) so that it copes with new kinds of images. We train the same detector on the same photos, clean and corrupted, and test
+corrupted photos (noise, blur, fog) so that it copes with new kinds of images. I train the same detector on the same photos, clean and corrupted, and test
 both on real shifts, with seven ImageNet models.
 
 ![What training on corrupted photos adds, on six test sets](report/figures/fig1_corrupted_vs_clean.png)
@@ -13,18 +13,18 @@ both on real shifts, with seven ImageNet models.
 ## Main findings
 
 - **Corrupted photos help on art and drawings and hurt on normal photos.** The clear gains are on ImageNet-R and Sketch. On all three ImageNet-V2 sets, every clear result is a loss.
-- **Part of our own prediction failed.** We wrote it down before testing on new photos. The harm on normal photos came back, but the help did not carry over to
+- **Part of my own prediction failed.** I wrote it down before testing on new photos. The harm on normal photos came back, but the help did not carry over to
   ObjectNet, a strong shift made of real photos.
-- **Much of the gain is repaired confidence.** Averaged over three natural shifts, the detector gains 0.033 and 0.020 failure AUROC over plain confidence on two models whose
+- **Much of the gain is repaired confidence.** Averaged over three natural shifts, the detector gains 0.034 and 0.020 failure AUROC over plain confidence on two models whose
   confidence is damaged, and 0.003 or less on the other five.
-- **A rival that uses clean photos only does as well or better on average** (our adapted version of CANARY, arXiv 2610.33063).
+- **A rival that uses clean photos only does as well or better on average** (my adapted version of CANARY, arXiv 2610.33063).
 
-The paper is not written yet. [report/PAPER_OUTLINE.md](report/PAPER_OUTLINE.md) has the plan, [JOURNAL.md](JOURNAL.md) the full history with the decisions and mistakes,
+The paper is in progress. [report/PAPER_DRAFT.md](report/PAPER_DRAFT.md) has a first draft of the results section, [report/PAPER_OUTLINE.md](report/PAPER_OUTLINE.md) the plan, [JOURNAL.md](JOURNAL.md) the full history with the decisions and mistakes,
 and [report/NEXT_TASKS.md](report/NEXT_TASKS.md) the open checks.
 
 ## Status
 
-- [x] Full pipeline written; unit tests pass on CPU (44 tests, incl. a synthetic end-to-end run)
+- [x] Full pipeline written; unit tests pass on CPU (47 tests, incl. a synthetic end-to-end run)
 - [x] Kaggle datasets chosen and checked (see [Data you need on Kaggle](#data-you-need-on-kaggle))
 - [x] Step 1 runs on an Apple-silicon Mac (MPS) as well as CUDA; Mac is now the main route
 - [x] Smoke test on the Mac (dataset check, corruption check, fp16 vs fp32 check, 512-image extraction)
@@ -36,13 +36,13 @@ and [report/NEXT_TASKS.md](report/NEXT_TASKS.md) the open checks.
 - [x] Clean vs synthetic training images for the learned detector, equal sizes (`--protocol clean_vs_synth`)
 - [x] Main table, rows A to F, on seven models (`scripts/run_main_table.sh`)
 - [x] How damaged each model's confidence is, next to what the detector gains (`scripts/09_confidence_damage.py`)
-- [x] The closest rival, CANARY, adapted to our fitting set (`ftransfer/canary.py`, rows N, D+ and E+ of the main table)
+- [x] The closest rival, CANARY, adapted to my fitting set (`ftransfer/canary.py`, rows N, D+ and E+ of the main table)
 - [x] Hand labels for 102 "familiar but wrong" images by two people (`scripts/07_label_sheet.py`, `scripts/08_read_labels.py`, `scripts/15_compare_labellers.py`)
 - [x] Prediction written first, then tested on ObjectNet and two more ImageNet-V2 sets (`scripts/run_new_shifts.sh`): one part failed, one held
 - [x] Gain split in three with stricter statistics, unseen corruptions, score importance, near-copies (steps 10–12)
 - [x] Paper outline and four figures (`report/`, `scripts/13_figures.py`)
 - [x] Literature search (`report/LITERATURE.md`)
-- [x] Our CANARY compared with the published numbers: all three gains within 0.001 (`scripts/14_canary_published.py`, `results/canary_vs_published.csv`)
+- [x] My CANARY compared with the published numbers: all three gains within 0.001 (`scripts/14_canary_published.py`, `results/canary_vs_published.csv`)
 - [ ] Paper
 
 ## Results
@@ -67,8 +67,9 @@ The numbers are in `results/` (`benchmark.csv`, `transfer_loso.csv`, `transfer_s
 11_extra_checks.py CPU        corruptions the detector never saw; which scores it needs
 12_near_duplicates.py GPU/CPU near-copies between the test sets and the photos the detectors learn from
 13_figures.py   CPU           the paper's figures, drawn from results/ -> report/figures/
-14_canary_published.py CPU    our CANARY against the numbers in its paper
+14_canary_published.py CPU    my CANARY against the numbers in its paper
 15_compare_labellers.py CPU   how often two people agree on the hand labels
+16_v2_unshared_photos.py CPU  the new V2 results without the photos shared with the main V2 set
 ```
 
 Only step 1 needs a GPU, and an Apple-silicon Mac is enough (see [Running step 1 on a Mac](#running-step-1-on-a-mac)).
@@ -76,7 +77,7 @@ Steps 2–5 run on the CPU:
 
 ```bash
 cd ~/research/failure-transfer
-../.venv/bin/pytest -q                       # 44 tests, including a synthetic end-to-end run
+../.venv/bin/pytest -q                       # 47 tests, including a synthetic end-to-end run
 ../.venv/bin/python scripts/02_score.py --config configs/experiment.json --family imagenet
 ../.venv/bin/python scripts/03_benchmark.py --bootstrap 1000
 ../.venv/bin/python scripts/04_quadrants.py
@@ -135,7 +136,7 @@ saved in each cache file's `meta`).
    ImageNet *training* images per class (about 11 GB, from TFRecord shards on Kaggle) and
    `02_score.py --fit-dataset imagenet_train100` refits the feature detectors on them. Calib and
    test stay the same, so the runs can be compared directly. The models were trained on these
-   images, so we also fit on 20 of them per class (`--fit-per-class 20`): 20 vs 100 training images
+   images, so I also fit on 20 of them per class (`--fit-per-class 20`): 20 vs 100 training images
    shows the effect of the number of images, and 20 val vs 20 training images shows the effect of
    using images the model has already seen. `scripts/run_fit_comparison.sh` runs all of it.
 4. **Synthetic shifts in the same label space:** ImageNet-C-style corruptions (10 types ×
@@ -158,10 +159,10 @@ saved in each cache file's `meta`).
    ImageNet, full on CIFAR; no spectral norm, so not full DDU). The top-2 margin is included as an
    extra cheap feature. **SIRC** (Xia & Bouganis, 2022) is a fixed-rule baseline that mixes a softmax
    score with a feature score. Formula and constants checked against the paper (Eq. 8; a = mean − 3·std,
-   b = 1/std of the feature score on ID data) and the authors' code. We run the paper's four versions
+   b = 1/std of the feature score on ID data) and the authors' code. I run the paper's four versions
    (MSP or entropy, combined with the feature L1 norm or a ViM-style residual), the authors' MSP + kNN,
-   and our MSP + Mahalanobis. The constants come from the matching ID calib scores; the paper allows
-   training or validation data. Our residual centres features at their mean instead of ViM's
+   and my MSP + Mahalanobis. The constants come from the matching ID calib scores; the paper allows
+   training or validation data. My residual centres features at their mean instead of ViM's
    −pinv(W)b, because CLIP's zero-shot head has no bias.
 9. **Score groups for the main question:** `05_transfer.py --groups default` trains three detectors
    on the same data: confidence only (6 logit scores), OOD only (Mahalanobis, kNN, GDA) and both.
@@ -185,16 +186,16 @@ saved in each cache file's `meta`).
    CutMix) and `resnet50_a1` (`resnet50.a1_in1k`: label smoothing 0.1, mixup and CutMix as in the main ResNet-50,
    but binary cross-entropy).
 14. **Two ResNet-101s as a second case:** `resnet101` (`resnet101.tv2_in1k`, torchvision's newer recipe, like the main
-   ResNet-50) and `resnet101_plain` (`resnet101.tv_in1k`, the older recipe). What we expected was written in
+   ResNet-50) and `resnet101_plain` (`resnet101.tv_in1k`, the older recipe). What I expected was written in
    [JOURNAL.md](JOURNAL.md) before running them.
-15. **CANARY as a rival, adapted:** the paper's k = 100 needs more photos per class than we have, so k and the mixing weight are
+15. **CANARY as a rival, adapted:** the paper's k = 100 needs more photos per class than I have, so k and the mixing weight are
    chosen on the clean calib photos; `ftransfer/canary.py` lists every change. D+ and E+ are D and E with CANARY's distance as a
    tenth score, so that both sides have the same information. The check with 100 photos per class is in
    `results/100-training-photos-per-class/canary.csv` (`06_main_table.py --canary-fit imagenet_train100`).
 
 16. **New test sets (`scripts/fetch_new_shifts.py`, `scripts/run_new_shifts.sh`):** ObjectNet and the "threshold 0.7" and "top images"
    versions of ImageNet-V2. They have their own table (`results/new_shifts.csv`) and never enter the main table. ObjectNet is used only for testing, as
-   its authors require. We keep the 104 classes that match exactly one ImageNet class (`configs/objectnet_classes.json`), let the models choose among those
+   its authors require. I keep the 104 classes that match exactly one ImageNet class (`configs/objectnet_classes.json`), let the models choose among those
    only, and cut 4 pixels off each side: in this copy the red border has spread 3 pixels into the photo.
 17. **Stricter statistics (`10_gain_split.py`):** 10,000 bootstrap resamples; Holm correction over all models and test sets for each part of the gain; differences whose
    whole 95% range lies within 0.01 are called too small to matter (this margin was chosen after the main table was known).
@@ -225,7 +226,7 @@ use `--datasets` to split the work across sessions. The cache is about 3–4 GB.
 
 ## Problems & fixes log
 
-Every problem we hit, what caused it and how it was fixed. Newest first.
+Every problem I hit, what caused it and how it was fixed. Newest first.
 
 | Date | Problem | Cause | Fix | Status |
 |---|---|---|---|---|
@@ -233,7 +234,7 @@ Every problem we hit, what caused it and how it was fixed. Newest first.
 | 28 Dec 2026 | Leave-one-shift-out would have trained on ObjectNet | `05_transfer.py` trains on every scored set except one | It skips the sets kept for testing (`"kind": "new_natural"`). Caught before ObjectNet was scored; covered by a test | Fixed |
 | 28 Dec 2026 | NumPy printed `overflow` / `invalid value encountered in matmul` while scoring | False alarms: no score is NaN or infinite, and recomputing kNN, Mahalanobis and residual scores for 400 ImageNet-Sketch images per model in PyTorch (float64) gave the same values (Mahalanobis up to a constant factor of 1.01 from the covariance denominator) | None needed | Checked |
 | 28 Dec 2026 | Extraction would have stopped on the training photos with `KeyError: '.done'` | `fetch_train_subset.py` keeps its progress in a `.done` folder next to the class folders, and the loader rejects any folder that is not a class | The loader skips hidden folders; unknown class folders still raise an error. Covered by a test | Fixed |
-| 28 Dec 2026 | The training-photo download stopped after 20 of 176 shards | It was tied to the Claude Code session, which ended | Restarted as its own process; it resumes from the finished shards | Fixed |
+| 28 Dec 2026 | The training-photo download stopped after 20 of 176 shards | It was tied to the session that started it, which ended | Restarted as its own process; it resumes from the finished shards | Fixed |
 | 27 Dec 2026 | On ImageNet-R, the learned confidence-only detector fell far below MSP (ResNet-50 0.795 vs 0.865) | ImageNet-R scores use 200-class outputs, but were standardised against 1,000-class calib scores, so entropy, energy and the rest sat on a different scale from training | Matched references: ID images of the same 200 classes, scored the same way, used for normalisation, thresholds, SIRC and OOD AUROC | Fixed |
 | 27 Dec 2026 | kNN ranked errors *below* correct answers on ImageNet val (failure AUROC 0.32–0.35) | `knn_k` was 50 but the fit split has only 20 images per class, so the 50th neighbour is always another class and the score measured how crowded a class region is | `"knn_k": "auto"`: `02_score.py` picks k from [1, 2, 5, 10, 20, 50] by failure AUROC on the ID *calib* split (no shift data). Chosen: ResNet-50 1, ViT 2, CLIP 1; failure AUROC on ID test now 0.69 / 0.74 / 0.59 | Fixed |
 | 27 Dec 2026 | Scoring run took 1 h 43 min instead of 2 min | The Mac went to sleep: only the extraction was wrapped in `caffeinate` | Run long CPU steps with `caffeinate -i` too | Fixed |
