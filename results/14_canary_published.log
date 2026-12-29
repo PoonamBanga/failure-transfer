@@ -1,0 +1,21 @@
+[resnet50_a1] fitted on 93172 of 100000 training photos (answered correctly), 1000 classes, fewest per class 52, directions=512
+[resnet50_a1] k=50: w per half [0.9500000000000001, 0.9500000000000001, 0.9500000000000001, 0.9500000000000001, 0.9500000000000001] -> w=0.950
+[resnet50_a1] k=20: w per half [0.9500000000000001, 0.9500000000000001, 0.9500000000000001, 0.9500000000000001, 0.9500000000000001] -> w=0.950
+[resnet50_a1] imagenet_val k=50  MSP 0.8775  CANARY 0.8779  gain +0.0004 [+0.0002, +0.0006]  published +nan  
+[resnet50_a1] imagenet_val k=20  MSP 0.8775  CANARY 0.8778  gain +0.0003 [+0.0001, +0.0005]  published +nan  
+[resnet50_a1] imagenet_r   k=50  MSP 0.8160  CANARY 0.8230  gain +0.0069 [+0.0067, +0.0071]  published +0.0062  yes
+[resnet50_a1] imagenet_r   k=20  MSP 0.8160  CANARY 0.8224  gain +0.0064 [+0.0062, +0.0066]  published +0.0062  
+[resnet50_a1] objectnet    k=50  MSP 0.8147  CANARY 0.8163  gain +0.0016 [+0.0014, +0.0018]  published +0.0018  yes
+[resnet50_a1] objectnet    k=20  MSP 0.8147  CANARY 0.8164  gain +0.0016 [+0.0014, +0.0019]  published +0.0018  
+[resnet50_a1] done in 18 s
+[vit_b16] fitted on 92282 of 100000 training photos (answered correctly), 1000 classes, fewest per class 41, directions=512
+[vit_b16] k=50: w per half [0.8500000000000001, 0.8500000000000001, 0.8500000000000001, 0.8500000000000001, 0.8500000000000001] -> w=0.850
+[vit_b16] k=20: w per half [0.8500000000000001, 0.8500000000000001, 0.8500000000000001, 0.8500000000000001, 0.8500000000000001] -> w=0.850
+[vit_b16] imagenet_val k=50  MSP 0.8637  CANARY 0.8663  gain +0.0026 [+0.0017, +0.0035]  published +nan  
+[vit_b16] imagenet_val k=20  MSP 0.8637  CANARY 0.8662  gain +0.0025 [+0.0016, +0.0033]  published +nan  
+[vit_b16] imagenet_r   k=50  MSP 0.8031  CANARY 0.8140  gain +0.0110 [+0.0103, +0.0116]  published +nan  
+[vit_b16] imagenet_r   k=20  MSP 0.8031  CANARY 0.8126  gain +0.0096 [+0.0089, +0.0102]  published +nan  
+[vit_b16] objectnet    k=50  MSP 0.8089  CANARY 0.8190  gain +0.0101 [+0.0094, +0.0109]  published +0.0104  yes
+[vit_b16] objectnet    k=20  MSP 0.8089  CANARY 0.8193  gain +0.0103 [+0.0096, +0.0112]  published +0.0104  
+[vit_b16] done in 7 s
+wrote results/canary_vs_published.csv
