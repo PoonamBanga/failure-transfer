@@ -24,7 +24,7 @@ and [report/NEXT_TASKS.md](report/NEXT_TASKS.md) the open checks.
 
 ## Status
 
-- [x] Full pipeline written; unit tests pass on CPU (47 tests, incl. a synthetic end-to-end run)
+- [x] Full pipeline written; unit tests pass on CPU (65 tests, incl. a synthetic end-to-end run)
 - [x] Kaggle datasets chosen and checked (see [Data you need on Kaggle](#data-you-need-on-kaggle))
 - [x] Step 1 runs on an Apple-silicon Mac (MPS) as well as CUDA; Mac is now the main route
 - [x] Smoke test on the Mac (dataset check, corruption check, fp16 vs fp32 check, 512-image extraction)
@@ -43,13 +43,17 @@ and [report/NEXT_TASKS.md](report/NEXT_TASKS.md) the open checks.
 - [x] Paper outline and four figures (`report/`, `scripts/13_figures.py`)
 - [x] Literature search (`report/LITERATURE.md`)
 - [x] My CANARY compared with the published numbers: all three gains within 0.001 (`scripts/14_canary_published.py`, `results/canary_vs_published.csv`)
+- [x] Five more checks with the rules published first (`scripts/run_extra_checks.sh`, `JOURNAL.md`, sections 27 and 28): the help on ImageNet-R is not about drawings, and the harm on ImageNet-V2 is mostly a label effect
 - [ ] Paper: every section has a first draft (`report/PAPER_DRAFT.md`); still to do: my own words and the TODOs at its top
 
 ## Results
 
 The numbers are in `results/` (`benchmark.csv`, `transfer_loso.csv`, `transfer_synth2nat.csv`,
 `transfer_clean_vs_synth.csv`, `quadrants/`). Every one comes from a script's output. The table the paper is built on is
-`main_table.csv`; [JOURNAL.md](JOURNAL.md) explains how the project got there.
+`main_table.csv`; `new_checks.csv` lists the rules of the five later checks and what came out. [JOURNAL.md](JOURNAL.md) explains how the project got there.
+
+**In short:** most of what the detector gains from training on corrupted photos is repaired confidence. The corrupted photos themselves help the ResNets and RegNets on strong shifts, and never
+clearly help the ViT or CLIP. The harm I first saw on ImageNet-V2 is mostly a label effect. CANARY, which uses clean photos only, does as well or better on average for most models.
 
 ## Pipeline
 
@@ -72,6 +76,11 @@ The numbers are in `results/` (`benchmark.csv`, `transfer_loso.csv`, `transfer_s
 16_v2_unshared_photos.py CPU  the new V2 results without the photos shared with the main V2 set
 17_setup_numbers.py CPU       accuracies, training-set sizes and accuracy drops for the paper's setup section
 18_appendix_tables.py CPU     the paper's appendix tables, from results/ -> report/PAPER_APPENDIX.md
+19_imagenet_r_by_type.py CPU  ImageNet-R split into photos of objects and drawn or painted pictures (check A)
+20_v2_multilabel.py CPU       ImageNet-V2 with every valid label counted as right (check B)
+21_new_checks_summary.py CPU  the five extra checks against the rules written before them -> results/new_checks.csv
+22_drawn_examples.py CPU      what the drawn versions of the ImageNet-V2 photos look like
+23_v2_multilabel_headline.py CPU  the paper's average gains, and CANARY, with every valid label on ImageNet-V2
 ```
 
 Only step 1 needs a GPU, and an Apple-silicon Mac is enough (see [Running step 1 on a Mac](#running-step-1-on-a-mac)).
@@ -79,7 +88,7 @@ Steps 2–5 run on the CPU:
 
 ```bash
 cd ~/research/failure-transfer
-../.venv/bin/pytest -q                       # 47 tests, including a synthetic end-to-end run
+../.venv/bin/pytest -q                       # 65 tests, including a synthetic end-to-end run
 ../.venv/bin/python scripts/02_score.py --config configs/experiment.json --family imagenet
 ../.venv/bin/python scripts/03_benchmark.py --bootstrap 1000
 ../.venv/bin/python scripts/04_quadrants.py
@@ -105,6 +114,7 @@ caffeinate -i bash scripts/run_new_shifts.sh    # ObjectNet and two more V2 sets
 ../.venv/bin/python scripts/14_canary_published.py --models resnet50_a1 vit_b16
 ../.venv/bin/python scripts/16_v2_unshared_photos.py
 ../.venv/bin/python scripts/17_setup_numbers.py                                                            # Table 1
+caffeinate -i bash scripts/run_extra_checks.sh  # the five extra checks of JOURNAL.md, sections 27 and 28: results/new_checks.csv
 ../.venv/bin/python scripts/13_figures.py
 ../.venv/bin/python scripts/18_appendix_tables.py
 ```

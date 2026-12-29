@@ -6,6 +6,8 @@ fig1_corrupted_vs_clean   What seeing corrupted photos adds over clean photos (E
 fig2_damage_vs_gain       How damaged a model's confidence is, against what the detector gains over MSP
 fig3_canary               This study's detector and CANARY, both as the gain over MSP
 fig4_gain_split           The gain in three parts: simple repair, learning from clean photos, seeing corrupted photos
+fig5_gain_vs_drop         E minus D against the drop in accuracy, average of the five ResNets, for every test set, the two
+                          groups of ImageNet-R pictures and the drawn versions of the ImageNet-V2 photos
 
 Everything is failure AUROC with 95% ranges. Writes a PDF (for the paper) and a PNG (for reading) to report/figures/.
 No number is typed in here: if a table changes, rerun this script.
@@ -169,7 +171,56 @@ def fig4() -> None:
     save(fig, "fig4_gain_split")
 
 
+def fig5() -> None:
+    resnets = ["resnet50", "resnet101", "resnet50_a1", "resnet50_plain", "resnet101_plain"]
+    drop = {}
+    for r in table("accuracy_drop.csv") + table("drawn_accuracy_drop.csv"):
+        if r["model"] in resnets:
+            drop.setdefault(r["test_set"], []).append(100 * (float(r["clean_accuracy"]) - float(r["accuracy"])))
+    gain = {r["heldout"]: r for f in ("gain_split_photos_12500.csv", "gain_split_new_shifts_resnets.csv", "gain_split_drawn.csv")
+            for r in table(f) if r["model"] == "average" and r["metric"] == "failure_auroc" and r["part"] == "shift"}
+    groups = {r["group"]: r for r in table("imagenet_r_by_type.csv") if r["model"] == "average, five ResNets"}
+    points = {s: (sum(drop[s]) / 5, gain[s]) for s in drop}
+    points.update({g: (float(groups[g]["drop_points"]), groups[g]) for g in ("objects", "drawn")})
+    photo = {"imagenet_v2": "V2", "imagenet_v2_threshold": "V2 “threshold 0.7”", "imagenet_v2_top": "V2 “top images”",
+             "objectnet": "ObjectNet", "objects": "ImageNet-R,\nobjects"}
+    drawing = {"drawn": "ImageNet-R,\ndrawn", "imagenet_sketch": "Sketch", "imagenet_v2_cartoon": "V2 as cartoon",
+               "imagenet_v2_lines1": "V2 as lines, σ = 0.7", "imagenet_v2_lines2": "σ = 1.4", "imagenet_v2_lines3": "σ = 2.8"}
+    fig, ax = plt.subplots(figsize=(6.4, 3.7), layout="constrained")
+    for names, color, marker in ((photo, BLUE, "o"), (drawing, ORANGE, "D")):
+        for s, label in names.items():
+            x, r = points[s]
+            ax.plot([x, x], [float(r["lo"]), float(r["hi"])], color=color, lw=1.2, alpha=0.6, zorder=2)
+            ax.plot(x, float(r["gain"]), marker, ms=6 if marker == "o" else 5, mfc=color, mec="white", mew=0.8, zorder=3)
+            dx, dy, ha = LABEL_AT.get(s, (6, 4, "left"))
+            ax.annotate(label, (x, float(r["gain"])), xytext=(dx, dy), textcoords="offset points", ha=ha, fontsize=7.5)
+    valid = next(r for r in table("v2_multilabel.csv") if r["model"] == "average, five ResNets" and r["labels"] == "all valid")
+    x, y = points["imagenet_v2"][0], float(valid["gain"])
+    ax.annotate("", (x, y - 0.0006), (x, float(gain["imagenet_v2"]["gain"])), arrowprops={"arrowstyle": "->", "color": BLUE, "lw": 0.8, "ls": ":"})
+    ax.plot([x, x], [float(valid["lo"]), float(valid["hi"])], color=BLUE, lw=1.2, alpha=0.6, zorder=2)
+    ax.plot(x, y, "o", ms=6, mfc="white", mec=BLUE, mew=1.2, zorder=3)
+    ax.annotate("V2, every valid\nlabel counted", (x, y), xytext=(7, 1), textcoords="offset points", fontsize=7.5)
+    ax.axhline(0, color=INK2, lw=0.9, zorder=1.5)
+    ax.grid(color=GRID, lw=0.6)
+    ax.set_axisbelow(True)
+    ax.tick_params(length=0, labelcolor=INK2, labelsize=7.5)
+    ax.yaxis.set_major_formatter(signed)
+    ax.yaxis.set_major_locator(MultipleLocator(0.01))
+    ax.set_xlabel("How many points lower the accuracy is than on clean photos of the same classes")
+    ax.set_ylabel("Change in failure AUROC from training on\ncorrupted instead of clean photos")
+    for side in ("top", "right", "left"):
+        ax.spines[side].set_visible(False)
+    ax.legend(handles=[Line2D([], [], ls="", marker="o", ms=6, mfc=BLUE, mec="white", label="photos"),
+                       Line2D([], [], ls="", marker="D", ms=5, mfc=ORANGE, mec="white", label="drawings")], loc="lower right", frameon=False, fontsize=8)
+    save(fig, "fig5_gain_vs_drop")
+
+
+# where the labels of Figure 5 go: offset in points, and alignment
+LABEL_AT = {"imagenet_v2_top": (6, -9, "left"), "imagenet_v2_threshold": (6, 2, "left"), "imagenet_sketch": (-6, 3, "right"),
+            "drawn": (-6, -13, "right"), "objects": (6, -13, "left"), "imagenet_v2_cartoon": (6, -10, "left"),
+            "imagenet_v2_lines1": (-7, -4, "right"), "imagenet_v2_lines2": (-7, 3, "right"), "imagenet_v2_lines3": (7, 1, "left")}
+
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
-    for draw in (fig1, fig2, fig3, fig4):
+    for draw in (fig1, fig2, fig3, fig4, fig5):
         draw()

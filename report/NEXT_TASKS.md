@@ -26,6 +26,8 @@ It is tested on real shifts: ImageNet-V2 (new normal photos), ImageNet-R (art, t
 
 ## 2. My results
 
+**Points 1 and 2 are out of date.** They are the results as they stood when I wrote these tasks. Five later checks (`JOURNAL.md`, section 28) show that the harm on ImageNet-V2 is mostly a label effect and that the help on ImageNet-R is not about drawings.
+
 1. **Corrupted photos help on art and drawings and hurt on normal photos (E minus D).** After correcting for 21 comparisons they clearly help in 9 of 14 cases
    on ImageNet-R and Sketch, by 0.001 to 0.022, and clearly hurt in 3 of 7 on ImageNet-V2, by about 0.01.
 2. **Tested on new photos, with the prediction written first.** The harm came back on both new V2 sets (5 of 7 models). The help did not carry over to ObjectNet:

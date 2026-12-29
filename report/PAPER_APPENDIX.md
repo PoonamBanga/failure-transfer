@@ -317,3 +317,178 @@
 | ResNet-50 A1 | ImageNet-R | +0.0062 | +0.0069 (+0.0067 to +0.0071) | 0.95 | yes |
 | ResNet-50 A1 | ObjectNet | +0.0018 | +0.0016 (+0.0014 to +0.0018) | 0.95 | yes |
 | ViT-B/16 | ObjectNet | +0.0104 | +0.0101 (+0.0094 to +0.0109) | 0.85 | yes |
+
+## I. Five more checks, with the rules written first
+
+**Table I1.** The rules of five more checks, written into the project's journal and published before any of them was run, and what came out. Checks A and D had no prediction, only a table of what each outcome would mean. Square brackets: 95% ranges. The last column shows the same comparison with every valid label of ImageNet-V2, where it applies. I added it after seeing check B, and it changes no result.
+
+| Check | Rule | Written before | Found | Result | With every valid label |
+|---|---|---|---|---|---|
+| A | ImageNet-R by type of picture | no prediction, a table of outcomes | the help is not about drawings. drawn or painted: help (4 clear gains and 0 clear losses of 5 ResNets; 1 with the upper end below +0.01; average +0.0098 [+0.0055, +0.0169], drop 54.2 points); photos of objects: help (3 clear gains and 0 clear losses of 5 ResNets; 1 with the upper end below +0.01; average +0.0100 [+0.0050, +0.0177], drop 56.9 points) | outcome |  |
+| B | ImageNet-V2 with every valid label | the harm holds: at least 2 of the 3 clear losses remain | mostly a label effect. 0 of 3 remain; average of the seven models +0.0046 [+0.0029, +0.0063], with the original labels −0.0053 [−0.0072, −0.0035] | fail |  |
+| C1, part 1 | Boosted trees: help on Sketch | at least 4 clear gains of 5 ResNets | 5 clear gains and 0 clear losses of 5 ResNets | pass |  |
+| C1, part 2 | Boosted trees: harm on ImageNet-V2 | at least 2 clear losses of 3 models | 0 clear gains and 0 clear losses of 3 models | fail |  |
+| C1, part 3 | Boosted trees: harm on the new V2 sets | on each set at least 3 clear losses and at most 1 clear gain | imagenet_v2_threshold: 0 clear gains and 2 clear losses of 7 models; imagenet_v2_top: 0 clear gains and 1 clear losses of 7 models | fail |  |
+| C1 | Boosted trees: the pattern holds | all three parts hold | 1 of 3 parts hold | fail |  |
+| C2 | The sign holds with more or fewer training photos | from 2,500 photos up: above 0 on Sketch, at or below 0 on ImageNet-V2 | Sketch: 1,000 photos +0.0199 [+0.0054, +0.0325]; 2,500 photos +0.0181 [+0.0103, +0.0285]; 5,000 photos +0.0165 [+0.0120, +0.0228]; 12,500 photos +0.0153 [+0.0113, +0.0194]; 25,000 photos +0.0152 [+0.0132, +0.0175]. ImageNet-V2: 1,000 photos −0.0056 [−0.0179, −0.0002]; 2,500 photos −0.0052 [−0.0104, −0.0011]; 5,000 photos −0.0052 [−0.0080, −0.0030]; 12,500 photos −0.0049 [−0.0070, −0.0030]; 25,000 photos −0.0048 [−0.0065, −0.0033] | pass |  |
+| C2 | The help needs scarce data | true if the Sketch average at 25,000 photos is less than half that at 2,500 | False: +0.0152 against +0.0181 | outcome |  |
+| D | Drawn versions of the ImageNet-V2 photos | no prediction, a table of outcomes | style. cartoon: help (5 clear gains and 0 clear losses of 5 ResNets, average +0.0158 [+0.0119, +0.0199], drop 64.6 points); lines1: help (3 clear gains and 0 clear losses of 5 ResNets, average +0.0188 [+0.0086, +0.0322], drop 73.4 points); lines2: help (4 clear gains and 0 clear losses of 5 ResNets, average +0.0209 [+0.0137, +0.0284], drop 74.3 points); lines3: help (3 clear gains and 0 clear losses of 5 ResNets, average +0.0246 [+0.0130, +0.0366], drop 77.1 points); Spearman 1.00 | outcome | style. cartoon: help (5 clear gains and 0 clear losses of 5 ResNets, average +0.0193 [+0.0150, +0.0243]); lines1: help (3 clear gains and 0 clear losses of 5 ResNets, average +0.0201 [+0.0112, +0.0330]); lines2: help (4 clear gains and 0 clear losses of 5 ResNets, average +0.0222 [+0.0150, +0.0300]); lines3: help (3 clear gains and 0 clear losses of 5 ResNets, average +0.0256 [+0.0144, +0.0377]) |
+| E1 | Damage, V2 weights (newer recipe) | at least +0.015 | +0.0244 | pass |  |
+| E1 | Damage, V1 weights (simple recipe) | below +0.010 | +0.0002 | pass |  |
+| E2 | Total gain, V2 weights | at least +0.010 | +0.0150 | pass |  |
+| E2 | Total gain, V1 weights | below +0.005 | +0.0042 | pass |  |
+| E3 | Corrupted photos help on Sketch | clear gain for both weights | V1 +0.0182 [+0.0080, +0.0284], p_holm 0.0012; V2 +0.0085 [+0.0058, +0.0114], p_holm 0.0012 | pass |  |
+| E4 | Corrupted photos hurt on ImageNet-V2 | clear loss for V1 | V1 −0.0088 [−0.0135, −0.0045], p_holm 0.0012; V2 −0.0016 [−0.0040, +0.0006], p_holm 0.1756 | pass | V1 +0.0079 [+0.0038, +0.0122], p_holm 0.0028; V2 +0.0066 [+0.0038, +0.0095], p_holm 0.0020 |
+| E | The recipe causes the damage, outside ResNets too | E1 holds for both weights | True | pass |  |
+| E | The corrupted-photo pattern replicates | E3 and E4 hold | True | pass |  |
+
+**Table I2.** ImageNet-R by type of picture: E minus D, failure AUROC, and how many points lower the accuracy is than on clean photos of the same 200 classes. Photos of objects: toys, sculptures and origami (3,257). Drawn or painted: art, cartoons, deviantart, graffiti, graphics, paintings, sketches, stickers and tattoos (18,926). * = clear after the Holm correction over these 14 cases. The type is a search tag from the dataset's collection.
+
+| Model | Photos of objects | Accuracy drop | Drawn or painted | Accuracy drop |
+|---|---:|---:|---:|---:|
+| ResNet-50 (newer recipe) | +0.004 | 57.3 | +0.005 | 53.3 |
+| ResNet-101 (newer recipe) | +0.001 | 52.9 | +0.001* | 51.8 |
+| ViT-B/16 | +0.002 | 45.3 | +0.003 | 35.8 |
+| ResNet-50 A1 | +0.008* | 58.3 | +0.005* | 54.2 |
+| CLIP B/32 | +0.000 | 31.7 | +0.000 | 21.0 |
+| ResNet-50 plain | +0.014* | 59.3 | +0.015* | 57.1 |
+| ResNet-101 plain | +0.022* | 56.8 | +0.023* | 54.6 |
+| Average, five ResNets | +0.010 (+0.005 to +0.018) | 56.9 | +0.010 (+0.005 to +0.017) | 54.2 |
+| Average, seven models | +0.007 (+0.004 to +0.013) | 51.7 | +0.007 (+0.004 to +0.013) | 46.8 |
+
+**Table I3.** The same for each type, averaged over the five ResNets (95% range). Outside the rule. The types misc, videogame and embroidery were left out of both groups as unclear.
+
+| Type | Photos | E minus D | Accuracy drop |
+|---|---:|---:|---:|
+| origami | 550 | +0.014 (+0.007 to +0.024) | 63.9 |
+| embroidery | 722 | +0.013 (+0.005 to +0.034) | 71.8 |
+| cartoon | 3,726 | +0.013 (+0.005 to +0.025) | 70.8 |
+| tattoo | 1,947 | +0.012 (+0.006 to +0.020) | 73.7 |
+| graphic | 644 | +0.012 (+0.005 to +0.024) | 55.6 |
+| graffiti | 941 | +0.010 (+0.004 to +0.019) | 71.4 |
+| toy | 1,511 | +0.010 (+0.005 to +0.018) | 54.7 |
+| sketch | 4,634 | +0.010 (+0.005 to +0.018) | 45.5 |
+| misc | 5,673 | +0.010 (+0.005 to +0.017) | 51.5 |
+| videogame | 1,422 | +0.009 (+0.004 to +0.017) | 42.1 |
+| art | 1,528 | +0.009 (+0.005 to +0.015) | 48.5 |
+| sculpture | 1,196 | +0.008 (+0.003 to +0.017) | 56.6 |
+| deviantart | 2,163 | +0.008 (+0.004 to +0.015) | 42.7 |
+| sticker | 508 | +0.007 (−0.001 to +0.017) | 67.4 |
+| painting | 2,835 | +0.007 (+0.004 to +0.013) | 36.6 |
+
+**Table I4.** ImageNet-V2 scored with the original label and with every valid label (Anzaku et al., 2024), on the same 9,871 photos. E minus D, failure AUROC (95% range). The detectors and their scores are the same; only right and wrong change. * = clear after the Holm correction over the seven models, for each kind of label.
+
+| Model | Accuracy (%), original | Accuracy (%), all valid | E minus D, original | E minus D, all valid |
+|---|---:|---:|---:|---:|
+| ResNet-50 (newer recipe) | 70.2 | 81.4 | −0.001 (−0.004 to +0.001) | +0.008* (+0.005 to +0.011) |
+| ResNet-101 (newer recipe) | 71.1 | 82.6 | −0.003* (−0.006 to −0.001) | +0.006* (+0.003 to +0.009) |
+| ViT-B/16 | 76.2 | 88.3 | −0.009* (−0.015 to −0.005) | +0.006 (+0.001 to +0.011) |
+| ResNet-50 A1 | 69.2 | 80.9 | +0.000 (−0.001 to +0.002) | +0.005* (+0.003 to +0.007) |
+| CLIP B/32 | 53.3 | 63.5 | −0.002 (−0.003 to +0.000) | +0.000 (−0.002 to +0.002) |
+| ResNet-50 plain | 63.8 | 75.3 | −0.012* (−0.017 to −0.008) | +0.003 (−0.001 to +0.006) |
+| ResNet-101 plain | 66.1 | 77.8 | −0.010* (−0.015 to −0.006) | +0.005* (+0.002 to +0.009) |
+| Average, five ResNets | 68.1 | 79.6 | −0.005 (−0.007 to −0.003) | +0.005 (+0.003 to +0.007) |
+| Average, seven models | 67.1 | 78.5 | −0.005 (−0.007 to −0.004) | +0.005 (+0.003 to +0.006) |
+
+**Table I5.** E minus D, failure AUROC, when the detector is a set of boosted trees instead of a logistic regression (in brackets). * = clear after the Holm correction over 21 cases, separately for the three main and the three new sets.
+
+| Model | ImageNet-V2 | ImageNet-R | ImageNet-Sketch | ObjectNet | ImageNet-V2 "threshold 0.7" | ImageNet-V2 "top images" |
+|---|---:|---:|---:|---:|---:|---:|
+| ResNet-50 (newer recipe) | −0.004 (−0.001) | +0.068* (+0.006) | +0.011* (+0.019*) | +0.002 (+0.014*) | −0.005 (−0.006*) | −0.006 (−0.007*) |
+| ResNet-101 (newer recipe) | −0.002 (−0.003) | +0.096 (+0.001*) | +0.028* (+0.014*) | +0.004 (+0.001) | −0.003 (−0.006*) | −0.005 (−0.006*) |
+| ViT-B/16 | −0.003 (−0.009*) | −0.016 (+0.002) | +0.000 (−0.004) | +0.003 (−0.004) | −0.004 (−0.015*) | −0.002 (−0.014*) |
+| ResNet-50 A1 | −0.003 (+0.000) | +0.063 (+0.006*) | +0.014* (+0.009*) | +0.003 (+0.005) | −0.004 (−0.001) | −0.006 (−0.001) |
+| CLIP B/32 | −0.004 (−0.002) | +0.016 (+0.000) | +0.003 (+0.001) | −0.003 (+0.000) | −0.005 (−0.001) | −0.007 (−0.001) |
+| ResNet-50 plain | −0.005 (−0.011*) | +0.054 (+0.014*) | +0.026* (+0.017*) | +0.002 (+0.002) | −0.011* (−0.017*) | −0.012* (−0.019*) |
+| ResNet-101 plain | −0.003 (−0.010*) | −0.026 (+0.022*) | +0.020* (+0.018*) | −0.002 (−0.001) | −0.007* (−0.017*) | −0.008 (−0.018*) |
+
+**Table I6.** E minus D, failure AUROC, for other numbers of drawn training photos: average over the five ResNets (95% range).
+
+| Photos drawn | ImageNet-V2 | ImageNet-R | ImageNet-Sketch |
+|---|---:|---:|---:|
+| 1,000 | −0.006 (−0.018 to +0.000) | +0.037 (+0.002 to +0.095) | +0.020 (+0.005 to +0.032) |
+| 2,500 | −0.005 (−0.010 to −0.001) | +0.021 (+0.006 to +0.062) | +0.018 (+0.010 to +0.028) |
+| 5,000 | −0.005 (−0.008 to −0.003) | +0.016 (+0.006 to +0.051) | +0.017 (+0.012 to +0.023) |
+| 12,500 (main table) | −0.005 (−0.007 to −0.003) | +0.010 (+0.005 to +0.017) | +0.015 (+0.011 to +0.019) |
+| 25,000 | −0.005 (−0.006 to −0.003) | +0.008 (+0.005 to +0.012) | +0.015 (+0.013 to +0.017) |
+
+![Figure I1](figures/fig_drawn_examples.png)
+
+**Figure I1.** Eight photos from ImageNet-V2, picked at random, and their four drawn versions. The first random pick without people is shown.
+
+**Table I7.** Drawn versions of the ImageNet-V2 photos: E minus D, failure AUROC, and in the last brackets how many points lower the accuracy is than on clean photos. * = clear after the Holm correction over 28 cases (over 8 for the two RegNets, which are outside the rule).
+
+| Model | Cartoon | Lines, σ = 0.7 | Lines, σ = 1.4 | Lines, σ = 2.8 |
+|---|---:|---:|---:|---:|
+| ResNet-50 (newer recipe) | +0.022* (66.0) | +0.033* (74.7) | +0.040* (75.7) | +0.016 (78.5) |
+| ResNet-101 (newer recipe) | +0.014* (61.4) | +0.014* (71.8) | +0.015* (73.3) | +0.027* (78.7) |
+| ViT-B/16 | −0.007* (46.3) | −0.039* (65.3) | −0.034* (68.4) | −0.052* (76.9) |
+| ResNet-50 A1 | +0.008* (61.8) | +0.009* (70.1) | +0.012* (72.8) | +0.015* (77.5) |
+| CLIP B/32 | +0.000 (46.5) | +0.000 (51.9) | −0.001 (51.9) | −0.005 (56.6) |
+| ResNet-50 plain | +0.017* (67.1) | +0.002 (75.0) | +0.029* (74.6) | +0.061* (75.1) |
+| ResNet-101 plain | +0.018* (66.4) | +0.037 (75.6) | +0.008 (75.0) | +0.004 (75.9) |
+| Average, five ResNets | +0.016 (+0.012 to +0.020) (64.6) | +0.019 (+0.009 to +0.032) (73.4) | +0.021 (+0.014 to +0.028) (74.3) | +0.025 (+0.013 to +0.037) (77.1) |
+| RegNetY-3.2GF, V1 (simple recipe) | +0.019* (69.7) | +0.027 (77.7) | +0.043 (77.3) | +0.061 (77.9) |
+| RegNetY-3.2GF, V2 (newer recipe) | +0.007* (59.9) | +0.007 (75.5) | +0.009* (76.8) | +0.003 (79.6) |
+
+**Table I8.** One network outside the ResNets with two training recipes (torchvision's `regnet_y_3_2gf`). "Average" is over ImageNet-V2, ImageNet-R and ImageNet-Sketch. * = clear after the Holm correction over 6 cases, separately for the main and the new sets (over 5 in the last row).
+
+|  | RegNetY-3.2GF, V1 (simple recipe) | RegNetY-3.2GF, V2 (newer recipe) |
+|---|---:|---:|
+| Accuracy on clean photos (%) | 78.9 | 81.8 |
+| Damage (95% range) | +0.000 (+0.000 to +0.003) | +0.024 (+0.017 to +0.032) |
+| Average failure AUROC, MSP | 0.844 | 0.845 |
+| Average failure AUROC, corrupted photos | 0.848 | 0.860 |
+| Average failure AUROC, CANARY | 0.854 | 0.863 |
+| Total gain, E minus A | +0.004 (+0.002 to +0.006) | +0.015 (+0.013 to +0.017) |
+| Already there with clean photos, D minus A | −0.012 (−0.019 to −0.004) | +0.012 (+0.010 to +0.014) |
+| E minus D, ImageNet-V2 | −0.009* (−0.014 to −0.005) | −0.002 (−0.004 to +0.001) |
+| E minus D, ImageNet-R | +0.038* (+0.019 to +0.061) | +0.002* (+0.001 to +0.003) |
+| E minus D, ImageNet-Sketch | +0.018* (+0.008 to +0.028) | +0.008* (+0.006 to +0.011) |
+| E minus D, ObjectNet | +0.002 (−0.002 to +0.009) | +0.003 (−0.001 to +0.005) |
+| E minus D, ImageNet-V2 "threshold 0.7" | −0.017* (−0.023 to −0.011) | −0.006* (−0.009 to −0.003) |
+| E minus D, ImageNet-V2 "top images" | −0.018* (−0.024 to −0.012) | −0.007* (−0.010 to −0.004) |
+| E minus D, ImageNet-V2, every valid label | +0.008* (+0.004 to +0.012) | +0.007* (+0.004 to +0.009) |
+
+Tables I9 to I11 are outside the rules: I decided on them after seeing check B. "All valid" counts every valid label of an ImageNet-V2 photo as right.
+
+**Table I9.** The headline numbers with both kinds of label, averaged over ImageNet-V2, ImageNet-R and ImageNet-Sketch (95% ranges). Only the ImageNet-V2 part changes. The original labels are used on the same 9,871 photos, so these numbers can differ slightly from Table 2. The last columns give the part of the gain that is there without corrupted photos, (D minus A) / (E minus A), where the gain is above 0.01 and D is above A.
+
+| Model | E minus MSP, original | E minus MSP, all valid | CANARY minus E, original | CANARY minus E, all valid | Clean photos' share, original | Clean photos' share, all valid |
+|---|---:|---:|---:|---:|---:|---:|
+| ResNet-50 (newer recipe) | +0.0336 (+0.0313 to +0.0360) | +0.0300 (+0.0275 to +0.0327) | +0.0030 (+0.0013 to +0.0048) | +0.0067 (+0.0048 to +0.0084) | 76% | 64% |
+| ResNet-101 (newer recipe) | +0.0195 (+0.0172 to +0.0218) | +0.0198 (+0.0175 to +0.0222) | +0.0034 (+0.0016 to +0.0053) | +0.0034 (+0.0015 to +0.0053) | 80% | 65% |
+| ViT-B/16 | +0.0009 (−0.0032 to +0.0040) | +0.0054 (+0.0016 to +0.0082) | +0.0062 (+0.0033 to +0.0103) | +0.0037 (+0.0013 to +0.0071) |  |  |
+| ResNet-50 A1 | +0.0020 (+0.0010 to +0.0030) | +0.0045 (+0.0032 to +0.0057) | +0.0038 (+0.0029 to +0.0048) | +0.0020 (+0.0009 to +0.0032) |  |  |
+| CLIP B/32 | +0.0009 (+0.0000 to +0.0016) | +0.0017 (+0.0005 to +0.0025) | −0.0007 (−0.0014 to +0.0003) | −0.0016 (−0.0024 to −0.0004) |  |  |
+| ResNet-50 plain | +0.0020 (−0.0002 to +0.0037) | +0.0090 (+0.0071 to +0.0105) | +0.0036 (+0.0020 to +0.0058) | −0.0024 (−0.0038 to −0.0006) |  |  |
+| ResNet-101 plain | +0.0027 (+0.0007 to +0.0045) | +0.0104 (+0.0087 to +0.0121) | +0.0072 (+0.0056 to +0.0088) | +0.0010 (−0.0003 to +0.0024) |  |  |
+
+**Table I10.** E minus D on the photos that the two new ImageNet-V2 versions share with the main one and that have a valid label (3,172 of "threshold 0.7", 3,060 of "top images"). They are not a random sample of either version. * = clear after the Holm correction over the 14 cases of each kind of label.
+
+| Model | "threshold 0.7", original | "threshold 0.7", all valid | "top images", original | "top images", all valid |
+|---|---:|---:|---:|---:|
+| ResNet-50 (newer recipe) | −0.008* (−0.013 to −0.004) | +0.002 (−0.003 to +0.007) | −0.008* (−0.014 to −0.003) | +0.004 (−0.001 to +0.009) |
+| ResNet-101 (newer recipe) | −0.008* (−0.013 to −0.004) | +0.001 (−0.004 to +0.006) | −0.010* (−0.016 to −0.005) | +0.002 (−0.003 to +0.007) |
+| ViT-B/16 | −0.016* (−0.025 to −0.008) | +0.000 (−0.009 to +0.008) | −0.016* (−0.026 to −0.007) | +0.006 (−0.003 to +0.015) |
+| ResNet-50 A1 | −0.001 (−0.004 to +0.001) | +0.002 (−0.001 to +0.005) | −0.001 (−0.005 to +0.001) | +0.004 (+0.001 to +0.007) |
+| CLIP B/32 | +0.001 (−0.002 to +0.003) | +0.002 (+0.000 to +0.005) | −0.001 (−0.003 to +0.001) | +0.000 (−0.003 to +0.003) |
+| ResNet-50 plain | −0.019* (−0.028 to −0.012) | −0.005 (−0.011 to +0.001) | −0.024* (−0.034 to −0.016) | −0.005 (−0.013 to +0.002) |
+| ResNet-101 plain | −0.018* (−0.026 to −0.011) | +0.000 (−0.006 to +0.005) | −0.021* (−0.031 to −0.013) | +0.002 (−0.004 to +0.009) |
+| Average, five ResNets | −0.011 (−0.015 to −0.007) | +0.000 (−0.003 to +0.003) | −0.013 (−0.018 to −0.009) | +0.001 (−0.002 to +0.005) |
+| Average, seven models | −0.010 (−0.013 to −0.007) | +0.000 (−0.003 to +0.003) | −0.012 (−0.016 to −0.008) | +0.002 (−0.001 to +0.005) |
+
+**Table I11.** E minus D on the drawn versions of the ImageNet-V2 photos: original labels / every valid label, on the same 9,871 photos. * = clear after the Holm correction (over 28 cases for the seven models, and over 10 for the RegNets, ImageNet-V2 included).
+
+| Model | Cartoon | Lines, σ = 0.7 | Lines, σ = 1.4 | Lines, σ = 2.8 |
+|---|---:|---:|---:|---:|
+| ResNet-50 (newer recipe) | +0.022* / +0.027* | +0.033* / +0.038* | +0.041* / +0.040* | +0.016 / +0.017 |
+| ResNet-101 (newer recipe) | +0.014* / +0.017* | +0.014* / +0.016* | +0.015* / +0.019* | +0.027* / +0.029* |
+| ViT-B/16 | −0.008* / −0.011* | −0.039* / −0.046* | −0.034* / −0.039* | −0.051* / −0.053* |
+| ResNet-50 A1 | +0.008* / +0.010* | +0.009* / +0.012* | +0.012* / +0.015* | +0.015* / +0.016* |
+| CLIP B/32 | +0.000 / +0.001 | +0.000 / +0.001 | −0.001 / +0.000 | −0.005 / −0.005 |
+| ResNet-50 plain | +0.017* / +0.020* | +0.002 / +0.005 | +0.029* / +0.026* | +0.061* / +0.062* |
+| ResNet-101 plain | +0.018* / +0.022* | +0.037 / +0.029 | +0.008 / +0.011 | +0.003 / +0.004 |
+| Average, five ResNets | +0.016 / +0.019 | +0.019 / +0.020 | +0.021 / +0.022 | +0.024 / +0.026 |
+| RegNetY-3.2GF, V1 (simple recipe) | +0.019* / +0.024* | +0.026 / +0.046 | +0.047 / +0.063* | +0.072* / +0.060* |
+| RegNetY-3.2GF, V2 (newer recipe) | +0.007* / +0.009* | +0.007* / +0.007* | +0.009* / +0.009* | +0.003 / +0.003 |

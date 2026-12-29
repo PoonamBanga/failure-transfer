@@ -104,6 +104,9 @@ Columns: what the detector is, what it is **trained or fitted on**, what it is t
 | **Guo**, *Hard or Mislabeled? Failure Screens Enrich Vision Benchmarks for Label Errors*, arXiv 2611.19044 | Measures how many images that classifiers get wrong have a wrong label | **Useful for my V2 result:** with an independent human relabelling of ImageNet-V2, 27% of the images one ResNet-50 gets wrong have a wrong label. Supports the caution in my hand-label section |
 | **Chauhan**, *When Models Fail Together*, arXiv 2612.08927 | Images that every model gets wrong | Reports ImageNet-R and ImageNet-A both with the 200 classes only and with all 1,000. A reference for my class rule, and a good example of reporting both |
 
+| **Anzaku et al.**, *Leveraging Human-Machine Interactions for Computer Vision Dataset Quality Enhancement*, IHCI 2023 (LNCS, 2024), arXiv 2401.17736 | Lists every valid label of the 10,000 ImageNet-V2 photos (matched frequency). One model, EVA-02, proposed 20 labels per photo; two people judged each photo; 6,425 photos went to a second round with more experienced annotators (Sec. 3 and 4) | **Used in check B** (`JOURNAL.md`, sections 27 and 28): 47.88% of the photos have more than one valid label and 1.29% have none. EVA-02 is not one of my models. Pages and DOI come from the authors' GitHub page, not from Springer |
+| **Volkov, Kisel, Mishkina, Janouskova & Matas**, *Doomed to Re-Annotate, Forever: The ImageNet Story*, arXiv 2608.13783 | A new annotation of the ImageNet validation set. For other test sets it only estimates a lower bound on the label errors, from photos on which two large models agree: about 11% on ImageNet-V2, 5% on ImageNet-R, 13% on Sketch and 9% on ObjectNet (Sec. 5.3, Table 4) | **Limits check B.** I found no list of every valid label for ImageNet-R, Sketch or ObjectNet (search on 29 December), so the help there can't be checked in the same way. Sketch may have as many wrong labels as ImageNet-V2 |
+
 ### 2f. Background, checked for title, authors and venue only
 
 - Xia & Bouganis, *Augmenting Softmax Information for Selective Classification with Out-of-Distribution Data* (SIRC), ACCV 2022; journal extension in IJCV 2024.
@@ -111,6 +114,8 @@ Columns: what the detector is, what it is **trained or fitted on**, what it is t
 - Averly & Chao, *Unified Out-Of-Distribution Detection: A Model-Specific Perspective*, ICCV 2023, arXiv 2304.06813.
 - Yang et al., *ImageNet-OOD: Deciphering Modern Out-of-Distribution Detection Algorithms*, ICLR 2024, arXiv 2310.01755.
 - Traub, Bungert, Lüth, Baumgartner, Maier-Hein, Maier-Hein & Jäger, *Overcoming Common Flaws in the Evaluation of Selective Classification Systems* (AUGRC), NeurIPS 2024, arXiv 2407.01032.
+- Radosavovic, Kosaraju, Girshick, He & Dollár, *Designing Network Design Spaces* (RegNet), CVPR 2020, arXiv 2003.13678.
+- Winnemöller, Kyprianidis & Olsen, *XDoG: An eXtended difference-of-Gaussians compendium including advanced image stylization*, Computers & Graphics 36(6), 740–753, 2012 (Crossref record only).
 
 ---
 
@@ -138,6 +143,7 @@ Columns: what the detector is, what it is **trained or fitted on**, what it is t
 | 18 | Web search | post-hoc confidence estimator trained with corruption augmentation selective classification natural distribution shift ImageNet-V2 | **Salvador et al. (2106.03762)** |
 | 19 | Web search / fetch | DoC (Guillory et al.), and venue checks for OpenMix, SIRC, Heng & Soh, Guérin, Averly & Chao, Traub | **Guillory et al.** |
 | 20 | Web search, 29 Dec | ShiftProbe, by title and by description | LogitDynamics (2604.10643), Arunan J (2607.20590). No open copy of ShiftProbe |
+| 22 | Web search, 29 Dec (4 searches) | every valid label for ImageNet-R, Sketch or ObjectNet | None found. ReaL and ReImageNet cover the ImageNet validation set, Multilabelfy covers ImageNet-V2 |
 | 21 | Web search, 29 Dec | misclassification detector trained on corrupted versus clean images, natural shift | *Hard or Mislabeled?* (2611.19044). ShiftProbe and CANARY again |
 
 **Seen in search results but not opened, and rejected from the snippet:**

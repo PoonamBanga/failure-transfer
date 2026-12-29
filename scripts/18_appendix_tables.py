@@ -15,6 +15,11 @@ RES = ROOT / "results"
 OUT = ROOT / "report" / "PAPER_APPENDIX.md"
 
 MODELS = ["resnet50", "resnet101", "vit_b16", "resnet50_a1", "clip_b32", "resnet50_plain", "resnet101_plain"]
+RESNETS = ["resnet50", "resnet101", "resnet50_a1", "resnet50_plain", "resnet101_plain"]
+REGNET = {"regnety032_v1": "RegNetY-3.2GF, V1 (simple recipe)", "regnety032_v2": "RegNetY-3.2GF, V2 (newer recipe)"}
+DRAWN = {"imagenet_v2_cartoon": "Cartoon", "imagenet_v2_lines1": "Lines, σ = 0.7", "imagenet_v2_lines2": "Lines, σ = 1.4",
+         "imagenet_v2_lines3": "Lines, σ = 2.8"}
+FIVE, SEVEN = "average, five ResNets", "average, seven models"
 NAME = {"resnet50": "ResNet-50 (newer recipe)", "resnet101": "ResNet-101 (newer recipe)", "vit_b16": "ViT-B/16",
         "resnet50_a1": "ResNet-50 A1", "clip_b32": "CLIP B/32", "resnet50_plain": "ResNet-50 plain",
         "resnet101_plain": "ResNet-101 plain"}
@@ -224,6 +229,143 @@ def canary_check() -> str:
             + md(["Model", "Test set", "Published", "Mine (95% range)", "w", "Passes"], body, right_from=2))
 
 
+def cell(r: dict, digits: int = 3) -> str:
+    """A gain, with a star when it is clear after the Holm correction."""
+    return signed(float(r["gain"]), digits) + ("*" if r.get("p_holm") and float(r["p_holm"]) < 0.05 else "")
+
+
+def ranged(r: dict, digits: int = 3) -> str:
+    return f"{cell(r, digits)} ({signed(float(r['lo']), digits)} to {signed(float(r['hi']), digits)})"
+
+
+def shift_part(name: str) -> dict:
+    return {(r["model"], r["heldout"]): r for r in table(name) if r["metric"] == "failure_auroc" and r["part"] == "shift"}
+
+
+def rules() -> str:
+    body = [[r["check"], r["rule"], r["written_before"], r["found"], r["result"], r["every_valid_label"]] for r in table("new_checks.csv")]
+    body = [[c.replace(" -0.", f" {MINUS}0.").replace("[-", f"[{MINUS}") for c in row] for row in body]
+    return ("**Table I1.** The rules of five more checks, written into the project's journal and published before any of them was "
+            "run, and what came out. Checks A and D had no prediction, only a table of what each outcome would mean. "
+            "Square brackets: 95% ranges. The last column shows the same comparison with every valid label of ImageNet-V2, where it applies. I added it "
+            "after seeing check B, and it changes no result.\n\n"
+            + md(["Check", "Rule", "Written before", "Found", "Result", "With every valid label"], body, right_from=6))
+
+
+def by_type() -> str:
+    rows = {(r["model"], r["group"]): r for r in table("imagenet_r_by_type.csv")}
+    types = [g for g in dict.fromkeys(g for _, g in rows) if g not in ("objects", "drawn")]
+    label = {"objects": "Photos of objects", "drawn": "Drawn or painted"}
+    body = [[NAME[m]] + [x for g in label for x in (cell(rows[m, g]), f"{float(rows[m, g]['drop_points']):.1f}")] for m in MODELS]
+    body += [[n[0].upper() + n[1:]] + [x for g in label for x in (ranged(rows[n, g]), f"{float(rows[n, g]['drop_points']):.1f}")] for n in (FIVE, SEVEN)]
+    order = sorted(types, key=lambda g: -float(rows[FIVE, g]["gain"]))
+    single = [[g, f"{int(rows[FIVE, g]['photos']):,}", ranged(rows[FIVE, g]), f"{float(rows[FIVE, g]['drop_points']):.1f}"] for g in order]
+    photos = {g: f"{int(rows[FIVE, g]['photos']):,}" for g in label}
+    return (f"**Table I2.** ImageNet-R by type of picture: E minus D, failure AUROC, and how many points lower the accuracy is than on "
+            f"clean photos of the same 200 classes. Photos of objects: toys, sculptures and origami ({photos['objects']}). Drawn or painted: "
+            f"art, cartoons, deviantart, graffiti, graphics, paintings, sketches, stickers and tattoos ({photos['drawn']}). * = clear after "
+            "the Holm correction over these 14 cases. The type is a search tag from the dataset's collection.\n\n"
+            + md(["Model"] + [x for g in label.values() for x in (g, "Accuracy drop")], body)
+            + "\n\n**Table I3.** The same for each type, averaged over the five ResNets (95% range). Outside the rule. The types "
+            "misc, videogame and embroidery were left out of both groups as unclear.\n\n"
+            + md(["Type", "Photos", "E minus D", "Accuracy drop"], single))
+
+
+def valid_labels() -> str:
+    rows = {(r["model"], r["labels"]): r for r in table("v2_multilabel.csv")}
+    body = []
+    for m in MODELS + [FIVE, SEVEN]:
+        a, b = rows[m, "original"], rows[m, "all valid"]
+        body.append([NAME.get(m, m[0].upper() + m[1:]), f"{100 * float(a['accuracy']):.1f}", f"{100 * float(b['accuracy']):.1f}", ranged(a), ranged(b)])
+    return (f"**Table I4.** ImageNet-V2 scored with the original label and with every valid label (Anzaku et al., 2024), on the same "
+            f"{int(rows[MODELS[0], 'original']['photos']):,} photos. E minus D, failure AUROC (95% range). The detectors and their scores are the same; "
+            "only right and wrong change. * = clear after the Holm correction over the seven models, for each kind of label.\n\n"
+            + md(["Model", "Accuracy (%), original", "Accuracy (%), all valid", "E minus D, original", "E minus D, all valid"], body))
+
+
+def trees() -> str:
+    old = {**shift_part("gain_split.csv"), **shift_part("gain_split_new_shifts.csv")}
+    new = {**shift_part("gain_split_gbm.csv"), **shift_part("gain_split_gbm_new_shifts.csv")}
+    sets = {**MAIN, **NEW}
+    body = [[NAME[m]] + [f"{cell(new[m, s])} ({cell(old[m, s])})" for s in sets] for m in MODELS]
+    return ("**Table I5.** E minus D, failure AUROC, when the detector is a set of boosted trees instead of a logistic regression "
+            "(in brackets). * = clear after the Holm correction over 21 cases, separately for the three main and the three new sets.\n\n"
+            + md(["Model"] + list(sets.values()), body))
+
+
+def sizes() -> str:
+    body = []
+    for n in (1000, 2500, 5000, 12500, 25000):
+        g = shift_part(f"gain_split_photos_{n}.csv")
+        body.append([f"{n:,}" + (" (main table)" if n == 12500 else "")] + [ranged(g["average", s]) for s in MAIN])
+    return ("**Table I6.** E minus D, failure AUROC, for other numbers of drawn training photos: average over the five ResNets "
+            "(95% range).\n\n" + md(["Photos drawn"] + list(MAIN.values()), body))
+
+
+def drawn() -> str:
+    g = {**shift_part("gain_split_drawn.csv"), **shift_part("gain_split_regnet_drawn.csv")}
+    drop = {(r["model"], r["test_set"]): float(r["drop_points"]) for r in table("drawn_accuracy_drop.csv") + table("regnet_accuracy_drop.csv")}
+    names = {**NAME, **REGNET}
+    body = [[names[m]] + [f"{cell(g[m, s])} ({drop[m, s]:.1f})" for s in DRAWN] for m in MODELS]
+    body.append(["Average, five ResNets"] + [f"{ranged(g['average', s])} ({sum(drop[m, s] for m in RESNETS) / 5:.1f})" for s in DRAWN])
+    body += [[names[m]] + [f"{cell(g[m, s])} ({drop[m, s]:.1f})" for s in DRAWN] for m in REGNET]
+    return ("![Figure I1](figures/fig_drawn_examples.png)\n\n**Figure I1.** Eight photos from ImageNet-V2, picked at random, and their four drawn versions. "
+            "The first random pick without people is shown.\n\n**Table I7.** Drawn versions of the ImageNet-V2 photos: E minus D, failure AUROC, and in the last brackets how many points lower the "
+            "accuracy is than on clean photos. * = clear after the Holm correction over 28 cases (over 8 for the two RegNets, which are outside the rule).\n\n"
+            + md(["Model"] + list(DRAWN.values()), body))
+
+
+def regnets() -> str:
+    acc = {(r["model"], r["photos_from"]): float(r["accuracy"]) for r in table("regnet_accuracy.csv")}
+    damage = {r["model"]: r for r in table("regnet_confidence_damage.csv")}
+    rows = {(r["model"], r["heldout"], r["row"]): r for r in table("regnet_main_table.csv") + table("regnet_new_shifts.csv")}
+    g = {**shift_part("gain_split_regnet.csv"), **shift_part("gain_split_regnet_new_shifts.csv")}
+    valid = {(r["model"], r["heldout"]): r for r in table("v2_multilabel_regnet.csv") if r["labels"] == "all valid"}
+    auroc = lambda m, k: f"{float(rows[m, 'natural_mean', k]['failure_auroc']):.3f}"  # noqa: E731
+    gap = lambda m, k: (lambda r: f"{signed(float(r['failure_auroc']))} ({signed(float(r['lo']))} to {signed(float(r['hi']))})")(rows[m, "natural_mean", k])  # noqa: E731
+    lines = [("Accuracy on clean photos (%)", lambda m: f"{100 * acc[m, 'id_test']:.1f}"),
+             ("Damage (95% range)", lambda m: f"{signed(float(damage[m]['damage']))} ({signed(float(damage[m]['low']))} to {signed(float(damage[m]['high']))})"),
+             ("Average failure AUROC, MSP", lambda m: auroc(m, "A_msp")), ("Average failure AUROC, corrupted photos", lambda m: auroc(m, "E_corrupted_all")),
+             ("Average failure AUROC, CANARY", lambda m: auroc(m, "N_canary")),
+             ("Total gain, E minus A", lambda m: gap(m, "E-A")), ("Already there with clean photos, D minus A", lambda m: gap(m, "D-A")),
+             *[(f"E minus D, {t}", lambda m, s=s: ranged(g[m, s])) for s, t in {**MAIN, **NEW}.items()],
+             ("E minus D, ImageNet-V2, every valid label", lambda m: ranged(valid[m, "imagenet_v2"]))]
+    return ("**Table I8.** One network outside the ResNets with two training recipes (torchvision's `regnet_y_3_2gf`). \"Average\" is over ImageNet-V2, "
+            "ImageNet-R and ImageNet-Sketch. * = clear after the Holm correction over 6 cases, separately for the main and the new sets (over 5 in the last row).\n\n"
+            + md(["", *REGNET.values()], [[label, *(f(m) for m in REGNET)] for label, f in lines]))
+
+
+def every_valid_label() -> str:
+    h = {(r["model"], r["labels"], r["test_set"], r["row"]): r for r in table("v2_multilabel_headline.csv")}
+    show = lambda r: f"{signed(float(r['failure_auroc']), 4)} ({signed(float(r['lo']), 4)} to {signed(float(r['hi']), 4)})"  # noqa: E731
+    kinds = {"original": "original", "all valid": "all valid"}
+    body = []
+    for m in MODELS:
+        share = [h[m, k, "natural_mean", "D-A"]["share_clean"] for k in kinds]
+        body.append([NAME[m]] + [show(h[m, k, "natural_mean", gap]) for gap in ("E-A", "N-E") for k in kinds]
+                    + [f"{100 * float(x):.0f}%" if x and float(x) > 0 else "" for x in share])
+    new = {(r["model"], r["heldout"], r["labels"]): r for r in table("v2_multilabel_new_versions.csv")}
+    versions = {"imagenet_v2_threshold": "threshold 0.7", "imagenet_v2_top": "top images"}
+    body2 = [[NAME.get(m, m[0].upper() + m[1:])] + [ranged(new[m, s, k]) for s in versions for k in kinds] for m in MODELS + [FIVE, SEVEN]]
+    photos = ", ".join(f"{int(new[MODELS[0], s, 'original']['photos']):,} of \"{t}\"" for s, t in versions.items())
+    dr = {(r["model"], r["heldout"], r["labels"]): r for f in ("v2_multilabel_drawn.csv", "v2_multilabel_regnet.csv") for r in table(f)}
+    names = {**NAME, **REGNET}
+    body3 = [[names.get(m, m[0].upper() + m[1:])] + [f"{cell(dr[m, s, 'original'])} / {cell(dr[m, s, 'all valid'])}" for s in DRAWN]
+             for m in MODELS + [FIVE] + list(REGNET)]
+    return ("Tables I9 to I11 are outside the rules: I decided on them after seeing check B. \"All valid\" counts every valid label of an ImageNet-V2 photo as right.\n\n"
+            "**Table I9.** The headline numbers with both kinds of label, averaged over ImageNet-V2, ImageNet-R and ImageNet-Sketch (95% ranges). Only the "
+            "ImageNet-V2 part changes. The original labels are used on the same 9,871 photos, so these numbers can differ slightly from Table 2. The last columns "
+            "give the part of the gain that is there without corrupted photos, (D minus A) / (E minus A), where the gain is above 0.01 and D is above A.\n\n"
+            + md(["Model", "E minus MSP, original", "E minus MSP, all valid", "CANARY minus E, original", "CANARY minus E, all valid",
+                  "Clean photos' share, original", "Clean photos' share, all valid"], body)
+            + f"\n\n**Table I10.** E minus D on the photos that the two new ImageNet-V2 versions share with the main one and that have a valid label ({photos}). "
+            "They are not a random sample of either version. * = clear after the Holm correction over the 14 cases of each kind of label.\n\n"
+            + md(["Model"] + [f"\"{t}\", {k}" for t in versions.values() for k in kinds], body2)
+            + "\n\n**Table I11.** E minus D on the drawn versions of the ImageNet-V2 photos: original labels / every valid label, on the same 9,871 photos. "
+            "* = clear after the Holm correction (over 28 cases for the seven models, and over 10 for the RegNets, ImageNet-V2 included).\n\n"
+            + md(["Model"] + list(DRAWN.values()), body3))
+
+
 def main() -> None:
     mt, ns = table("main_table.csv"), table("new_shifts.csv")
     gs = table("gain_split.csv")
@@ -237,6 +379,7 @@ def main() -> None:
         "## F. How many photos per class the scores are set up on", fitting_size(),
         "## G. How strong each shift is", drops(),
         "## H. My version of CANARY against the published numbers", canary_check(),
+        "## I. Five more checks, with the rules written first", rules(), by_type(), valid_labels(), trees(), sizes(), drawn(), regnets(), every_valid_label(),
     ]
     OUT.write_text("\n\n".join(parts) + "\n")
     print(f"wrote {OUT}")
