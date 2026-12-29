@@ -53,6 +53,8 @@ def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--detectors", default="scores_detectors", help="folder written by 06_main_table.py --save-to")
     p.add_argument("--kind", default="natural", help="natural or new_natural")
+    p.add_argument("--average", nargs="+", metavar="MODEL", help="also write the average over these models on every test set "
+                   "(model = \"average\"), outside the Holm correction")
     p.add_argument("--bootstrap", type=int, default=10000)
     p.add_argument("--out", default="results/gain_split.csv")
     args = p.parse_args()
@@ -66,19 +68,25 @@ def main():
             mine = [results[m, n] for n in seeds]
             results[m, "natural_mean"] = tuple({k: np.mean([r[i][k] for r in mine], axis=0) for k in METHODS} for i in (0, 1))
 
+    averaged = {}
+    if args.average:
+        for n in sorted({n for _, n in results}):
+            mine = [results[m, n] for m in args.average]
+            averaged["average", n] = tuple({k: np.mean([r[i][k] for r in mine], axis=0) for k in METHODS} for i in (0, 1))
+
     rows = []
     for i, metric in enumerate(RANKED_METRICS):
         sign = 1 if metric == "failure_auroc" else -1
         for part, (x, y) in PARTS.items():
             block = []
-            for (m, n), (point, boot) in results.items():
+            for (m, n), (point, boot) in {**results, **averaged}.items():
                 diff = boot[x][:, i] - boot[y][:, i]
                 lo, hi = percentile_ci(diff)
                 gain = point[x][i] - point[y][i]
                 block.append({"metric": metric, "part": part, "model": m, "heldout": n, "gain": gain, "lo": lo, "hi": hi,
                               "better": "yes" if gain * sign > 0 else "no", "p": bootstrap_p(diff), "p_holm": "",
                               "small": ("yes" if max(abs(lo), abs(hi)) < MARGIN else "no") if metric == "failure_auroc" else ""})
-            single = [r for r in block if r["heldout"] != "natural_mean"]
+            single = [r for r in block if r["heldout"] != "natural_mean" and r["model"] != "average"]
             for r, q in zip(single, holm([r["p"] for r in single])):
                 r["p_holm"] = q
             rows += block

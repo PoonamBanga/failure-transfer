@@ -178,6 +178,22 @@ def bootstrap_p(differences) -> float:
     return float(min(1.0, 2 * (1 + min((d <= 0).sum(), (d >= 0).sum())) / (len(d) + 1)))
 
 
+def paired_gain(x, y, correct, n_boot: int = 10000, seed: int = 0):
+    """Failure AUROC of x minus that of y, both (training draws, photos), on the same photos.
+    Returns (the difference averaged over the draws, its value on each bootstrap resample). As in 10_gain_split.py, every
+    resample of the photos uses one training draw, and the same seed gives the same resamples for every model."""
+    rx, ry = ([Ranked(u, correct) for u in np.atleast_2d(s)] for s in (x, y))
+    n = len(correct)
+    auroc = lambda r, w: r.metrics(w)[0]  # noqa: E731
+    ones = np.ones(n)
+    gain = np.mean([auroc(r, ones) for r in rx]) - np.mean([auroc(r, ones) for r in ry])
+    rng, out = np.random.RandomState(seed), np.empty(n_boot)
+    for b in range(n_boot):
+        w = np.bincount(rng.randint(0, n, n), minlength=n).astype(np.float64)
+        out[b] = auroc(rx[b % len(rx)], w) - auroc(ry[b % len(ry)], w)
+    return float(gain), out
+
+
 def holm(p_values) -> np.ndarray:
     """Holm's correction for testing many things at once."""
     p = np.asarray(p_values, dtype=np.float64)

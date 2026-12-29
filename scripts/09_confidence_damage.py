@@ -4,10 +4,12 @@
 
 Damage is what the best simple repair gains over MSP (failure AUROC) on the clean calib photos: a healthy model gains
 almost nothing. The range comes from resampling the calib photos, with the repair chosen again on each resample. Writes
-results/confidence_damage.csv, next to the detector's total gain (E minus A) from results/main_table.csv.
+results/confidence_damage.csv, next to the detector's total gain (E minus A) from results/main_table.csv. --scores,
+--main-table and --out do the same for another group of models.
 """
 from __future__ import annotations
 
+import argparse
 import csv
 import importlib.util
 import sys
@@ -30,8 +32,8 @@ from ftransfer.detectors import maxlogit_pnorm, msp, temperature_msp  # noqa: E4
 RESAMPLES = 1000
 
 
-def damage(model: str) -> dict:
-    calib = load_scores(ROOT / "scores" / model / "id_calib.npz")
+def damage(model: str, scores: str = "scores") -> dict:
+    calib = load_scores(ROOT / scores / model / "id_calib.npz")
     cache = load_cache(ROOT / "cache" / model / "imagenet_val.npz")
     where = {p: i for i, p in enumerate(cache.paths)}
     logits = cache.logits[[where[p] for p in calib.paths]]
@@ -51,19 +53,25 @@ def damage(model: str) -> dict:
 
 
 def main() -> None:
-    with open(ROOT / "results" / "main_table.csv", newline="") as f:
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--scores", default="scores")
+    p.add_argument("--main-table", default="results/main_table.csv")
+    p.add_argument("--out", default="results/confidence_damage.csv")
+    p.add_argument("--digits", type=int, default=4)
+    args = p.parse_args()
+    with open(ROOT / args.main_table, newline="") as f:
         gain = {(r["model"], r["heldout"]): float(r["failure_auroc"]) for r in csv.DictReader(f) if r["row"] == "E-A"}
     models = sorted({m for m, _ in gain})
     with ProcessPoolExecutor(6) as pool:
-        rows = sorted(pool.map(damage, models), key=lambda r: -r["damage"])
+        rows = sorted(pool.map(damage, models, [args.scores] * len(models)), key=lambda r: -r["damage"])
     for r in rows:
         for shift in ("natural_mean", "imagenet_v2", "imagenet_r", "imagenet_sketch"):
             r[f"gain_{shift}"] = gain[r["model"], shift]
         print(f"{r['model']:16s} damage {r['damage']:+.4f} [{r['low']:+.4f}, {r['high']:+.4f}]  gain {r['gain_natural_mean']:+.4f}")
-    with open(ROOT / "results" / "confidence_damage.csv", "w", newline="") as f:
+    with open(ROOT / args.out, "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0]))
         w.writeheader()
-        w.writerows({k: v if isinstance(v, str) else f"{v:.4f}" for k, v in r.items()} for r in rows)
+        w.writerows({k: v if isinstance(v, str) else f"{v:.{args.digits}f}" for k, v in r.items()} for r in rows)
 
 
 if __name__ == "__main__":
