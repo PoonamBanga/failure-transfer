@@ -1,6 +1,6 @@
 # Two tasks: check CANARY (done), finish the literature search (done)
 
-This file explains the project and both tasks from the start, so that a person or an AI assistant who has never seen the repo can do them.
+This file explains the project and both tasks from the start, so that someone who has never seen the repo can do them.
 Task A needs the saved model outputs in `cache/`, which are not on GitHub. Run it in the project folder on the Mac. Task B can be done anywhere.
 
 ## 1. The project in short
@@ -152,8 +152,8 @@ For each paper note: what the detector is, **what it is trained on**, what it is
 - Write down every search, the date, and the papers that looked close, including the rejected ones and why.
 
 ### Rules
-- Open the paper itself. Don't cite from an abstract, a search result or an AI summary.
-- An AI assistant can invent papers and numbers. Check that every title, author and number exists.
+- Open the paper itself. Don't cite from an abstract, a search result or a summary.
+- Check that every title, author and number exists.
 - Never write "I am the first". Write "I found no paper that…".
 
 ### What the result means
