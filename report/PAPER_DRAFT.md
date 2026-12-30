@@ -1,16 +1,5 @@
 # What Does a Failure Detector Gain from Seeing Shifted Images?
 
-> **Draft notes, not part of the paper.** Every section now has a first draft (29 December 2026). The claims were rewritten on the same day, after five more checks (`JOURNAL.md`, sections 27 and 28). Sections 3 and 4 were checked again against `results/`; Sections 1, 2 and 5 to 7 are new. Every number comes from `results/`. The appendix is `PAPER_APPENDIX.md`, written by `scripts/18_appendix_tables.py`: don't edit its numbers by hand. Citations show arXiv numbers so they are easy to check; change them to the venue's style at the end.
->
-> [TODO before submitting]
-> - Put every section into my own words, Sections 3 and 4 too.
-> - Read before citing: Anzaku et al. (2401.17736, Sections 3 and 4), Volkov et al. (2608.13783, Section 5.3), Radosavovic et al. (2003.13678) and Winnemöller et al. (2012; only its Crossref record was checked).
-> - Open before citing: Taori et al. (2007.00644), ObjectNet (Barbu et al.), the torchvision recipe post (Vryniotis), and the background papers that were checked for title and venue only (Xia & Bouganis, Guérin et al., Averly & Chao, Yang et al.; `LITERATURE.md`, section 2f). The ResNet, ViT and ImageNet papers were checked for title and authors only.
-> - ShiftProbe: copy its full title from the SSRN PDF. A web search on 29 December did not find it again, so keep the PDF.
-> - Add the first names of the 2026 authors (Shin & Kim, Kalita & Singh, Li & Wang, Guo) from the papers.
-> - Section 3.3: say why five ImageNet-C types were left out (impulse noise, glass blur, zoom blur, frost, elastic transform).
-> - Add the code link and commit, and cut to the venue's page limit.
-
 ## Abstract
 
 A failure detector gives each answer of an image classifier a score that should be high when the answer is wrong. A common idea is to train it on corrupted photos, so that it has seen shifted images before it meets real ones. But a learned detector can also win for a simpler reason: it can repair a model whose confidence is damaged. I separate the two. The same detector, a logistic regression on nine scores, is trained on matched sets of clean and corrupted photos for seven ImageNet classifiers, and tested on ImageNet-V2, ImageNet-R and ImageNet-Sketch. Averaged over these three shifts, the corruption-trained detector beats plain confidence by a sizeable margin only on the two models with damaged confidence (+0.034 and +0.020 failure AUROC), and most of that gain appears without a single corrupted photo. The corrupted photos themselves help on some networks and on strong shifts: the five ResNets on Sketch and four of them on ImageNet-R, where photos of toys and sculptures gain as much as drawings. They never clearly help the ViT or CLIP. On ImageNet-V2 they seemed to hurt, and a prediction written down first found the same harm on two new versions of that set. But this harm is mostly a label effect: when every valid label of a photo counts as right, it disappears or turns into a small gain. The other half of the prediction, help on ObjectNet, failed. A RegNet trained with two recipes repeats the main pattern. Finally, CANARY, a published method that sees only clean photos, matches or beats the corruption-trained detector on average for all seven models, or for five of the seven when every valid label counts. Before training a detector on corrupted photos, it is worth checking for damaged confidence and trying a clean-photo method. Before blaming them for harm, it is worth checking the labels.
@@ -333,7 +322,7 @@ A failure detector trained on corrupted photos can look much better than plain c
 
 ## Reproducibility
 
-The code, the configuration and every result table are in the project repository [TODO: link and commit]. Each table and figure is written by one script from the files in `results/`, and the README lists the steps in order. The model outputs were computed once on an Apple M5 GPU (MPS) in full precision; everything else runs on a CPU, with the package versions pinned in `requirements.txt`. Training draws and bootstrap resamples use fixed seeds, and retraining a sample of the detectors on a second machine (Linux on an ARM CPU) reproduced their saved scores to within 10⁻⁸. The datasets are the copies listed in the README: ImageNet validation, ImageNet-V2, ImageNet-R and ImageNet-Sketch from Kaggle, the two other versions of ImageNet-V2 from the ImageNetV2 authors' Hugging Face page, and ObjectNet from a WebDataset copy on Hugging Face.
+The code, the configuration and every result table are in the project repository: https://github.com/PoonamBanga/failure-transfer. Each table and figure is written by one script from the files in `results/`, and the README lists the steps in order. The model outputs were computed once on an Apple M5 GPU (MPS) in full precision; everything else runs on a CPU, with the package versions pinned in `requirements.txt`. Training draws and bootstrap resamples use fixed seeds, and retraining a sample of the detectors on a second machine (Linux on an ARM CPU) reproduced their saved scores to within 10⁻⁸. The datasets are the copies listed in the README: ImageNet validation, ImageNet-V2, ImageNet-R and ImageNet-Sketch from Kaggle, the two other versions of ImageNet-V2 from the ImageNetV2 authors' Hugging Face page, and ObjectNet from a WebDataset copy on Hugging Face.
 
 ## References
 
@@ -357,7 +346,7 @@ Guérin, J., Delmas, K., Ferreira, R. S. and Guiochet, J. (2023). Out-of-distrib
 
 Guillory, D., Shankar, V., Ebrahimi, S., Darrell, T. and Schmidt, L. (2021). Predicting with confidence on unseen distributions. ICCV. arXiv 2107.03315.
 
-Guo [TODO: first name] (2026). Hard or mislabeled? Failure screens enrich vision benchmarks for label errors. arXiv 2611.19044.
+Guo, H. (2026). Hard or mislabeled? Failure screens enrich vision benchmarks for label errors. arXiv 2611.19044.
 
 Guo, C., Pleiss, G., Sun, Y. and Weinberger, K. Q. (2017). On calibration of modern neural networks. ICML. arXiv 1706.04599.
 
@@ -377,7 +366,7 @@ Ilharco, G., Wortsman, M., Wightman, R., Gordon, C., Carlini, N., Taori, R., Dav
 
 Jaeger, P. F., Lüth, C. T., Klein, L. and Bungert, T. J. (2023). A call to reflect on evaluation practices for failure detection in image classification. ICLR. arXiv 2211.15259.
 
-Kalita and Singh [TODO: first names] (2026). When does perturbation consistency add information beyond softmax confidence? Theory and evidence for the decision consistency framework. arXiv 2610.36640.
+Kalita, A. and Singh, M. T. (2026). When does perturbation consistency add information beyond softmax confidence? Theory and evidence for the decision consistency framework. arXiv 2610.36640.
 
 Kamath, A., Jia, R. and Liang, P. (2020). Selective question answering under domain shift. ACL. arXiv 2006.09462.
 
@@ -405,7 +394,7 @@ Russakovsky, O., Deng, J., Su, H., Krause, J., Satheesh, S., Ma, S., Huang, Z., 
 
 Salvador, T., Voleti, V., Iannantuono, A. and Oberman, A. (2021). Frustratingly easy uncertainty estimation for distribution shift. arXiv 2106.03762.
 
-Shin and Kim [TODO: first names] (2026). A canary in the neural mine: catching an image classifier's silent, confident failures. arXiv 2610.33063, version 1.
+Shin, W. and Kim, S. (2026). A canary in the neural mine: catching an image classifier's silent, confident failures. arXiv 2610.33063, version 1.
 
 Steiner, A., Kolesnikov, A., Zhai, X., Wightman, R., Uszkoreit, J. and Beyer, L. (2022). How to train your ViT? Data, augmentation, and regularization in vision transformers. TMLR. arXiv 2106.10270.
 
