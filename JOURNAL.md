@@ -39,7 +39,7 @@ The README explains how to run things; this file explains how the project got he
 - [x] Read ShiftProbe in full: it never trains on clean photos (section 20)
 - [x] Five more checks with the rules written first (sections 27 and 28)
 - [ ] Show Figure 1 to a professor and ask for feedback
-- [ ] Write the paper: every section has a first draft (`report/PAPER_DRAFT.md`, appendix in `report/PAPER_APPENDIX.md`); still to do: my own words and the TODOs at its top (section 26)
+- [ ] Write the paper: every section has a first draft (`report/PAPER_DRAFT.md`, appendix in `report/PAPER_APPENDIX.md`); still to do: my own words and the open points in `report/NOTES.md`. It stays an unpublished write-up (section 29)
 - [x] Merge `mac-mps` into `main`
 
 ### How I will decide
@@ -603,6 +603,11 @@ The figures, the appendix and the numbers in the paper stay the same.
 
 **The main sentence for the paper now:** most of what a failure detector gains from training on corrupted photos is repaired confidence; the corrupted photos themselves help convolutional networks on strong shifts, never clearly help the ViT or CLIP, and
 the harm I first saw on ImageNet-V2 is mostly a label effect; a good method that uses only clean photos does as well or better on average for most models.
+
+### 30 December 2026
+
+**29. The write-up stays unpublished.** I decided not to submit it. The draft stays on GitHub as a full write-up, so there is no venue, page limit or template to fit, and no new experiments for now.
+The draft notes moved from the top of the paper to `report/NOTES.md`. I also found that "Main findings" in the README still had the two claims I dropped after the five checks (help on art and drawings, harm on normal photos). They are corrected now.
 
 ## Parked
 

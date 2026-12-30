@@ -2,25 +2,45 @@
 
 **What does a failure detector gain from seeing shifted images, beyond a simple confidence fix?**
 
+> **Status:** an unpublished research write-up. It has not been peer reviewed, and I don't plan to submit it. The experiments are finished, including five extra checks
+> whose rules I wrote down before running them. **Read it here: [report/PAPER_DRAFT.md](report/PAPER_DRAFT.md)** (a full draft; I am still revising the text).
+
 An image classifier can be wrong and still sound sure. A failure detector flags the answers that are probably wrong. A common idea is to train it on
 corrupted photos (noise, blur, fog) so that it copes with new kinds of images. I train the same detector on matched sets of clean and corrupted photos, and test
 both on real shifts, with seven ImageNet models.
 
 ![What training on corrupted photos adds, on six test sets](report/figures/fig1_corrupted_vs_clean.png)
 
-*Each dot is one model. Right of zero, corrupted training photos help; left of zero, they hurt. Lines are 95% ranges.*
+*Each dot is one model. Right of zero, corrupted training photos help; left of zero, they hurt. Lines are 95% ranges. This figure uses the original labels.*
 
 ## Main findings
 
-- **Corrupted photos help on art and drawings and hurt on normal photos.** The clear gains are on ImageNet-R and Sketch, all of them for ResNets. On all three ImageNet-V2 sets, every clear result is a loss.
-- **Part of my own prediction failed.** I wrote it down before testing on new photos. The harm on normal photos came back, but the help did not carry over to
+- **Most of the gain is repaired confidence.** Averaged over three natural shifts, the detector gains 0.034 and 0.020 failure AUROC over plain confidence on two models whose
+  confidence is damaged, and 0.003 or less on the other five. Most of the two large gains is already there after training on clean photos only.
+- **Corrupted photos help on strong shifts, and only on some networks.** They clearly help all five ResNets on Sketch and four of them on ImageNet-R. They never clearly help the ViT or CLIP.
+- **The harm on ImageNet-V2 is mostly a label effect.** With the original labels, corrupted photos seem to hurt there. When every valid label of a photo counts as right, no clear loss is left.
+- **A rival that uses clean photos only does as well or better on average for most models** (my adapted version of CANARY, arXiv 2610.33063).
+- **Part of my own prediction failed.** I wrote it down before testing on new photos. The harm on new ImageNet-V2 photos came back, with the original labels, but the help did not carry over to
   ObjectNet, a strong shift made of real photos.
-- **Much of the gain is repaired confidence.** Averaged over three natural shifts, the detector gains 0.034 and 0.020 failure AUROC over plain confidence on two models whose
-  confidence is damaged, and 0.003 or less on the other five.
-- **A rival that uses clean photos only does as well or better on average** (my adapted version of CANARY, arXiv 2610.33063).
 
-The paper is in progress. [report/PAPER_DRAFT.md](report/PAPER_DRAFT.md) has a first draft of every section (the appendix is [report/PAPER_APPENDIX.md](report/PAPER_APPENDIX.md)), [report/PAPER_OUTLINE.md](report/PAPER_OUTLINE.md) the plan, [JOURNAL.md](JOURNAL.md) the full history with the decisions and mistakes,
-and [report/NEXT_TASKS.md](report/NEXT_TASKS.md) the open checks.
+## The five extra checks
+
+I wrote the rules first ([JOURNAL.md](JOURNAL.md), section 27) and report the failed ones as failed (section 28, [results/new_checks.csv](results/new_checks.csv)).
+
+| Check | What came out |
+|---|---|
+| A. Is the help on ImageNet-R about drawings? | No. Photos of toys, sculptures and origami gain as much as drawings |
+| B. Does the harm on ImageNet-V2 stay when every valid label counts? | **Prediction failed:** none of the three clear losses is left |
+| C. Does the pattern hold with another detector, and with more or fewer training photos? | **Failed with boosted trees:** the help on Sketch stays, but the harm on ImageNet-V2 doesn't. The signs hold from 2,500 to 25,000 photos |
+| D. Does the help appear when the ImageNet-V2 photos are turned into drawings? | Yes for the ResNets, but the drawings are also a very strong shift, so the cause stays open. The ViT clearly loses |
+| E. Does the newer training recipe damage confidence outside ResNets too? | Yes. Two RegNets, one per recipe, show the same split, and all four predictions held with the original labels |
+
+## Where to find things
+
+- [report/PAPER_DRAFT.md](report/PAPER_DRAFT.md): the write-up, with its appendix in [report/PAPER_APPENDIX.md](report/PAPER_APPENDIX.md)
+- [JOURNAL.md](JOURNAL.md): the full history, with the decisions and mistakes
+- [report/LITERATURE.md](report/LITERATURE.md): the literature search
+- [report/NOTES.md](report/NOTES.md): what is still open in the text. [report/PAPER_OUTLINE.md](report/PAPER_OUTLINE.md) and [report/NEXT_TASKS.md](report/NEXT_TASKS.md) are older working files
 
 ## Status
 
@@ -44,7 +64,7 @@ and [report/NEXT_TASKS.md](report/NEXT_TASKS.md) the open checks.
 - [x] Literature search (`report/LITERATURE.md`)
 - [x] My CANARY compared with the published numbers: all three gains within 0.001 (`scripts/14_canary_published.py`, `results/canary_vs_published.csv`)
 - [x] Five more checks with the rules published first (`scripts/run_extra_checks.sh`, `JOURNAL.md`, sections 27 and 28): the help on ImageNet-R is not about drawings, and the harm on ImageNet-V2 is mostly a label effect
-- [ ] Paper: every section has a first draft (`report/PAPER_DRAFT.md`); still to do: my own words and the TODOs at its top
+- [ ] Write-up: every section has a first draft (`report/PAPER_DRAFT.md`); still to do: my own words and the open points in `report/NOTES.md`
 
 ## Results
 
