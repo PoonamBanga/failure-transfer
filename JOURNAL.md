@@ -598,6 +598,9 @@ without running any model.
 *Notes on the runs.* Row F was left out for C2, as planned. `results/confidence_damage.csv` is slightly out of date: a rerun changes the gains of ResNet-50 A1 by 0.0001 to 0.0002. I left it as it is, and no number in the paper changes. The RegNet run was stopped once and continued later; finished
 image sets were kept.
 
+*Fixed on 30 December 2026.* I ran `scripts/09_confidence_damage.py` again, so `results/confidence_damage.csv` now matches `results/main_table.csv`. Only two gains of ResNet-50 A1 changed: 0.0021 to 0.0022 on average, and 0.0005 to 0.0007 on ImageNet-R.
+The figures, the appendix and the numbers in the paper stay the same.
+
 **The main sentence for the paper now:** most of what a failure detector gains from training on corrupted photos is repaired confidence; the corrupted photos themselves help convolutional networks on strong shifts, never clearly help the ViT or CLIP, and
 the harm I first saw on ImageNet-V2 is mostly a label effect; a good method that uses only clean photos does as well or better on average for most models.
 
