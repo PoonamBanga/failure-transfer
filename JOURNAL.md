@@ -5,6 +5,7 @@ The README explains how to run things; this file explains how the project got he
 
 ## Where things stand
 
+- **Status (30 December 2026):** the project is complete. The experiments, results and code are final. Only a last pass over the text of the write-up is left (`report/NOTES.md`).
 - **Question (locked on 28 Dec 2026):** what does a failure detector gain from seeing shifted images, beyond a simple confidence fix?
 - **Main finding so far:** averaged over the three natural shifts, the detector's gain over plain confidence (MSP) is sizeable only on the
   two models trained with torchvision's newer recipe, whose confidence is damaged: +0.034 and +0.020. On the other five it gains 0.003 or less.
@@ -38,7 +39,7 @@ The README explains how to run things; this file explains how the project got he
 - [x] Literature search (`report/LITERATURE.md`, section 20)
 - [x] Read ShiftProbe in full: it never trains on clean photos (section 20)
 - [x] Five more checks with the rules written first (sections 27 and 28)
-- [ ] Show Figure 1 to a professor and ask for feedback
+- [ ] Optional: show Figure 1 to someone who knows machine learning and ask for feedback
 - [ ] Write the paper: every section has a first draft (`report/PAPER_DRAFT.md`, appendix in `report/PAPER_APPENDIX.md`); still to do: my own words and the open points in `report/NOTES.md`. It stays an unpublished write-up (section 29)
 - [x] Merge `mac-mps` into `main`
 
